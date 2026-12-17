@@ -1,0 +1,6 @@
+{
+  "name": "Rashmi Supply Dashboard",
+  "description": "Invoice, cashflow, payment collection, and client analytics dashboard for Rashmi Supply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
