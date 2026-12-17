@@ -34,7 +34,8 @@ export type NavTab =
   | 'invoices'
   | 'clients'
   | 'companies'
-  | 'settings';
+  | 'settings'
+  | 'users';
 
 interface DashboardViewProps {
   invoices: InvoiceRecord[];

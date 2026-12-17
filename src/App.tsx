@@ -5,6 +5,8 @@ import {
   Check,
   ChevronDown,
   ClockAlert,
+  Eye,
+  EyeOff,
   FileText,
   Info,
   Landmark,
@@ -15,8 +17,10 @@ import {
   Menu,
   Moon,
   Settings,
+  ShieldAlert,
   Sparkles,
   Sun,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -38,6 +42,26 @@ import {
   updateInvoiceStatusInGoogleSheet,
 } from './utils/googleSheetsSync.ts';
 import {
+  authenticateUser,
+  canAccessTab,
+  createUserAccount,
+  DEFAULT_ADMIN_PASSWORD,
+  DEFAULT_ADMIN_USER_ID,
+  deleteUserAccount,
+  getDefaultTabForUser,
+  isUsingDefaultAdminPassword,
+  loadAuthSession,
+  loadUsersStore,
+  recordUserLogin,
+  saveAuthSession,
+  saveUsersStore,
+  updateUserAccount,
+  type AuthSession,
+  type CreateUserInput,
+  type UpdateUserInput,
+  type UserAccount,
+} from './utils/userAccess.ts';
+import {
   formatFYShort,
   formatTodayBanner,
   getFinancialYears,
@@ -46,6 +70,7 @@ import { AddInvoiceModal } from './components/AddInvoiceModal.tsx';
 import { ClientsView } from './components/ClientsView.tsx';
 import { CompaniesView } from './components/CompaniesView.tsx';
 import { DashboardView, type NavTab } from './components/DashboardView.tsx';
+import { IdManagementView } from './components/IdManagementView.tsx';
 import { InvoiceDrawer } from './components/InvoiceDrawer.tsx';
 import { InvoicesView } from './components/InvoicesView.tsx';
 import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
@@ -67,6 +92,7 @@ const NAV_ITEMS: Array<{
     { id: 'payments', label: 'Pending Payment', icon: ClockAlert },
     { id: 'received', label: 'Payment Received', icon: Landmark },
     { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'users', label: 'ID Management', icon: UserCog },
   ];
 
 const TAB_HASHES: Record<NavTab, string> = {
@@ -77,6 +103,7 @@ const TAB_HASHES: Record<NavTab, string> = {
   payments: '#/pending-payment',
   received: '#/payment-received',
   settings: '#/settings',
+  users: '#/id-management',
 };
 
 function parseTabFromHash(): NavTab {
@@ -142,6 +169,7 @@ function SplitSidebarContent({
   initials,
   role,
   name,
+  navItems,
   activeTab,
   dueCountBadge,
   onSelectTab,
@@ -151,6 +179,7 @@ function SplitSidebarContent({
   initials: string;
   role: string;
   name: string;
+  navItems: typeof NAV_ITEMS;
   activeTab: NavTab;
   dueCountBadge: number;
   onSelectTab: (tab: NavTab) => void;
@@ -159,7 +188,7 @@ function SplitSidebarContent({
 }) {
   const activeIndex = Math.max(
     0,
-    NAV_ITEMS.findIndex((item) => item.id === activeTab),
+    navItems.findIndex((item) => item.id === activeTab),
   );
 
   return (
@@ -185,7 +214,7 @@ function SplitSidebarContent({
         {/* Top Brand Row */}
         <button
           type="button"
-          onClick={() => onSelectTab('dashboard')}
+          onClick={() => onSelectTab(navItems[0]?.id ?? 'dashboard')}
           className={`w-full px-1.5 pb-3 text-left flex items-center cursor-pointer group transition-opacity ${onCloseMobile ? 'pr-7' : ''
             }`}
         >
@@ -221,7 +250,7 @@ function SplitSidebarContent({
               <span className="absolute left-[58px] right-1.5 inset-y-0 rounded-lg bg-gradient-to-r from-[#fae063] via-[#f7d342] to-[#f1c22e] shadow-[0_3px_10px_-3px_rgba(234,179,34,0.45),inset_0_1px_0_rgba(255,255,255,0.55)]" />
             </div>
 
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            {navItems.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
               return (
                 <button
@@ -230,24 +259,24 @@ function SplitSidebarContent({
                   onClick={() => onSelectTab(id)}
                   aria-current={active ? 'page' : undefined}
                   className={`group relative z-10 w-full h-[32px] flex items-center text-[12px] transition-colors duration-200 cursor-pointer ${active
-                      ? 'text-[#141a33] font-bold'
-                      : 'text-[var(--ink2)] hover:text-[var(--ink)] font-medium'
+                    ? 'text-[#141a33] font-bold'
+                    : 'text-[var(--ink2)] hover:text-[var(--ink)] font-medium'
                     }`}
                 >
                   <span className="w-[42px] shrink-0 grid place-items-center">
                     <Icon
                       strokeWidth={active ? 2.25 : 1.85}
                       className={`w-4 h-4 transition-all duration-200 ${active
-                          ? 'text-[#f7d342] scale-105'
-                          : 'text-white/80 group-hover:text-white group-hover:scale-105'
+                        ? 'text-[#f7d342] scale-105'
+                        : 'text-white/80 group-hover:text-white group-hover:scale-105'
                         }`}
                       aria-hidden="true"
                     />
                   </span>
                   <span
                     className={`flex-1 min-w-0 h-full ml-2.5 pl-2.5 pr-2 rounded-lg flex items-center justify-between gap-1.5 transition-colors duration-200 ${active
-                        ? ''
-                        : 'group-hover:bg-[var(--hov)]'
+                      ? ''
+                      : 'group-hover:bg-[var(--hov)]'
                       }`}
                   >
                     <span className="truncate">{label}</span>
@@ -298,9 +327,20 @@ function SplitSidebarContent({
 export default function App() {
   const initialData = useMemo(() => loadInitialInvoices(), []);
   const initialSettings = useMemo(() => loadAppSettings(), []);
+  const initialUsers = useMemo(() => loadUsersStore(), []);
+  const initialAuth = useMemo(() => loadAuthSession(initialUsers), [initialUsers]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(initialData.records);
   const [isCustomized, setIsCustomized] = useState<boolean>(initialData.customized);
   const [settings, setSettings] = useState<AppSettings>(initialSettings);
+  const [users, setUsers] = useState<UserAccount[]>(initialUsers);
+  const [authSession, setAuthSession] = useState<AuthSession>(initialAuth);
+  const [loginUserId, setLoginUserId] = useState<string>(
+    initialAuth.status === 'signed_out' ? initialAuth.prefillUserId ?? '' : '',
+  );
+  const [loginPassword, setLoginPassword] = useState<string>('');
+  const [loginShowPassword, setLoginShowPassword] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<string>('');
+  const [accessNotice, setAccessNotice] = useState<string>('');
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [activeTab, setActiveTab] = useState<NavTab>(() => parseTabFromHash());
   const [selectedFY, setSelectedFY] = useState<string>(initialSettings.defaultFY);
@@ -310,11 +350,38 @@ export default function App() {
   const [addModalOpen, setAddModalOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [fyMenuOpen, setFyMenuOpen] = useState<boolean>(false);
-  const [isSignedOut, setIsSignedOut] = useState<boolean>(false);
   const [sheetConnected, setSheetConnected] = useState<boolean>(false);
 
   const mainRef = useRef<HTMLElement>(null);
   const fyMenuRef = useRef<HTMLDivElement>(null);
+
+  const currentUser = useMemo(() => {
+    if (authSession.status !== 'authenticated') return null;
+    return users.find((u) => u.id === authSession.id && u.active) ?? null;
+  }, [authSession, users]);
+
+  const visibleNavItems = useMemo(() => {
+    if (!currentUser) return [];
+    return NAV_ITEMS.filter((item) => canAccessTab(currentUser, item.id));
+  }, [currentUser]);
+
+  const effectiveTab = useMemo<NavTab>(() => {
+    if (!currentUser) return activeTab;
+    return canAccessTab(currentUser, activeTab)
+      ? activeTab
+      : getDefaultTabForUser(currentUser);
+  }, [currentUser, activeTab]);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    if (effectiveTab !== activeTab) {
+      setActiveTab(effectiveTab);
+    }
+    const expectedHash = TAB_HASHES[effectiveTab];
+    if (window.location.hash !== expectedHash && !canAccessTab(currentUser, activeTab)) {
+      window.location.hash = expectedHash;
+    }
+  }, [currentUser, effectiveTab, activeTab]);
 
   useEffect(() => {
     let active = true;
@@ -328,14 +395,37 @@ export default function App() {
 
   useEffect(() => {
     function onHashChange() {
-      setActiveTab(parseTabFromHash());
+      const target = parseTabFromHash();
+      if (currentUser && !canAccessTab(currentUser, target)) {
+        const fallback = getDefaultTabForUser(currentUser);
+        setActiveTab(fallback);
+        window.location.hash = TAB_HASHES[fallback];
+        const deniedLabel =
+          NAV_ITEMS.find((item) => item.id === target)?.label ?? target;
+        setAccessNotice(
+          `Access restricted: "${deniedLabel}" page permission is not assigned to ${currentUser.userId}.`,
+        );
+        window.setTimeout(() => setAccessNotice(''), 3500);
+        return;
+      }
+      setActiveTab(target);
       mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [currentUser]);
 
   function navigateToTab(tab: NavTab) {
+    if (currentUser && !canAccessTab(currentUser, tab)) {
+      const deniedLabel =
+        NAV_ITEMS.find((item) => item.id === tab)?.label ?? tab;
+      setAccessNotice(
+        `Access restricted: "${deniedLabel}" page permission is not assigned to ${currentUser.userId}.`,
+      );
+      window.setTimeout(() => setAccessNotice(''), 3500);
+      setMobileMenuOpen(false);
+      return;
+    }
     setActiveTab(tab);
     setMobileMenuOpen(false);
     const targetHash = TAB_HASHES[tab];
@@ -532,15 +622,27 @@ export default function App() {
   );
 
   const activeNavItem = useMemo(
-    () => NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0],
-    [activeTab],
+    () =>
+      visibleNavItems.find((item) => item.id === effectiveTab) ??
+      NAV_ITEMS.find((item) => item.id === effectiveTab) ??
+      NAV_ITEMS[0],
+    [visibleNavItems, effectiveTab],
   );
   const ActiveNavIcon = activeNavItem.icon;
 
+  const sidebarDisplayName = currentUser?.isPrimary
+    ? settings.ownerName
+    : currentUser?.name ?? settings.ownerName;
+  const sidebarRoleLabel = currentUser?.isPrimary
+    ? settings.ledgerSubtitle
+    : currentUser
+      ? `${currentUser.designation} · ${currentUser.userId}`
+      : settings.ledgerSubtitle;
+
   const todayLabel = useMemo(() => formatTodayBanner(), []);
   const ownerInitials = useMemo(
-    () => getNameInitials(settings.ownerName, 'LR'),
-    [settings.ownerName],
+    () => getNameInitials(sidebarDisplayName, 'LR'),
+    [sidebarDisplayName],
   );
   const themeIdx = useMemo(
     () => Math.max(0, THEME_CYCLE.findIndex((t) => t.id === theme)),
@@ -554,44 +656,204 @@ export default function App() {
     setTheme(nextThemeItem.id);
   }
 
-  function handleLogout() {
-    setMobileMenuOpen(false);
-    setFyMenuOpen(false);
-    setIsSignedOut(true);
+  function persistUsers(nextUsers: UserAccount[]) {
+    setUsers(nextUsers);
+    saveUsersStore(nextUsers);
   }
 
-  if (isSignedOut) {
+  function handleCreateUser(
+    input: CreateUserInput,
+  ): { ok: true } | { ok: false; error: string } {
+    const res = createUserAccount(users, input);
+    if ('error' in res) return { ok: false, error: res.error };
+    persistUsers(res.users);
+    return { ok: true };
+  }
+
+  function handleUpdateUser(
+    targetId: string,
+    patch: UpdateUserInput,
+  ): { ok: true } | { ok: false; error: string } {
+    const res = updateUserAccount(users, targetId, patch, currentUser?.id);
+    if ('error' in res) return { ok: false, error: res.error };
+    persistUsers(res.users);
+    return { ok: true };
+  }
+
+  function handleDeleteUser(
+    targetId: string,
+  ): { ok: true } | { ok: false; error: string } {
+    const res = deleteUserAccount(users, targetId, currentUser?.id);
+    if ('error' in res) return { ok: false, error: res.error };
+    persistUsers(res.users);
+    return { ok: true };
+  }
+
+  function handleLogout(prefillUserId?: string) {
+    setMobileMenuOpen(false);
+    setFyMenuOpen(false);
+    setAccessNotice('');
+    setLoginError('');
+    setLoginPassword('');
+    setLoginUserId(prefillUserId ?? '');
+    const nextSession: AuthSession = {
+      status: 'signed_out',
+      prefillUserId,
+    };
+    setAuthSession(nextSession);
+    saveAuthSession(nextSession);
+  }
+
+  function handleSignInSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError('');
+    const result = authenticateUser(users, loginUserId, loginPassword);
+    if ('error' in result) {
+      setLoginError(result.error);
+      return;
+    }
+    const updatedUsers = recordUserLogin(users, result.user.id);
+    persistUsers(updatedUsers);
+    const nextSession: AuthSession = {
+      status: 'authenticated',
+      id: result.user.id,
+    };
+    setAuthSession(nextSession);
+    saveAuthSession(nextSession);
+    setLoginPassword('');
+    const landing = getDefaultTabForUser(result.user);
+    setActiveTab(landing);
+    window.location.hash = TAB_HASHES[landing];
+  }
+
+  const showDefaultAdminHint = useMemo(
+    () => isUsingDefaultAdminPassword(users),
+    [users],
+  );
+
+  if (!currentUser || authSession.status === 'signed_out') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-sm rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-6 sm:p-7 text-center shadow-2xl animate-panel-in">
-          <div
-            style={{
-              backgroundColor: 'var(--shell-logo-bg)',
-              color: 'var(--shell-logo-fg)',
-            }}
-            className="w-12 h-12 rounded-2xl mx-auto grid place-items-center shadow-xs"
-          >
-            <Lock className="w-5 h-5" aria-hidden="true" />
+      <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--surf)] text-[var(--ink)] relative">
+        <button
+          type="button"
+          onClick={handleCycleTheme}
+          aria-label={`Switch theme (current: ${activeThemeItem.label})`}
+          title={`Theme: ${activeThemeItem.label}`}
+          className="fixed top-4 right-4 w-9 h-9 rounded-full bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] shadow-xs grid place-items-center transition-colors cursor-pointer"
+        >
+          <ActiveThemeIcon
+            className={`w-4 h-4 ${activeThemeItem.iconClass}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div className="w-full max-w-md rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-6 sm:p-7 shadow-2xl animate-panel-in">
+          <div className="text-center">
+            <div
+              style={{
+                backgroundColor: 'var(--shell-logo-bg)',
+                color: 'var(--shell-logo-fg)',
+              }}
+              className="w-12 h-12 rounded-2xl mx-auto grid place-items-center shadow-xs"
+            >
+              <Lock className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 text-[18px] font-bold text-[var(--ink)]">
+              {settings.organizationName}
+            </h1>
+            <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
+              {settings.tagline}
+            </p>
           </div>
-          <h1 className="mt-4 text-[17px] font-bold text-[var(--ink)]">
-            {settings.organizationName}
-          </h1>
-          <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
-            {settings.tagline}
-          </p>
-          <div className="mt-4 rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3 py-2 text-[11.5px] text-[var(--ink2)]">
-            You have signed out of the Payment Dashboard.
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignedOut(false);
-              navigateToTab('dashboard');
-            }}
-            className="mt-5 w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12.5px] font-bold transition-colors shadow-xs cursor-pointer"
-          >
-            Sign In to Dashboard
-          </button>
+
+          <form onSubmit={handleSignInSubmit} className="mt-5 space-y-3.5">
+            {loginError && (
+              <div
+                role="alert"
+                className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
+              >
+                {loginError}
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="login-user-id"
+                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+              >
+                User ID
+              </label>
+              <input
+                id="login-user-id"
+                type="text"
+                value={loginUserId}
+                onChange={(e) => setLoginUserId(e.target.value)}
+                placeholder="Enter User ID (e.g. ADMIN)"
+                autoComplete="username"
+                autoFocus
+                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3.5 py-2.5 text-[13px] font-mono font-semibold text-[var(--ink)]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+              >
+                Password / PIN
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={loginShowPassword ? 'text' : 'password'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter password"
+                  autoComplete="current-password"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-3.5 pr-10 py-2.5 text-[13px] text-[var(--ink)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setLoginShowPassword((p) => !p)}
+                  aria-label={loginShowPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  {loginShowPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[13px] font-bold transition-colors shadow-xs cursor-pointer"
+            >
+              Sign In to Dashboard
+            </button>
+          </form>
+
+          {showDefaultAdminHint && (
+            <div className="mt-4 rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 text-[11px] text-[var(--ink2)] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                Default Admin: <code className="font-mono font-bold text-[var(--ink)]">{DEFAULT_ADMIN_USER_ID}</code> · Pass:{' '}
+                <code className="font-mono font-bold text-[var(--ink)]">{DEFAULT_ADMIN_PASSWORD}</code>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginUserId(DEFAULT_ADMIN_USER_ID);
+                  setLoginPassword(DEFAULT_ADMIN_PASSWORD);
+                  setLoginError('');
+                }}
+                className="text-[11px] font-bold text-[var(--accent-soft-fg)] hover:underline cursor-pointer"
+              >
+                Fill Admin
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -606,12 +868,13 @@ export default function App() {
       >
         <SplitSidebarContent
           initials={ownerInitials}
-          role={settings.ledgerSubtitle}
-          name={settings.ownerName}
-          activeTab={activeTab}
+          role={sidebarRoleLabel}
+          name={sidebarDisplayName}
+          navItems={visibleNavItems}
+          activeTab={effectiveTab}
           dueCountBadge={dueCountBadge}
           onSelectTab={navigateToTab}
-          onLogout={handleLogout}
+          onLogout={() => handleLogout()}
         />
       </aside>
 
@@ -630,12 +893,13 @@ export default function App() {
           >
             <SplitSidebarContent
               initials={ownerInitials}
-              role={settings.ledgerSubtitle}
-              name={settings.ownerName}
-              activeTab={activeTab}
+              role={sidebarRoleLabel}
+              name={sidebarDisplayName}
+              navItems={visibleNavItems}
+              activeTab={effectiveTab}
               dueCountBadge={dueCountBadge}
               onSelectTab={navigateToTab}
-              onLogout={handleLogout}
+              onLogout={() => handleLogout()}
               onCloseMobile={() => setMobileMenuOpen(false)}
             />
           </div>
@@ -709,8 +973,8 @@ export default function App() {
                             setFyMenuOpen(false);
                           }}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${active
-                              ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
-                              : 'text-[var(--ink)] hover:bg-[var(--hov)]'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
+                            : 'text-[var(--ink)] hover:bg-[var(--hov)]'
                             }`}
                         >
                           <span>{fy === 'ALL' ? 'All Years' : formatFYShort(fy)}</span>
@@ -737,19 +1001,30 @@ export default function App() {
               </button>
             </div>
           </header>
-          {activeTab === 'dashboard' && (
+
+          {accessNotice && (
+            <div
+              role="alert"
+              className="mb-4 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[12px] font-semibold flex items-center gap-2"
+            >
+              <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{accessNotice}</span>
+            </div>
+          )}
+
+          {effectiveTab === 'dashboard' && (
             <DashboardView
               invoices={invoices}
               selectedFY={selectedFY}
               searchQuery={searchQuery}
-              ownerName={settings.ownerName}
+              ownerName={sidebarDisplayName}
               onNavigate={navigateToTab}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
               onOpenCompanyInvoices={handleOpenCompanyInvoices}
             />
           )}
 
-          {activeTab === 'invoices' && (
+          {effectiveTab === 'invoices' && (
             <InvoicesView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -766,7 +1041,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'received' && (
+          {effectiveTab === 'received' && (
             <PaymentReceivedView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -782,7 +1057,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'payments' && (
+          {effectiveTab === 'payments' && (
             <PaymentsView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -797,7 +1072,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'companies' && (
+          {effectiveTab === 'companies' && (
             <CompaniesView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -810,7 +1085,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'clients' && (
+          {effectiveTab === 'clients' && (
             <ClientsView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -822,7 +1097,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'settings' && (
+          {effectiveTab === 'settings' && (
             <SettingsView
               theme={theme}
               onThemeChange={setTheme}
@@ -833,6 +1108,31 @@ export default function App() {
               isCustomized={isCustomized}
               onResetInvoices={handleResetData}
               onImportInvoices={persistInvoices}
+              canManageIds={canAccessTab(currentUser, 'users')}
+              onOpenIdManagement={() => navigateToTab('users')}
+              idManagement={
+                canAccessTab(currentUser, 'users')
+                  ? {
+                      users,
+                      currentUser,
+                      onCreateUser: handleCreateUser,
+                      onUpdateUser: handleUpdateUser,
+                      onDeleteUser: handleDeleteUser,
+                      onSwitchToLogin: (prefillId) => handleLogout(prefillId),
+                    }
+                  : undefined
+              }
+            />
+          )}
+
+          {effectiveTab === 'users' && (
+            <IdManagementView
+              users={users}
+              currentUser={currentUser}
+              onCreateUser={handleCreateUser}
+              onUpdateUser={handleUpdateUser}
+              onDeleteUser={handleDeleteUser}
+              onSwitchToLogin={(prefillId) => handleLogout(prefillId)}
             />
           )}
         </main>

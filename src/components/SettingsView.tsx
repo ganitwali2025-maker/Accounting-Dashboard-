@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Save,
   Upload,
+  UserCog,
 } from 'lucide-react';
 import type { InvoiceRecord } from '../data/invoicesData.ts';
 import {
@@ -22,8 +23,26 @@ import {
   formatNumberIN,
   invoicesToCsv,
 } from '../utils/invoiceMetrics.ts';
+import type {
+  CreateUserInput,
+  UpdateUserInput,
+  UserAccount,
+} from '../utils/userAccess.ts';
+import { IdManagementView } from './IdManagementView.tsx';
 
 export type ThemeMode = 'light' | 'dark' | 'violet' | 'emerald';
+
+interface SettingsIdManagementProps {
+  users: UserAccount[];
+  currentUser: UserAccount;
+  onCreateUser: (input: CreateUserInput) => { ok: true } | { ok: false; error: string };
+  onUpdateUser: (
+    targetId: string,
+    patch: UpdateUserInput,
+  ) => { ok: true } | { ok: false; error: string };
+  onDeleteUser: (targetId: string) => { ok: true } | { ok: false; error: string };
+  onSwitchToLogin: (prefillUserId?: string) => void;
+}
 
 interface SettingsViewProps {
   theme: ThemeMode;
@@ -35,6 +54,9 @@ interface SettingsViewProps {
   isCustomized: boolean;
   onResetInvoices: () => void;
   onImportInvoices: (records: InvoiceRecord[]) => void;
+  canManageIds?: boolean;
+  onOpenIdManagement?: () => void;
+  idManagement?: SettingsIdManagementProps;
 }
 
 const THEME_CARDS: Array<{
@@ -43,31 +65,31 @@ const THEME_CARDS: Array<{
   desc: string;
   swatches: [string, string, string];
 }> = [
-  {
-    id: 'light',
-    label: 'Light Navy',
-    desc: 'Crisp white cards & navy shell',
-    swatches: ['#212849', '#eef1fb', '#f2c744'],
-  },
-  {
-    id: 'dark',
-    label: 'Midnight Dark',
-    desc: 'Low-glare deep slate surfaces',
-    swatches: ['#10132b', '#22284e', '#9ea8ff'],
-  },
-  {
-    id: 'violet',
-    label: 'Royal Violet',
-    desc: 'Royal iris shell & crisp white',
-    swatches: ['#5138a8', '#fbfafd', '#f2c744'],
-  },
-  {
-    id: 'emerald',
-    label: 'White Green',
-    desc: 'Soft mint canvas & forest emerald',
-    swatches: ['#e6efea', '#24a159', '#0c2b26'],
-  },
-];
+    {
+      id: 'light',
+      label: 'Light Navy',
+      desc: 'Crisp white cards & navy shell',
+      swatches: ['#212849', '#eef1fb', '#f2c744'],
+    },
+    {
+      id: 'dark',
+      label: 'Midnight Dark',
+      desc: 'Low-glare deep slate surfaces',
+      swatches: ['#10132b', '#22284e', '#9ea8ff'],
+    },
+    {
+      id: 'violet',
+      label: 'Royal Violet',
+      desc: 'Royal iris shell & crisp white',
+      swatches: ['#5138a8', '#fbfafd', '#f2c744'],
+    },
+    {
+      id: 'emerald',
+      label: 'White Green',
+      desc: 'Soft mint canvas & forest emerald',
+      swatches: ['#e6efea', '#24a159', '#0c2b26'],
+    },
+  ];
 
 export function SettingsView({
   theme,
@@ -79,6 +101,9 @@ export function SettingsView({
   isCustomized,
   onResetInvoices,
   onImportInvoices,
+  canManageIds = false,
+  onOpenIdManagement,
+  idManagement,
 }: SettingsViewProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [savedMsg, setSavedMsg] = useState('');
@@ -186,10 +211,7 @@ export function SettingsView({
   }
 
   return (
-    <form
-      onSubmit={handleSave}
-      className="animate-panel-in flex flex-col gap-4 max-w-[1160px]"
-    >
+    <div className="animate-panel-in flex flex-col gap-4 max-w-[1220px]">
       {/* Top Header Bar */}
       <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
@@ -197,7 +219,7 @@ export function SettingsView({
             Workspace Settings
           </h1>
           <p className="text-[12px] text-[var(--mut)] mt-0.5">
-            Configure theme, organization profile, default GST/TDS rates, FX calculator rates, and data backups
+            Configure theme, organization profile, default GST/TDS rates, FX calculator rates, and ID permissions
           </p>
         </div>
 
@@ -207,6 +229,24 @@ export function SettingsView({
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               {savedMsg}
             </span>
+          )}
+          {canManageIds && (
+            <button
+              type="button"
+              onClick={() => {
+                if (idManagement) {
+                  document
+                    .getElementById('settings-id-management')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  onOpenIdManagement?.();
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer"
+            >
+              <UserCog className="w-3.5 h-3.5" aria-hidden="true" />
+              ID Management
+            </button>
           )}
           <button
             type="button"
@@ -218,6 +258,7 @@ export function SettingsView({
           </button>
           <button
             type="submit"
+            form="workspace-settings-form"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" aria-hidden="true" />
@@ -226,6 +267,17 @@ export function SettingsView({
         </div>
       </section>
 
+      {canManageIds && idManagement && (
+        <section id="settings-id-management" aria-label="User ID management and page access">
+          <IdManagementView {...idManagement} embedded />
+        </section>
+      )}
+
+      <form
+        id="workspace-settings-form"
+        onSubmit={handleSave}
+        className="flex flex-col gap-4"
+      >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Theme & Workspace */}
         <section
@@ -255,11 +307,10 @@ export function SettingsView({
                   type="button"
                   onClick={() => onThemeChange(card.id)}
                   aria-pressed={active}
-                  className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${
-                    active
-                      ? 'border-[#f2c744] bg-[var(--hov)] ring-2 ring-[#f2c744]/35'
-                      : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)]'
-                  }`}
+                  className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${active
+                    ? 'border-[#f2c744] bg-[var(--hov)] ring-2 ring-[#f2c744]/35'
+                    : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)]'
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-1">
@@ -615,6 +666,7 @@ export function SettingsView({
           )}
         </div>
       </section>
-    </form>
+      </form>
+    </div>
   );
 }

@@ -1,0 +1,588 @@
+import type { NavTab } from '../components/DashboardView.tsx';
+
+export type UserRole = 'admin' | 'user';
+
+export interface PagePermissionMeta {
+  id: NavTab;
+  label: string;
+  description: string;
+  hash: string;
+}
+
+export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    description: 'Overview KPIs, charts, calendar & To-Do list',
+    hash: '#/dashboard',
+  },
+  {
+    id: 'clients',
+    label: 'Client',
+    description: 'Client-wise collections & billing health',
+    hash: '#/client',
+  },
+  {
+    id: 'invoices',
+    label: 'Sale A/C',
+    description: 'Full invoice ledger, filters & Google Sheet sync',
+    hash: '#/sale-ac',
+  },
+  {
+    id: 'companies',
+    label: 'Company Group',
+    description: 'Company group summaries & dues overview',
+    hash: '#/company-group',
+  },
+  {
+    id: 'payments',
+    label: 'Pending Payment',
+    description: 'Pending PO-wise & bill-wise due tracker',
+    hash: '#/pending-payment',
+  },
+  {
+    id: 'received',
+    label: 'Payment Received',
+    description: 'Received payments ledger & + Add Payment',
+    hash: '#/payment-received',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    description: 'Theme, branding, GST/TDS defaults & JSON backups',
+    hash: '#/settings',
+  },
+  {
+    id: 'users',
+    label: 'ID Management',
+    description: 'Create User IDs & assign page access permissions',
+    hash: '#/id-management',
+  },
+];
+
+export const ALL_PAGE_TABS: readonly NavTab[] = PAGE_PERMISSIONS.map((p) => p.id);
+
+export const ACCESS_PRESETS: ReadonlyArray<{
+  id: string;
+  label: string;
+  tabs: NavTab[];
+}> = [
+  {
+    id: 'billing',
+    label: 'Billing & Sale A/C',
+    tabs: ['dashboard', 'clients', 'invoices', 'companies'],
+  },
+  {
+    id: 'collection',
+    label: 'Collection Staff',
+    tabs: ['dashboard', 'payments', 'received', 'clients'],
+  },
+  {
+    id: 'entry_only',
+    label: 'Entry & Settlement',
+    tabs: ['invoices', 'payments', 'received'],
+  },
+  {
+    id: 'viewer',
+    label: 'Reports Only',
+    tabs: ['dashboard', 'clients', 'companies'],
+  },
+  {
+    id: 'ledger_all',
+    label: 'All Ledger Pages',
+    tabs: ['dashboard', 'clients', 'invoices', 'companies', 'payments', 'received'],
+  },
+];
+
+export interface UserAccount {
+  id: string;
+  userId: string;
+  name: string;
+  designation: string;
+  passwordHash: string;
+  role: UserRole;
+  allowedTabs: NavTab[];
+  active: boolean;
+  isPrimary?: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export type AuthSession =
+  | { status: 'authenticated'; id: string }
+  | { status: 'signed_out'; prefillUserId?: string };
+
+export interface CreateUserInput {
+  userId: string;
+  name: string;
+  designation: string;
+  password: string;
+  role: UserRole;
+  allowedTabs: NavTab[];
+  active?: boolean;
+}
+
+export interface UpdateUserInput {
+  userId?: string;
+  name?: string;
+  designation?: string;
+  password?: string;
+  role?: UserRole;
+  allowedTabs?: NavTab[];
+  active?: boolean;
+}
+
+export const USERS_STORAGE_KEY = 'rashmiSupplyUsersV1';
+export const AUTH_SESSION_STORAGE_KEY = 'rashmiSupplyAuthSessionV1';
+export const DEFAULT_ADMIN_USER_ID = 'ADMIN';
+export const DEFAULT_ADMIN_PASSWORD = 'admin123';
+
+const HASH_PREFIX = 'h1';
+
+/** Deterministic salted secret hash suitable for both browser and Node tests without plaintext storage. */
+export function hashPassword(password: string, existingSalt?: string): string {
+  const salt =
+    existingSalt && /^[a-z0-9]+$/i.test(existingSalt)
+      ? existingSalt
+      : Math.random().toString(36).slice(2, 10) || 'pmsalt01';
+  const input = `${salt}::${password}::payment-dashboard-v1`;
+
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let round = 0; round < 64; round += 1) {
+    for (let i = 0; i < input.length; i += 1) {
+      const code = input.charCodeAt(i) ^ ((round * 31 + i) & 0xff);
+      h1 = Math.imul(h1 ^ code, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ ((code << 3) | (code >>> 5)), 0x85ebca6b) >>> 0;
+    }
+    h1 = ((h1 << 7) | (h1 >>> 25)) >>> 0;
+    h2 = ((h2 << 11) | (h2 >>> 21)) >>> 0;
+  }
+
+  return `${HASH_PREFIX}:${salt}:${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+/** Verifies a plaintext password against a stored hash. */
+export function verifyPassword(password: string, storedHash: string): boolean {
+  if (!storedHash || !password) return false;
+  const parts = storedHash.split(':');
+  if (parts.length !== 3 || parts[0] !== HASH_PREFIX || !parts[1]) {
+    return false;
+  }
+  return hashPassword(password, parts[1]) === storedHash;
+}
+
+export function normalizeLoginKey(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+export function sanitizeAllowedTabs(
+  tabs: readonly unknown[],
+  role: UserRole,
+): NavTab[] {
+  if (role === 'admin') {
+    return [...ALL_PAGE_TABS];
+  }
+  const validSet = new Set<NavTab>();
+  for (const raw of tabs) {
+    if (typeof raw === 'string' && (ALL_PAGE_TABS as readonly string[]).includes(raw)) {
+      validSet.add(raw as NavTab);
+    }
+  }
+  return ALL_PAGE_TABS.filter((tab) => validSet.has(tab));
+}
+
+export function getAllowedTabsForUser(user: UserAccount): NavTab[] {
+  return sanitizeAllowedTabs(user.allowedTabs, user.role);
+}
+
+export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
+  if (user.role === 'admin') return true;
+  return user.allowedTabs.includes(tab);
+}
+
+export function getDefaultTabForUser(user: UserAccount): NavTab {
+  const allowed = getAllowedTabsForUser(user);
+  return allowed[0] ?? 'dashboard';
+}
+
+export function buildDefaultAdminUser(
+  ownerName = 'Lokesh Rajak',
+  designation = 'Accountant · Admin',
+): UserAccount {
+  return {
+    id: 'usr-primary-admin',
+    userId: DEFAULT_ADMIN_USER_ID,
+    name: ownerName.trim() || 'Lokesh Rajak',
+    designation: designation.trim() || 'Administrator',
+    passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD, 'adminroot'),
+    role: 'admin',
+    allowedTabs: [...ALL_PAGE_TABS],
+    active: true,
+    isPrimary: true,
+    createdAt: '2026-01-01',
+    lastLoginAt: null,
+  };
+}
+
+function normalizeUserRecord(raw: unknown): UserAccount | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Partial<UserAccount>;
+  const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : '';
+  const userId =
+    typeof obj.userId === 'string' && obj.userId.trim() ? obj.userId.trim() : '';
+  const name = typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : '';
+  const passwordHash =
+    typeof obj.passwordHash === 'string' && obj.passwordHash.startsWith(`${HASH_PREFIX}:`)
+      ? obj.passwordHash
+      : '';
+  if (!id || !userId || !name || !passwordHash) return null;
+
+  const role: UserRole = obj.role === 'admin' ? 'admin' : 'user';
+  const allowedTabs = sanitizeAllowedTabs(
+    Array.isArray(obj.allowedTabs) ? obj.allowedTabs : [],
+    role,
+  );
+  if (role === 'user' && allowedTabs.length === 0) {
+    allowedTabs.push('dashboard');
+  }
+
+  return {
+    id,
+    userId,
+    name,
+    designation:
+      typeof obj.designation === 'string' && obj.designation.trim()
+        ? obj.designation.trim()
+        : role === 'admin'
+          ? 'Administrator'
+          : 'Staff Member',
+    passwordHash,
+    role,
+    allowedTabs,
+    active: typeof obj.active === 'boolean' ? obj.active : true,
+    isPrimary: Boolean(obj.isPrimary),
+    createdAt:
+      typeof obj.createdAt === 'string' && obj.createdAt.trim()
+        ? obj.createdAt.trim()
+        : new Date().toISOString().slice(0, 10),
+    lastLoginAt: typeof obj.lastLoginAt === 'string' ? obj.lastLoginAt : null,
+  };
+}
+
+export function normalizeUsersList(rawList: unknown): UserAccount[] {
+  const valid: UserAccount[] = [];
+  const seenKeys = new Set<string>();
+  if (Array.isArray(rawList)) {
+    for (const item of rawList) {
+      const normalized = normalizeUserRecord(item);
+      if (!normalized) continue;
+      const key = normalizeLoginKey(normalized.userId);
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      valid.push(normalized);
+    }
+  }
+
+  if (valid.length === 0) {
+    return [buildDefaultAdminUser()];
+  }
+
+  const hasActiveAdmin = valid.some((u) => u.role === 'admin' && u.active);
+  if (!hasActiveAdmin) {
+    const firstPrimary = valid.find((u) => u.isPrimary) ?? valid[0];
+    firstPrimary.role = 'admin';
+    firstPrimary.active = true;
+    firstPrimary.allowedTabs = [...ALL_PAGE_TABS];
+  }
+  return valid;
+}
+
+export function loadUsersStore(): UserAccount[] {
+  try {
+    const raw = window.localStorage.getItem(USERS_STORAGE_KEY);
+    if (!raw) {
+      const initial = [buildDefaultAdminUser()];
+      saveUsersStore(initial);
+      return initial;
+    }
+    return normalizeUsersList(JSON.parse(raw));
+  } catch {
+    return [buildDefaultAdminUser()];
+  }
+}
+
+export function saveUsersStore(users: UserAccount[]): void {
+  try {
+    window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+  } catch {
+    // ignore storage quota issues
+  }
+}
+
+export function loadAuthSession(users: UserAccount[]): AuthSession {
+  const fallbackUser =
+    users.find((u) => u.isPrimary && u.active) ??
+    users.find((u) => u.role === 'admin' && u.active) ??
+    users.find((u) => u.active) ??
+    users[0];
+
+  try {
+    const raw = window.localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+    if (!raw) {
+      return { status: 'authenticated', id: fallbackUser.id };
+    }
+    const parsed = JSON.parse(raw) as Partial<AuthSession> & { id?: string };
+    if (parsed.status === 'signed_out') {
+      return {
+        status: 'signed_out',
+        prefillUserId:
+          typeof parsed.prefillUserId === 'string' ? parsed.prefillUserId : undefined,
+      };
+    }
+    if (parsed.status === 'authenticated' && typeof parsed.id === 'string') {
+      const matched = users.find((u) => u.id === parsed.id && u.active);
+      if (matched) {
+        return { status: 'authenticated', id: matched.id };
+      }
+      return { status: 'signed_out' };
+    }
+  } catch {
+    // fall back to default active user
+  }
+  return { status: 'authenticated', id: fallbackUser.id };
+}
+
+export function saveAuthSession(session: AuthSession): void {
+  try {
+    window.localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage quota issues
+  }
+}
+
+function validateUserIdString(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (trimmed.length < 2) {
+    return 'User ID must be at least 2 characters.';
+  }
+  if (/\s/.test(trimmed)) {
+    return 'User ID cannot contain spaces.';
+  }
+  if (!/^[A-Za-z0-9._@-]+$/.test(trimmed)) {
+    return 'User ID can only use letters, numbers, dot, underscore, @, or hyphen.';
+  }
+  return null;
+}
+
+export function authenticateUser(
+  users: UserAccount[],
+  userIdInput: string,
+  passwordInput: string,
+): { ok: true; user: UserAccount } | { ok: false; error: string } {
+  const key = normalizeLoginKey(userIdInput);
+  if (!key) {
+    return { ok: false, error: 'Please enter your User ID.' };
+  }
+  if (!passwordInput) {
+    return { ok: false, error: 'Please enter your Password.' };
+  }
+
+  const found = users.find((u) => normalizeLoginKey(u.userId) === key);
+  if (!found || !verifyPassword(passwordInput, found.passwordHash)) {
+    return { ok: false, error: 'Invalid User ID or Password.' };
+  }
+  if (!found.active) {
+    return {
+      ok: false,
+      error: 'This User ID is currently disabled. Contact Admin to activate it.',
+    };
+  }
+  if (getAllowedTabsForUser(found).length === 0) {
+    return {
+      ok: false,
+      error: 'No page access has been assigned to this User ID yet.',
+    };
+  }
+  return { ok: true, user: found };
+}
+
+export function createUserAccount(
+  users: UserAccount[],
+  input: CreateUserInput,
+): { ok: true; users: UserAccount[]; created: UserAccount } | { ok: false; error: string } {
+  const idError = validateUserIdString(input.userId);
+  if (idError) return { ok: false, error: idError };
+
+  const cleanUserId = input.userId.trim();
+  const cleanName = input.name.trim();
+  if (!cleanName) {
+    return { ok: false, error: 'Please enter the user Full Name.' };
+  }
+  if (input.password.length < 4) {
+    return { ok: false, error: 'Password must be at least 4 characters.' };
+  }
+
+  const dup = users.some(
+    (u) => normalizeLoginKey(u.userId) === normalizeLoginKey(cleanUserId),
+  );
+  if (dup) {
+    return { ok: false, error: `User ID "${cleanUserId}" already exists.` };
+  }
+
+  const allowedTabs = sanitizeAllowedTabs(input.allowedTabs, input.role);
+  if (input.role === 'user' && allowedTabs.length === 0) {
+    return {
+      ok: false,
+      error: 'Select at least 1 page for this user to access.',
+    };
+  }
+
+  const nowIso = new Date().toISOString().slice(0, 10);
+  const created: UserAccount = {
+    id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    userId: cleanUserId,
+    name: cleanName,
+    designation:
+      input.designation.trim() ||
+      (input.role === 'admin' ? 'Administrator' : 'Accounts Staff'),
+    passwordHash: hashPassword(input.password),
+    role: input.role,
+    allowedTabs,
+    active: input.active ?? true,
+    createdAt: nowIso,
+    lastLoginAt: null,
+  };
+
+  return { ok: true, users: [...users, created], created };
+}
+
+export function updateUserAccount(
+  users: UserAccount[],
+  targetId: string,
+  patch: UpdateUserInput,
+  actingId?: string,
+): { ok: true; users: UserAccount[]; updated: UserAccount } | { ok: false; error: string } {
+  const existing = users.find((u) => u.id === targetId);
+  if (!existing) {
+    return { ok: false, error: 'User account not found.' };
+  }
+
+  const nextUserId =
+    patch.userId !== undefined ? patch.userId.trim() : existing.userId;
+  const idError = validateUserIdString(nextUserId);
+  if (idError) return { ok: false, error: idError };
+
+  const duplicate = users.some(
+    (u) =>
+      u.id !== targetId &&
+      normalizeLoginKey(u.userId) === normalizeLoginKey(nextUserId),
+  );
+  if (duplicate) {
+    return { ok: false, error: `User ID "${nextUserId}" is already used.` };
+  }
+
+  const nextName = patch.name !== undefined ? patch.name.trim() : existing.name;
+  if (!nextName) {
+    return { ok: false, error: 'Full Name cannot be empty.' };
+  }
+
+  if (patch.password && patch.password.length < 4) {
+    return { ok: false, error: 'New Password must be at least 4 characters.' };
+  }
+
+  const nextRole = patch.role ?? existing.role;
+  const nextActive = patch.active ?? existing.active;
+  const nextAllowed = sanitizeAllowedTabs(
+    patch.allowedTabs ?? existing.allowedTabs,
+    nextRole,
+  );
+
+  if (nextRole === 'user' && nextAllowed.length === 0) {
+    return {
+      ok: false,
+      error: 'Select at least 1 page for this user to access.',
+    };
+  }
+
+  // Prevent disabling or demoting the last active Admin
+  const otherActiveAdmins = users.filter(
+    (u) => u.id !== targetId && u.role === 'admin' && u.active,
+  );
+  if (otherActiveAdmins.length === 0 && (nextRole !== 'admin' || !nextActive)) {
+    return {
+      ok: false,
+      error: 'At least one active Admin ID must remain active.',
+    };
+  }
+
+  if (actingId === targetId && !nextAllowed.includes('users')) {
+    return {
+      ok: false,
+      error: 'You cannot remove ID Management access from your own signed-in account.',
+    };
+  }
+
+  const updated: UserAccount = {
+    ...existing,
+    userId: nextUserId,
+    name: nextName,
+    designation:
+      patch.designation !== undefined
+        ? patch.designation.trim() || existing.designation
+        : existing.designation,
+    passwordHash:
+      patch.password && patch.password.length > 0
+        ? hashPassword(patch.password)
+        : existing.passwordHash,
+    role: nextRole,
+    allowedTabs: nextAllowed,
+    active: nextActive,
+  };
+
+  return {
+    ok: true,
+    users: users.map((u) => (u.id === targetId ? updated : u)),
+    updated,
+  };
+}
+
+export function deleteUserAccount(
+  users: UserAccount[],
+  targetId: string,
+  actingId?: string,
+): { ok: true; users: UserAccount[] } | { ok: false; error: string } {
+  const existing = users.find((u) => u.id === targetId);
+  if (!existing) {
+    return { ok: false, error: 'User account not found.' };
+  }
+  if (existing.isPrimary) {
+    return { ok: false, error: 'Primary Admin ID cannot be deleted.' };
+  }
+  if (actingId && targetId === actingId) {
+    return { ok: false, error: 'Cannot delete the currently signed-in User ID.' };
+  }
+  const remainingActiveAdmins = users.filter(
+    (u) => u.id !== targetId && u.role === 'admin' && u.active,
+  );
+  if (remainingActiveAdmins.length === 0) {
+    return {
+      ok: false,
+      error: 'At least one active Admin ID is required.',
+    };
+  }
+  return {
+    ok: true,
+    users: users.filter((u) => u.id !== targetId),
+  };
+}
+
+export function recordUserLogin(users: UserAccount[], id: string): UserAccount[] {
+  const stamp = new Date().toISOString();
+  return users.map((u) => (u.id === id ? { ...u, lastLoginAt: stamp } : u));
+}
+
+export function isUsingDefaultAdminPassword(users: UserAccount[]): boolean {
+  const primary = users.find((u) => u.isPrimary && u.active);
+  return primary ? verifyPassword(DEFAULT_ADMIN_PASSWORD, primary.passwordHash) : false;
+}
