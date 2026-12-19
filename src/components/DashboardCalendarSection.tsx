@@ -663,7 +663,7 @@ export function DashboardCalendarSection({
             <button
               type="button"
               onClick={() => onNavigate(dueCount > 0 ? 'payments' : 'invoices')}
-              className="relative z-10 px-3.5 py-2 rounded-xl bg-[#f2c744] hover:bg-[#eab322] text-[#1d2140] text-[11.5px] font-bold shadow-xs transition-colors cursor-pointer shrink-0"
+              className="relative z-10 px-4 py-2 rounded-xl bg-[#f2c744] hover:bg-[#eab322] text-[#1d2140] text-[11.5px] font-bold shadow-xs transition-colors cursor-pointer shrink-0"
             >
               {dueCount > 0 ? 'Review Due Bills' : 'Open Ledger'}
             </button>

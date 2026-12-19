@@ -230,15 +230,20 @@ export async function pushAllToGoogleSheet(
   };
 }
 
-export async function appendInvoiceToGoogleSheet(invoice: InvoiceRecord): Promise<void> {
-  await postBackendSheet('/api/sheets/append', {
+export async function appendInvoiceToGoogleSheet(
+  invoice: InvoiceRecord,
+): Promise<{ skipped?: boolean }> {
+  const res = await postBackendSheet('/api/sheets/append', {
     row: serializeInvoiceForSheet(invoice),
   });
+  return { skipped: Boolean(res.skipped) };
 }
 
-export async function updateInvoiceStatusInGoogleSheet(invoice: InvoiceRecord): Promise<void> {
+export async function updateInvoiceStatusInGoogleSheet(
+  invoice: InvoiceRecord,
+): Promise<{ skipped?: boolean }> {
   const status = getInvoiceStatus(invoice);
-  await postBackendSheet('/api/sheets/update-status', {
+  const res = await postBackendSheet('/api/sheets/update-status', {
     invoiceNo: formatInvoiceNo(invoice.invoiceNo),
     date: invoice.date,
     paymentReceived: invoice.paymentReceived,
@@ -246,4 +251,5 @@ export async function updateInvoiceStatusInGoogleSheet(invoice: InvoiceRecord): 
     dueOrNotDue: status === 'Due' ? 'Due' : status === 'Paid' ? 'Paid' : 'Not Due',
     dueDays: invoice.dueDays,
   });
+  return { skipped: Boolean(res.skipped) };
 }

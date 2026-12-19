@@ -7,7 +7,6 @@ import {
   Filter,
   Package,
   Plus,
-  RefreshCw,
   RotateCcw,
   TrendingUp,
   X,
@@ -42,8 +41,6 @@ interface InvoicesViewProps {
   onOpenAddModal: () => void;
   isCustomized: boolean;
   onResetData: () => void;
-  sheetConnected?: boolean;
-  onSyncSheet?: () => Promise<string>;
 }
 
 interface ColumnDef {
@@ -135,35 +132,9 @@ export function InvoicesView({
   onOpenAddModal,
   isCustomized,
   onResetData,
-  sheetConnected = false,
-  onSyncSheet,
 }: InvoicesViewProps) {
   const [sortKey, setSortKey] = useState<InvoiceSortKey>('date');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
-  const [showFilterBar, setShowFilterBar] = useState(false);
-  const [syncingSheet, setSyncingSheet] = useState(false);
-  const [sheetNotice, setSheetNotice] = useState<{
-    tone: 'ok' | 'err';
-    text: string;
-  } | null>(null);
-
-  async function handleToolbarSync() {
-    if (!sheetConnected || !onSyncSheet) return;
-    setSyncingSheet(true);
-    setSheetNotice(null);
-    try {
-      const msg = await onSyncSheet();
-      setSheetNotice({ tone: 'ok', text: msg });
-      window.setTimeout(() => setSheetNotice(null), 3500);
-    } catch (err) {
-      setSheetNotice({
-        tone: 'err',
-        text: err instanceof Error ? err.message : 'Google Sheet sync failed.',
-      });
-    } finally {
-      setSyncingSheet(false);
-    }
-  }
 
   const baseScoped = useMemo(
     () =>
@@ -237,9 +208,9 @@ export function InvoicesView({
   const hasFilters = companyFilter !== 'ALL' || searchQuery.trim() !== '';
 
   return (
-    <div className="animate-panel-in flex flex-col gap-3.5 min-h-0">
+    <div className="animate-panel-in flex flex-col gap-3.5 min-h-0 lg:flex-1">
       {/* Top 4 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <StatCard
           label="Total Invoices"
           value={formatNumberIN(baseScoped.length)}
@@ -278,29 +249,65 @@ export function InvoicesView({
       {/* Main Sheet Container */}
       <section
         aria-label="Invoices sheet"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 min-w-0 shadow-xs"
+        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 min-w-0 shadow-xs overflow-hidden lg:flex-1 lg:min-h-[240px]"
       >
         {/* Top Toolbar: Sheet Label + Table Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center px-3.5 py-1.5 rounded-full text-[11.5px] font-bold border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
             All Invoices ({formatNumberIN(statusCounts.all)})
           </div>
 
-          {/* Right Controls */}
+          {/* Right Controls (all inline on one toolbar row) */}
           <div className="flex flex-wrap items-center gap-2">
-            {sheetConnected && (
+            <div className="relative inline-flex items-center">
+              <Filter
+                className={`w-3.5 h-3.5 absolute left-3 pointer-events-none ${
+                  companyFilter !== 'ALL'
+                    ? 'text-[var(--accent-soft-fg)]'
+                    : 'text-[var(--mut)]'
+                }`}
+                aria-hidden="true"
+              />
+              <select
+                id="inv-company-filter"
+                aria-label="Filter by company"
+                value={companyFilter === 'ALL' ? 'ALL' : String(companyFilter)}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  onCompanyFilterChange(v === 'ALL' ? 'ALL' : Number(v));
+                }}
+                className={`rounded-xl border pl-8 pr-3 py-1.5 text-[11.5px] font-semibold max-w-[195px] cursor-pointer transition-colors ${
+                  companyFilter !== 'ALL'
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
+                    : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)]'
+                }`}
+              >
+                <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
+                  All companies
+                </option>
+                {COMPANIES.map((c, idx) => (
+                  <option
+                    key={c}
+                    value={idx}
+                    className="bg-[var(--panel)] text-[var(--ink)]"
+                  >
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {hasFilters && (
               <button
                 type="button"
-                disabled={syncingSheet}
-                onClick={handleToolbarSync}
-                title="Pull latest rows from connected backend Google Sheet"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => {
+                  onCompanyFilterChange('ALL');
+                  onClearSearch();
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-[11.5px] font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
               >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${syncingSheet ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                />
-                {syncingSheet ? 'Syncing...' : 'Sync Sheet'}
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                Clear
               </button>
             )}
 
@@ -313,19 +320,16 @@ export function InvoicesView({
               Export CSV
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowFilterBar((prev) => !prev)}
-              aria-expanded={showFilterBar}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11.5px] font-semibold transition-colors cursor-pointer ${
-                showFilterBar || companyFilter !== 'ALL'
-                  ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
-                  : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)]'
-              }`}
-            >
-              <Filter className="w-3.5 h-3.5" aria-hidden="true" />
-              Filter
-            </button>
+            {isCustomized && (
+              <button
+                type="button"
+                onClick={() => onResetData()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Reset
+              </button>
+            )}
 
             <button
               type="button"
@@ -338,97 +342,22 @@ export function InvoicesView({
           </div>
         </div>
 
-        {sheetNotice && (
-          <div
-            role="status"
-            className={`px-3 py-2 rounded-xl text-[11.5px] font-semibold ${
-              sheetNotice.tone === 'err'
-                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-            }`}
-          >
-            {sheetNotice.text}
-          </div>
-        )}
-
-        {/* Expandable Company & Action Row */}
-        {(showFilterBar || hasFilters || isCustomized) && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[var(--bd)]">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-[11.5px]">
-                <label htmlFor="inv-company-filter" className="text-[var(--mut)] font-medium">
-                  Company
-                </label>
-                <select
-                  id="inv-company-filter"
-                  value={companyFilter === 'ALL' ? 'ALL' : String(companyFilter)}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    onCompanyFilterChange(v === 'ALL' ? 'ALL' : Number(v));
-                  }}
-                  className="bg-[var(--in)] border border-[var(--bd)] rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--ink)] max-w-[240px]"
-                >
-                  <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
-                    All companies
-                  </option>
-                  {COMPANIES.map((c, idx) => (
-                    <option
-                      key={c}
-                      value={idx}
-                      className="bg-[var(--panel)] text-[var(--ink)]"
-                    >
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCompanyFilterChange('ALL');
-                    onClearSearch();
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                  Clear filters
-                </button>
-              )}
-            </div>
-
-            {isCustomized && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onResetData()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Reset sheet
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Sheet Table */}
-        <div className="overflow-auto max-h-[370px] rounded-xl border border-[var(--bd)] sheet-scroll">
+        <div className="overflow-auto max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0 rounded-xl border border-[var(--bd)] sheet-scroll">
           <table className="w-full text-left border-collapse min-w-[1840px]">
-            <thead className="sticky top-0 z-10 bg-[var(--th)]">
-              <tr className="bg-[var(--th)] border-b border-[var(--bd)] text-[var(--ink2)] text-[10.5px] font-bold uppercase tracking-wide">
+            <thead className="sticky top-0 z-10 [background:var(--th-surface)]">
+              <tr className="[background:var(--th-surface)] border-b border-[var(--bd)] text-[var(--th-text)] text-[10.5px] font-bold uppercase tracking-wide">
                 {SALE_SHEET_COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className={`py-3 px-3 whitespace-nowrap ${
+                    className={`py-3 px-3 whitespace-nowrap [background:var(--th-surface)] ${
                       col.align === 'right' ? 'text-right' : 'text-left'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => handleSort(col.key)}
-                      className="inline-flex items-center hover:text-[var(--ink)] transition-colors cursor-pointer"
+                      className="inline-flex items-center hover:opacity-80 transition-opacity cursor-pointer"
                     >
                       <span>{col.label}</span>
                     </button>
@@ -623,12 +552,12 @@ export function InvoicesView({
                             return (
                               <td key={col.key} className="py-2.5 px-3 whitespace-nowrap">
                                 <span
-                                  className={`inline-block px-2.5 py-0.5 rounded-md text-[10.5px] font-semibold ${
+                                  className={`inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
                                     status === 'Paid'
-                                      ? 'bg-[#dcfce7] text-[#15803d] dark:bg-emerald-500/20 dark:text-emerald-300'
+                                      ? 'bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)]'
                                       : status === 'Due'
-                                        ? 'bg-[#fee2e2] text-[#b91c1c] dark:bg-rose-500/20 dark:text-rose-300'
-                                        : 'bg-[#fef3c7] text-[#b45309] dark:bg-amber-500/20 dark:text-amber-200'
+                                        ? 'bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)]'
+                                        : 'bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)]'
                                   }`}
                                 >
                                   {status === 'Due'

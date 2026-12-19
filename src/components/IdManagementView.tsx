@@ -1,17 +1,25 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  BellRing,
   Building2,
+  CalendarCheck2,
+  CalendarClock,
   Check,
+  ClipboardList,
   ClockAlert,
   Eye,
   EyeOff,
+  FileCheck2,
   FileText,
+  FileWarning,
   KeyRound,
   Landmark,
   LayoutDashboard,
+  Lock,
   LogIn,
   Pencil,
+  PiggyBank,
   Plus,
   Search,
   Settings,
@@ -22,6 +30,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -53,10 +62,20 @@ type DirectoryFilter = 'all' | 'active' | 'disabled' | 'admin' | 'user';
 const PAGE_ICON_MAP: Record<NavTab, typeof LayoutDashboard> = {
   dashboard: LayoutDashboard,
   clients: Users,
-  invoices: FileText,
   companies: Building2,
+  po_entry: ClipboardList,
+  invoices: FileText,
+  bg: ShieldCheck,
+  bg_claim: FileWarning,
+  fd: PiggyBank,
+  fd_claim: FileCheck2,
+  bg_fd_expiry: CalendarClock,
   payments: ClockAlert,
   received: Landmark,
+  payment_followup: BellRing,
+  retention_payable: Lock,
+  retention_receivable: Wallet,
+  retention_release: CalendarCheck2,
   settings: Settings,
   users: UserCog,
 };
@@ -261,12 +280,12 @@ export function IdManagementView({
     <div
       className={
         embedded
-          ? 'flex flex-col gap-4'
-          : 'animate-panel-in flex flex-col gap-4 max-w-[1220px]'
+          ? 'flex flex-col gap-4 w-full min-w-0'
+          : 'animate-panel-in flex flex-col gap-4 w-full min-w-0 lg:flex-1 lg:min-h-0'
       }
     >
       {/* Header Banner */}
-      <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <section className="shrink-0 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-start gap-3 min-w-0">
           <span className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
             <UserCog className="w-5 h-5" aria-hidden="true" />
@@ -326,44 +345,60 @@ export function IdManagementView({
       )}
 
       {/* Summary Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-[var(--mut)]">Total User IDs</div>
-          <div className="mt-1 text-[22px] font-extrabold font-num text-[var(--ink)]">
-            {stats.total}
+      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+          <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-blue-bg)] text-[var(--pastel-blue-fg)] border-b border-[var(--bd)]/70">
+            Total User IDs
           </div>
-          <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
-            Registered accounts
-          </div>
-        </div>
-
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-[var(--mut)]">Active IDs</div>
-          <div className="mt-1 text-[22px] font-extrabold font-num text-emerald-600 dark:text-emerald-400">
-            {stats.active}
-          </div>
-          <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
-            {stats.disabled} disabled
+          <div className="p-4 pt-3">
+            <div className="text-[22px] font-semibold font-num text-[var(--ink)]">
+              {stats.total}
+            </div>
+            <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
+              Registered accounts
+            </div>
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-[var(--mut)]">Full Admin IDs</div>
-          <div className="mt-1 text-[22px] font-extrabold font-num text-[var(--accent-soft-fg)]">
-            {stats.admins}
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+          <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border-b border-[var(--bd)]/70">
+            Active IDs
           </div>
-          <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
-            All 8 pages unlocked
+          <div className="p-4 pt-3">
+            <div className="text-[22px] font-semibold font-num text-[var(--pastel-sage-fg)]">
+              {stats.active}
+            </div>
+            <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
+              {stats.disabled} disabled
+            </div>
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs">
-          <div className="text-[11px] font-semibold text-[var(--mut)]">Custom Access IDs</div>
-          <div className="mt-1 text-[22px] font-extrabold font-num text-[var(--ink)]">
-            {stats.custom}
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+          <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] border-b border-[var(--bd)]/70">
+            Full Admin IDs
           </div>
-          <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
-            Page-restricted staff
+          <div className="p-4 pt-3">
+            <div className="text-[22px] font-semibold font-num text-[var(--ink)]">
+              {stats.admins}
+            </div>
+            <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
+              All {ALL_PAGE_TABS.length} pages unlocked
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+          <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)] border-b border-[var(--bd)]/70">
+            Custom Access IDs
+          </div>
+          <div className="p-4 pt-3">
+            <div className="text-[22px] font-semibold font-num text-[var(--ink)]">
+              {stats.custom}
+            </div>
+            <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
+              Page-restricted staff
+            </div>
           </div>
         </div>
       </div>
@@ -371,9 +406,11 @@ export function IdManagementView({
       {/* Directory Sheet */}
       <section
         aria-label="User IDs and page permissions"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl shadow-xs overflow-hidden flex flex-col"
+        className={`bg-[var(--panel)] border border-[var(--bd)] rounded-2xl shadow-xs overflow-hidden flex flex-col ${
+          !embedded ? 'lg:flex-1 lg:min-h-[240px]' : ''
+        }`}
       >
-        <div className="p-4 border-b border-[var(--bd)] flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 p-4 border-b border-[var(--bd)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -416,9 +453,15 @@ export function IdManagementView({
           </div>
         </div>
 
-        <div className="max-h-[430px] overflow-auto sheet-scroll">
+        <div
+          className={`${
+            embedded
+              ? 'max-h-[430px]'
+              : 'max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0'
+          } overflow-auto sheet-scroll`}
+        >
           <table className="w-full text-left border-collapse min-w-[820px]">
-            <thead className="sticky top-0 z-10 bg-[var(--th-bg)] text-[var(--th-fg)] border-b border-[var(--bd)]">
+            <thead className="sticky top-0 z-20 [background:var(--th-surface)] text-[var(--th-text)] shadow-[inset_0_-1px_0_var(--bd)]">
               <tr className="text-[10.5px] font-bold uppercase tracking-wider">
                 <th className="py-3 px-4">User ID</th>
                 <th className="py-3 px-3">Name &amp; Role</th>
@@ -485,7 +528,7 @@ export function IdManagementView({
                         <div className="flex flex-wrap gap-1">
                           {u.role === 'admin' ? (
                             <span className="px-2 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-semibold">
-                              All 8 Pages (Full Dashboard)
+                              All {ALL_PAGE_TABS.length} Pages (Full Dashboard)
                             </span>
                           ) : (
                             u.allowedTabs.map((tab) => (
@@ -895,6 +938,9 @@ export function IdManagementView({
                               >
                                 {checked && <Check className="w-3 h-3" aria-hidden="true" />}
                               </span>
+                            </div>
+                            <div className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--accent-soft-fg)] mt-0.5">
+                              {page.section}
                             </div>
                             <p className="text-[10.5px] text-[var(--mut)] mt-0.5 leading-snug">
                               {page.description}

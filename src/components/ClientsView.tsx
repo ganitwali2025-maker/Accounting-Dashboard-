@@ -1,14 +1,25 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bookmark,
   Building2,
+  Check,
   Clock,
   IndianRupee,
   LayoutGrid,
   List,
+  MapPin,
+  Phone,
   Search,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import type { InvoiceRecord } from '../data/invoicesData.ts';
+import {
+  mergeClientsWithSummaries,
+  type ClientProfile,
+  type CreateClientInput,
+} from '../utils/clientDirectory.ts';
 import {
   computeCompanySummaries,
   filterInvoices,
@@ -16,8 +27,10 @@ import {
   formatFYShort,
   formatINR,
   formatNumberIN,
+  getCompanyName,
   type CompanySummary,
 } from '../utils/invoiceMetrics.ts';
+import { PartyLedgerView } from './PartyLedgerView.tsx';
 
 interface ClientsViewProps {
   invoices: InvoiceRecord[];
@@ -27,6 +40,10 @@ interface ClientsViewProps {
   onFYChange: (fy: string) => void;
   onOpenClientInvoices: (companyIndex: number) => void;
   onSelectInvoice?: (inv: InvoiceRecord) => void;
+  customClients?: ClientProfile[];
+  onCreateClient?: (
+    input: CreateClientInput,
+  ) => { ok: true; created: ClientProfile } | { ok: false; error: string };
 }
 
 type StatusScope = 'all' | 'overdue' | 'settled' | 'saved';
@@ -42,6 +59,7 @@ const BILLING_THRESHOLDS: Record<BillingTier, number> = {
 
 function ClientCard({
   client,
+  profile,
   selectedFY,
   isSelected,
   isSaved,
@@ -52,6 +70,7 @@ function ClientCard({
   onOpenLedger,
 }: {
   client: CompanySummary;
+  profile?: ClientProfile;
   selectedFY: string;
   isSelected: boolean;
   isSaved: boolean;
@@ -61,19 +80,22 @@ function ClientCard({
   onToggleSave: () => void;
   onOpenLedger: () => void;
 }) {
-  const tags = [
-    `${client.collectionPct}% Paid`,
-    client.overdueCount > 0 ? `${client.overdueCount} Overdue` : 'On Track',
-    formatFYShort(selectedFY),
-  ];
+  const tags =
+    client.count === 0
+      ? ['New Client', '0 Invoices', formatFYShort(selectedFY)]
+      : [
+          `${client.collectionPct}% Paid`,
+          client.overdueCount > 0 ? `${client.overdueCount} Overdue` : 'On Track',
+          formatFYShort(selectedFY),
+        ];
 
   const cardSurface = isSelected
-    ? 'bg-gradient-to-br from-[var(--navy)] to-[var(--navy-deep)] border-[var(--accent-border)] ring-1 ring-[var(--accent-border)]/45 text-white shadow-md'
+    ? 'bg-[var(--panel)] border-[var(--accent)] ring-2 ring-[var(--accent)]/18 text-[var(--ink)] shadow-md'
     : 'bg-[var(--panel)] border-[var(--bd)] text-[var(--ink)] hover:border-[var(--accent-border)] hover:shadow-xs';
 
-  const mutedText = isSelected ? 'text-white/80' : 'text-[var(--mut)]';
+  const mutedText = 'text-[var(--mut)]';
   const tagClass = isSelected
-    ? 'bg-white/18 text-white border border-white/15'
+    ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] border border-[var(--accent-border)]/45'
     : 'bg-[var(--in)] text-[var(--ink2)] border border-[var(--bd)]';
 
   if (viewMode === 'list') {
@@ -112,7 +134,7 @@ function ClientCard({
             }}
             aria-label={isSaved ? 'Remove client bookmark' : 'Bookmark client'}
             className={`p-2 rounded-lg transition-colors cursor-pointer ${
-              isSelected ? 'hover:bg-white/15 text-white' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
+              isSelected ? 'hover:bg-[var(--hov)] text-[var(--accent)]' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
             }`}
           >
             <Bookmark
@@ -126,11 +148,7 @@ function ClientCard({
               e.stopPropagation();
               onOpenLedger();
             }}
-            className={`px-3.5 py-2 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer ${
-              isSelected
-                ? 'bg-[#f2c744] text-[#1d2140] hover:bg-[#eab82a]'
-                : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]'
-            }`}
+            className="px-3.5 py-2 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
           >
             Open Ledger
           </button>
@@ -152,6 +170,7 @@ function ClientCard({
           </h2>
           <p className={`text-[11px] truncate ${mutedText}`}>
             {formatNumberIN(client.count)} invoices · {formatNumberIN(client.qty)} qty
+            {profile?.cityState ? ` · ${profile.cityState}` : ''}
           </p>
         </div>
 
@@ -163,7 +182,7 @@ function ClientCard({
           }}
           aria-label={isSaved ? 'Remove client bookmark' : 'Bookmark client'}
           className={`p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
-            isSelected ? 'hover:bg-white/15 text-white' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
+            isSelected ? 'hover:bg-[var(--hov)] text-[var(--accent)]' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
           }`}
         >
           <Bookmark
@@ -196,16 +215,26 @@ function ClientCard({
           <Clock className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} aria-hidden="true" />
           <span className={mutedText}>
             Outstanding:{' '}
-            <strong className={isSelected ? 'text-white font-num' : 'text-[var(--ink)] font-num'}>
+            <strong className="text-[var(--ink)] font-num">
               {formatINR(client.outstanding)}
             </strong>
           </span>
         </div>
         <div className={`text-[10.5px] pt-0.5 ${mutedText}`}>
-          Latest {formatDateIN(client.latestDate)} ·{' '}
-          <span className={isSelected ? 'text-[#f8da72] font-semibold' : 'text-[var(--accent-soft-fg)] font-semibold'}>
-            {formatNumberIN(client.paidCount)} Settled
-          </span>
+          {client.count === 0 ? (
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>Added {formatDateIN(client.latestDate)}</span>
+              {profile?.gstin && <span>· GSTIN {profile.gstin}</span>}
+              {profile?.phone && <span>· {profile.phone}</span>}
+            </span>
+          ) : (
+            <>
+              Latest {formatDateIN(client.latestDate)} ·{' '}
+              <span className="text-[var(--accent-soft-fg)] font-semibold">
+                {formatNumberIN(client.paidCount)} Settled
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -217,11 +246,7 @@ function ClientCard({
             e.stopPropagation();
             onInspectDetail();
           }}
-          className={`py-2 px-2.5 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer ${
-            isSelected
-              ? 'bg-white/18 hover:bg-white/25 text-white'
-              : 'bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)]'
-          }`}
+          className="py-2 px-2.5 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)]"
         >
           Detail Info
         </button>
@@ -231,11 +256,7 @@ function ClientCard({
             e.stopPropagation();
             onOpenLedger();
           }}
-          className={`py-2 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
-            isSelected
-              ? 'bg-[#f2c744] text-[#1d2140] hover:bg-[#eab82a] shadow-xs'
-              : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]'
-          }`}
+          className="py-2 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
         >
           Open Ledger
         </button>
@@ -252,6 +273,8 @@ export function ClientsView({
   onFYChange,
   onOpenClientInvoices,
   onSelectInvoice,
+  customClients = [],
+  onCreateClient,
 }: ClientsViewProps) {
   const [localQuery, setLocalQuery] = useState('');
   const [statusScope, setStatusScope] = useState<StatusScope>('all');
@@ -260,6 +283,18 @@ export function ClientsView({
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [selectedClientIdx, setSelectedClientIdx] = useState<number | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newContact, setNewContact] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newGstin, setNewGstin] = useState('');
+  const [newCityState, setNewCityState] = useState('');
+  const [newNotes, setNewNotes] = useState('');
+  const [createError, setCreateError] = useState('');
+  const [clientBanner, setClientBanner] = useState('');
+  const [inspectProfile, setInspectProfile] = useState<ClientProfile | null>(null);
+  const [ledgerCompanyIdx, setLedgerCompanyIdx] = useState<number | null>(null);
 
   const combinedQuery = (localQuery || searchQuery).trim();
 
@@ -268,9 +303,21 @@ export function ClientsView({
     [invoices, selectedFY],
   );
 
+  const profileByCompanyIdx = useMemo(() => {
+    const map = new Map<number, ClientProfile>();
+    for (const c of customClients) {
+      map.set(c.companyIndex, c);
+    }
+    return map;
+  }, [customClients]);
+
   const allClients = useMemo(
-    () => computeCompanySummaries(scopedInvoices, 'ALL'),
-    [scopedInvoices],
+    () =>
+      mergeClientsWithSummaries(
+        computeCompanySummaries(scopedInvoices, 'ALL'),
+        customClients,
+      ),
+    [scopedInvoices, customClients],
   );
 
   const filteredClients = useMemo(() => {
@@ -341,6 +388,62 @@ export function ClientsView({
       prev.includes(companyIndex)
         ? prev.filter((id) => id !== companyIndex)
         : [...prev, companyIndex],
+    );
+  }
+
+  function openCreateClientModal() {
+    setCreateError('');
+    setNewName('');
+    setNewContact('');
+    setNewPhone('');
+    setNewEmail('');
+    setNewGstin('');
+    setNewCityState('');
+    setNewNotes('');
+    setCreateOpen(true);
+  }
+
+  function handleSubmitCreateClient(e: React.FormEvent) {
+    e.preventDefault();
+    if (!onCreateClient) return;
+    setCreateError('');
+    const res = onCreateClient({
+      name: newName,
+      contactPerson: newContact,
+      phone: newPhone,
+      email: newEmail,
+      gstin: newGstin,
+      cityState: newCityState,
+      notes: newNotes,
+    });
+    if ('error' in res) {
+      setCreateError(res.error);
+      return;
+    }
+    setCreateOpen(false);
+    setSelectedClientIdx(res.created.companyIndex);
+    setClientBanner(
+      `Client "${res.created.name}" created — ready in Client, Sale A/C, and Add Payment.`,
+    );
+    window.setTimeout(() => setClientBanner(''), 4000);
+  }
+
+  if (ledgerCompanyIdx !== null) {
+    const profile = profileByCompanyIdx.get(ledgerCompanyIdx);
+    const partyName = profile?.name || getCompanyName(ledgerCompanyIdx);
+    return (
+      <PartyLedgerView
+        companyIndex={ledgerCompanyIdx}
+        companyName={partyName}
+        profile={profile}
+        invoices={invoices}
+        selectedFY={selectedFY}
+        financialYears={financialYears}
+        onFYChange={onFYChange}
+        onBack={() => setLedgerCompanyIdx(null)}
+        onSelectInvoice={onSelectInvoice}
+        onOpenSaleRegister={() => onOpenClientInvoices(ledgerCompanyIdx)}
+      />
     );
   }
 
@@ -438,17 +541,38 @@ export function ClientsView({
           Clear All
         </button>
 
+        {onCreateClient && (
+          <button
+            type="button"
+            onClick={openCreateClientModal}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+            Create Client
+          </button>
+        )}
+
         <button
           type="button"
           disabled={!activeClient}
           onClick={() => {
-            if (activeClient) onOpenClientInvoices(activeClient.companyIndex);
+            if (activeClient) setLedgerCompanyIdx(activeClient.companyIndex);
           }}
-          className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           View Ledger
         </button>
       </section>
+
+      {clientBanner && (
+        <div
+          role="status"
+          className="px-4 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[12px] font-semibold flex items-center gap-2"
+        >
+          <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{clientBanner}</span>
+        </div>
+      )}
 
       {/* Full-Width Client Directory */}
       <div className="flex flex-col gap-3 min-w-0">
@@ -530,13 +654,25 @@ export function ClientsView({
               <p className="text-[12px] text-[var(--mut)]">
                 Try clearing your filters or selecting All Financial Years.
               </p>
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="mt-1 px-4 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-semibold cursor-pointer"
-              >
-                Reset Filters
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="px-4 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)] text-[12px] font-semibold cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+                {onCreateClient && (
+                  <button
+                    type="button"
+                    onClick={openCreateClientModal}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    Create Client
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div
@@ -550,6 +686,7 @@ export function ClientsView({
                 <ClientCard
                   key={client.companyIndex}
                   client={client}
+                  profile={profileByCompanyIdx.get(client.companyIndex)}
                   selectedFY={selectedFY}
                   isSelected={activeClient?.companyIndex === client.companyIndex}
                   isSaved={savedIds.includes(client.companyIndex)}
@@ -561,16 +698,306 @@ export function ClientsView({
                     if (bill && onSelectInvoice) {
                       onSelectInvoice(bill);
                     } else {
-                      onOpenClientInvoices(client.companyIndex);
+                      const custom = profileByCompanyIdx.get(client.companyIndex);
+                      if (custom) {
+                        setInspectProfile(custom);
+                      } else {
+                        onOpenClientInvoices(client.companyIndex);
+                      }
                     }
                   }}
                   onToggleSave={() => toggleSaved(client.companyIndex)}
-                  onOpenLedger={() => onOpenClientInvoices(client.companyIndex)}
+                  onOpenLedger={() => setLedgerCompanyIdx(client.companyIndex)}
                 />
               ))}
             </div>
           )}
       </div>
+
+      {/* Create Client Modal */}
+      {createOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-client-title"
+            onClick={() => setCreateOpen(false)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto sheet-scroll rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
+            >
+              <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 id="create-client-title" className="text-[16px] font-bold text-[var(--ink)]">
+                      Create New Client
+                    </h2>
+                    <p className="text-[11px] text-[var(--mut)]">
+                      Add a new buyer/company to Client directory &amp; invoice dropdowns
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  aria-label="Close create client modal"
+                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitCreateClient} className="p-5 space-y-3.5">
+                {createError && (
+                  <div
+                    role="alert"
+                    className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
+                  >
+                    {createError}
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="cli-name"
+                    className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                  >
+                    Client / Company Name *
+                  </label>
+                  <input
+                    id="cli-name"
+                    type="text"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. RASHMI STEEL INFRA PVT LTD"
+                    autoFocus
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3.5 py-2 text-[12.5px] font-semibold text-[var(--ink)]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="cli-gstin"
+                      className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                    >
+                      GSTIN (Optional)
+                    </label>
+                    <input
+                      id="cli-gstin"
+                      type="text"
+                      maxLength={15}
+                      value={newGstin}
+                      onChange={(e) => setNewGstin(e.target.value.toUpperCase())}
+                      placeholder="15-char GSTIN"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-mono text-[var(--ink)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="cli-city"
+                      className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                    >
+                      City / State
+                    </label>
+                    <input
+                      id="cli-city"
+                      type="text"
+                      value={newCityState}
+                      onChange={(e) => setNewCityState(e.target.value)}
+                      placeholder="e.g. Kolkata, WB"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="cli-contact"
+                      className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                    >
+                      Contact Person
+                    </label>
+                    <input
+                      id="cli-contact"
+                      type="text"
+                      value={newContact}
+                      onChange={(e) => setNewContact(e.target.value)}
+                      placeholder="e.g. Ramesh Agarwal"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="cli-phone"
+                      className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                    >
+                      Phone / Mobile
+                    </label>
+                    <input
+                      id="cli-phone"
+                      type="text"
+                      value={newPhone}
+                      onChange={(e) => setNewPhone(e.target.value)}
+                      placeholder="e.g. 9876543210"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-num text-[var(--ink)]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cli-email"
+                    className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="cli-email"
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="accounts@client.com"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cli-notes"
+                    className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                  >
+                    Address / Notes
+                  </label>
+                  <textarea
+                    id="cli-notes"
+                    rows={2}
+                    value={newNotes}
+                    onChange={(e) => setNewNotes(e.target.value)}
+                    placeholder="Payment terms, plant location, or billing note..."
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)] resize-none"
+                  />
+                </div>
+
+                <div className="pt-2 border-t border-[var(--bd)] flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCreateOpen(false)}
+                    className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
+                  >
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    Create Client
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Client Profile Detail Modal (for clients with 0 bills yet) */}
+      {inspectProfile &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inspect-client-title"
+            onClick={() => setInspectProfile(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 id="inspect-client-title" className="text-[16px] font-bold text-[var(--ink)]">
+                    {inspectProfile.name}
+                  </h2>
+                  <p className="text-[11px] text-[var(--mut)]">
+                    Created {formatDateIN(inspectProfile.createdAt)} · Ready for Sale A/C bills
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectProfile(null)}
+                  aria-label="Close client profile"
+                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-2 text-[12px]">
+                <div>
+                  <span className="text-[var(--mut)]">GSTIN: </span>
+                  <strong className="font-mono text-[var(--ink)]">
+                    {inspectProfile.gstin || 'Not provided'}
+                  </strong>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--mut)]" aria-hidden="true" />
+                  <span>{inspectProfile.cityState || 'City/State not set'}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-[var(--mut)]" aria-hidden="true" />
+                  <span>
+                    {inspectProfile.contactPerson || 'No contact person'}
+                    {inspectProfile.phone ? ` · ${inspectProfile.phone}` : ''}
+                  </span>
+                </div>
+                {inspectProfile.email && (
+                  <div>
+                    <span className="text-[var(--mut)]">Email: </span>
+                    <span>{inspectProfile.email}</span>
+                  </div>
+                )}
+                {inspectProfile.notes && (
+                  <div className="pt-1 border-t border-[var(--bd)] text-[var(--ink2)]">
+                    {inspectProfile.notes}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInspectProfile(null)}
+                  className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = inspectProfile.companyIndex;
+                    setInspectProfile(null);
+                    setLedgerCompanyIdx(idx);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
+                >
+                  Open Ledger
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

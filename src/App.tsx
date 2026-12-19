@@ -1,27 +1,41 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BadgeIndianRupee,
+  BellRing,
   Building2,
   Calendar,
+  CalendarCheck2,
+  CalendarClock,
   Check,
   ChevronDown,
+  ClipboardList,
   ClockAlert,
-  Eye,
-  EyeOff,
+  Compass,
+  Database,
+  FileCheck2,
+  FileSpreadsheet,
   FileText,
+  FileWarning,
+  Gem,
+  HandCoins,
   Info,
   Landmark,
   LayoutDashboard,
-  Leaf,
   Lock,
   LogOut,
   Menu,
-  Moon,
+  PiggyBank,
+  Receipt,
+  Search,
   Settings,
   ShieldAlert,
+  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
-  Sun,
   UserCog,
   Users,
+  Vault,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -35,6 +49,34 @@ import {
   saveAppSettings,
   type AppSettings,
 } from './utils/appSettings.ts';
+import {
+  createClientRecord,
+  loadCustomClients,
+  saveCustomClients,
+  type ClientProfile,
+  type CreateClientInput,
+} from './utils/clientDirectory.ts';
+import {
+  createBgEntry,
+  deleteBgEntry,
+  loadBgEntries,
+  saveBgEntries,
+  updateBgEntry,
+  type BgEntryRecord,
+  type CreateBgInput,
+  type UpdateBgInput,
+} from './utils/bgDirectory.ts';
+import {
+  createPoEntry,
+  deletePoEntry,
+  getActivePoEntries,
+  loadPoEntries,
+  savePoEntries,
+  updatePoEntry,
+  type CreatePoEntryInput,
+  type PoEntryRecord,
+  type UpdatePoEntryInput,
+} from './utils/poDirectory.ts';
 import {
   appendInvoiceToGoogleSheet,
   checkBackendSheetStatus,
@@ -67,48 +109,171 @@ import {
   getFinancialYears,
 } from './utils/invoiceMetrics.ts';
 import { AddInvoiceModal } from './components/AddInvoiceModal.tsx';
+import { BankGuaranteeView } from './components/BankGuaranteeView.tsx';
 import { ClientsView } from './components/ClientsView.tsx';
 import { CompaniesView } from './components/CompaniesView.tsx';
 import { DashboardView, type NavTab } from './components/DashboardView.tsx';
 import { IdManagementView } from './components/IdManagementView.tsx';
 import { InvoiceDrawer } from './components/InvoiceDrawer.tsx';
 import { InvoicesView } from './components/InvoicesView.tsx';
+import { LoginScreen } from './components/LoginScreen.tsx';
 import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
+import { PoEntryView } from './components/PoEntryView.tsx';
 import { SettingsView, type ThemeMode } from './components/SettingsView.tsx';
 
-const THEME_STORAGE_KEY = 'zpTheme';
+const THEME_STORAGE_KEY = 'zpTheme_v2';
 const INVOICES_STORAGE_KEY = 'rashmiSupplyInvoicesV1';
 
-const NAV_ITEMS: Array<{
+type NavSectionId =
+  | 'sec_master'
+  | 'sec_orders'
+  | 'sec_bg_fd'
+  | 'sec_payments'
+  | 'sec_retention'
+  | 'sec_system';
+
+interface NavSubItemMeta {
   id: NavTab;
   label: string;
   icon: typeof LayoutDashboard;
-}> = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'clients', label: 'Client', icon: Users },
-    { id: 'invoices', label: 'Sale A/C', icon: FileText },
-    { id: 'companies', label: 'Company Group', icon: Building2 },
-    { id: 'payments', label: 'Pending Payment', icon: ClockAlert },
-    { id: 'received', label: 'Payment Received', icon: Landmark },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'users', label: 'ID Management', icon: UserCog },
-  ];
+}
+
+interface NavSectionMeta {
+  id: NavSectionId;
+  title: string;
+  icon: typeof LayoutDashboard;
+  items: NavSubItemMeta[];
+}
+
+interface NavItemMeta extends NavSubItemMeta {
+  sectionId?: NavSectionId;
+  section?: string;
+}
+
+const DASHBOARD_NAV_ITEM: NavItemMeta = {
+  id: 'dashboard',
+  label: 'Dashboard',
+  icon: LayoutDashboard,
+};
+
+const NAV_SECTIONS: NavSectionMeta[] = [
+  {
+    id: 'sec_master',
+    title: 'Customer Management',
+    icon: Database,
+    items: [
+      { id: 'clients', label: 'Vendor & Customer', icon: Users },
+      { id: 'companies', label: 'Company Group', icon: Building2 },
+    ],
+  },
+  {
+    id: 'sec_orders',
+    title: 'Order & Sales Management',
+    icon: Receipt,
+    items: [
+      { id: 'po_entry', label: 'Purchase Order (PO)', icon: ClipboardList },
+      { id: 'invoices', label: 'Sales Account', icon: FileText },
+    ],
+  },
+  {
+    id: 'sec_bg_fd',
+    title: 'Bank Guarantee & FD Management',
+    icon: Vault,
+    items: [
+      { id: 'bg', label: 'Bank Guarantee (BG)', icon: ShieldCheck },
+      { id: 'bg_claim', label: 'BG Claim Management', icon: FileWarning },
+      { id: 'fd', label: 'Fixed Deposit (FD)', icon: PiggyBank },
+      { id: 'fd_claim', label: 'FD Claim Management', icon: FileCheck2 },
+      { id: 'bg_fd_expiry', label: 'BG / FD Expiry & Renewal', icon: CalendarClock },
+    ],
+  },
+  {
+    id: 'sec_payments',
+    title: 'Payment Management',
+    icon: BadgeIndianRupee,
+    items: [
+      { id: 'payments', label: 'Payment Receivable', icon: ClockAlert },
+      { id: 'received', label: 'Payment Received', icon: Landmark },
+      { id: 'payment_followup', label: 'Payment Due & Follow-up', icon: BellRing },
+    ],
+  },
+  {
+    id: 'sec_retention',
+    title: 'Retention Management',
+    icon: HandCoins,
+    items: [
+      { id: 'retention_payable', label: 'Retention Payable', icon: Lock },
+      { id: 'retention_receivable', label: 'Retention Receivable', icon: Wallet },
+      { id: 'retention_release', label: 'Retention Release Due', icon: CalendarCheck2 },
+    ],
+  },
+  {
+    id: 'sec_system',
+    title: 'System Management',
+    icon: SlidersHorizontal,
+    items: [
+      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'users', label: 'ID Management', icon: UserCog },
+    ],
+  },
+];
+
+const NAV_ITEMS: NavItemMeta[] = [
+  DASHBOARD_NAV_ITEM,
+  ...NAV_SECTIONS.flatMap((section) =>
+    section.items.map((item) => ({
+      ...item,
+      sectionId: section.id,
+      section: section.title,
+    })),
+  ),
+];
+
+function getSectionIdForTab(tab: NavTab): NavSectionId | null {
+  return (
+    NAV_SECTIONS.find((section) =>
+      section.items.some((item) => item.id === tab),
+    )?.id ?? null
+  );
+}
 
 const TAB_HASHES: Record<NavTab, string> = {
   dashboard: '#/dashboard',
   clients: '#/client',
-  invoices: '#/sale-ac',
   companies: '#/company-group',
-  payments: '#/pending-payment',
+  po_entry: '#/po-entry',
+  invoices: '#/sale-ac',
+  bg: '#/bank-guarantee',
+  bg_claim: '#/bg-claim',
+  fd: '#/fixed-deposit',
+  fd_claim: '#/fd-claim',
+  bg_fd_expiry: '#/bg-fd-expiry',
+  payments: '#/payment-receivable',
   received: '#/payment-received',
+  payment_followup: '#/payment-followup',
+  retention_payable: '#/retention-payable',
+  retention_receivable: '#/retention-receivable',
+  retention_release: '#/retention-release',
   settings: '#/settings',
   users: '#/id-management',
 };
 
+const BLANK_MODULE_TABS: readonly NavTab[] = [
+  'bg_claim',
+  'fd',
+  'fd_claim',
+  'bg_fd_expiry',
+  'payment_followup',
+  'retention_payable',
+  'retention_receivable',
+  'retention_release',
+];
+
 function parseTabFromHash(): NavTab {
   const hash = window.location.hash.toLowerCase();
   if (hash === '#/sale-invoice') return 'invoices';
+  if (hash === '#/pending-payment') return 'payments';
   const match = (Object.entries(TAB_HASHES) as Array<[NavTab, string]>).find(
     ([, path]) => path === hash,
   );
@@ -118,31 +283,26 @@ function parseTabFromHash(): NavTab {
 const THEME_CYCLE: Array<{
   id: ThemeMode;
   label: string;
-  icon: typeof Sun;
+  icon: typeof Sparkles;
   iconClass: string;
 }> = [
-    { id: 'light', label: 'Light Navy', icon: Sun, iconClass: 'text-[#212849]' },
-    { id: 'dark', label: 'Midnight Dark', icon: Moon, iconClass: 'text-[#f2c744]' },
     { id: 'violet', label: 'Royal Violet', icon: Sparkles, iconClass: 'text-[#5539b0]' },
-    { id: 'emerald', label: 'White Green', icon: Leaf, iconClass: 'text-[#24a159]' },
+    { id: 'sage', label: 'Sage Planner', icon: FileSpreadsheet, iconClass: 'text-[#45603e]' },
+    { id: 'ocean', label: 'Midnight Sapphire', icon: Compass, iconClass: 'text-[#1d4d8f]' },
+    { id: 'rosewood', label: 'Plum & Champagne', icon: Gem, iconClass: 'text-[#733550]' },
   ];
 
 function loadInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'obsidian') return 'dark';
-    if (
-      saved === 'light' ||
-      saved === 'dark' ||
-      saved === 'violet' ||
-      saved === 'emerald'
-    ) {
-      return saved;
-    }
+    if (saved === 'sage' || saved === 'tally') return 'sage';
+    if (saved === 'ocean') return 'ocean';
+    if (saved === 'rosewood') return 'rosewood';
+    if (saved === 'violet') return 'violet';
   } catch {
     // ignore storage access issues
   }
-  return 'light';
+  return 'violet';
 }
 
 function loadInitialInvoices(): { records: InvoiceRecord[]; customized: boolean } {
@@ -169,9 +329,14 @@ function SplitSidebarContent({
   initials,
   role,
   name,
-  navItems,
+  orgName,
+  showDashboard,
+  sections,
+  openSectionId,
   activeTab,
   dueCountBadge,
+  canOpenSettings,
+  onToggleSection,
   onSelectTab,
   onLogout,
   onCloseMobile,
@@ -179,145 +344,222 @@ function SplitSidebarContent({
   initials: string;
   role: string;
   name: string;
-  navItems: typeof NAV_ITEMS;
+  orgName: string;
+  showDashboard: boolean;
+  sections: NavSectionMeta[];
+  openSectionId: NavSectionId | null;
   activeTab: NavTab;
   dueCountBadge: number;
+  canOpenSettings: boolean;
+  onToggleSection: (sectionId: NavSectionId) => void;
   onSelectTab: (tab: NavTab) => void;
   onLogout: () => void;
   onCloseMobile?: () => void;
 }) {
-  const activeIndex = Math.max(
-    0,
-    navItems.findIndex((item) => item.id === activeTab),
-  );
+  const firstAccessibleTab = showDashboard
+    ? 'dashboard'
+    : sections[0]?.items[0]?.id ?? 'dashboard';
+  const DashboardIcon = DASHBOARD_NAV_ITEM.icon;
+  const isDashboardActive = activeTab === 'dashboard';
 
   return (
     <>
-      {/* Continuous dark left icon rail */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[54px] bg-gradient-to-b from-[var(--navy)] via-[var(--navy)] to-[var(--navy-deep)] shadow-[inset_-1px_0_0_rgba(255,255,255,0.08)]"
-      />
-
       {onCloseMobile && (
         <button
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="absolute top-3 right-3 z-20 p-1 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+          className="absolute top-3.5 right-3.5 z-20 p-1.5 rounded-lg hover:bg-white/15 text-white/80 hover:text-white cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       )}
 
-      <div className="relative z-10 flex flex-col h-full py-3.5">
-        {/* Top Brand Row */}
+      <div className="relative z-10 flex flex-col h-full py-4 text-white">
+        {/* Top Wefha-Style Brand Header on Deep Purple Rail */}
         <button
           type="button"
-          onClick={() => onSelectTab(navItems[0]?.id ?? 'dashboard')}
-          className={`w-full px-1.5 pb-3 text-left flex items-center cursor-pointer group transition-opacity ${onCloseMobile ? 'pr-7' : ''
-            }`}
+          onClick={() => onSelectTab(firstAccessibleTab)}
+          className={`w-full px-4 pt-1 pb-5 flex items-center gap-3 text-left cursor-pointer group ${
+            onCloseMobile ? 'pr-9' : ''
+          }`}
         >
-          <span className="w-[42px] shrink-0 grid place-items-center">
-            <span className="w-9 h-9 rounded-full border-2 border-white/90 bg-white/10 grid place-items-center text-[12px] font-extrabold text-white tracking-tight shadow-2xs group-hover:scale-105 transition-transform">
-              {initials}
-            </span>
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f9d776] to-[#e9a949] text-[#281b59] font-extrabold text-[13px] grid place-items-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+            {initials}
           </span>
-          <div className="flex-1 min-w-0 pl-3.5 pr-1.5">
-            <div className="font-bold text-[14.5px] tracking-tight text-[var(--ink)] leading-snug truncate">
+          <div className="min-w-0 flex-1">
+            <div className="font-bold text-[15px] tracking-[-0.015em] text-white leading-tight truncate">
               {name}
             </div>
-            <div className="text-[11px] font-medium text-[var(--mut)] truncate">
+            <div className="text-[11px] font-medium text-white/65 truncate mt-0.5">
               {role}
             </div>
           </div>
         </button>
 
-        <div className="ml-[54px] mr-3 border-t border-[var(--bd)] mb-2.5" />
+        {/* Clean Accordion Navigation Directly on Purple Sidebar */}
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 px-2.5 pt-1 pb-4 overflow-y-auto overflow-x-hidden sheet-scroll"
+        >
+          <div className="flex flex-col gap-1.5">
+            {showDashboard && (
+              <button
+                type="button"
+                onClick={() => onSelectTab('dashboard')}
+                aria-current={isDashboardActive ? 'page' : undefined}
+                className={`group w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
+                  isDashboardActive
+                    ? 'bg-white/16 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    : 'text-white/75 font-medium hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <DashboardIcon
+                  strokeWidth={isDashboardActive ? 2.15 : 1.75}
+                  className={`w-4 h-4 shrink-0 ${
+                    isDashboardActive
+                      ? 'text-[#f2c744]'
+                      : 'text-white/70 group-hover:text-white'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{DASHBOARD_NAV_ITEM.label}</span>
+              </button>
+            )}
 
-        {/* Navigation Links */}
-        <nav aria-label="Main navigation" className="flex-1 pt-1 pb-1 overflow-y-auto overflow-x-hidden">
-          <div className="relative flex flex-col gap-1 px-1.5">
-            {/* Persistent Sliding Split Highlighter: corner bar on dark rail + rectangular highlight on name side */}
-            <div
-              aria-hidden="true"
-              style={{ transform: `translateY(${activeIndex * 36}px)` }}
-              className="pointer-events-none absolute inset-x-0 top-0 h-[32px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-            >
-              {/* Left corner yellow accent indicator along dark symbol rail edge */}
-              <span className="absolute left-0 top-[5px] w-[3.5px] h-[22px] rounded-r-full bg-[#f7d342] shadow-[0_0_8px_rgba(247,211,66,0.55)]" />
-              {/* Slim rectangular yellow highlighter strictly in the right-side name bar */}
-              <span className="absolute left-[58px] right-1.5 inset-y-0 rounded-lg bg-gradient-to-r from-[#fae063] via-[#f7d342] to-[#f1c22e] shadow-[0_3px_10px_-3px_rgba(234,179,34,0.45),inset_0_1px_0_rgba(255,255,255,0.55)]" />
-            </div>
+            {sections.map((section) => {
+              const SectionIcon = section.icon;
+              const isExpanded = openSectionId === section.id;
+              const hasActiveChild = section.items.some((item) => item.id === activeTab);
+              const isCollapsedActive = hasActiveChild && !isExpanded;
+              const panelId = `sidebar-group-${section.id}`;
 
-            {navItems.map(({ id, label, icon: Icon }) => {
-              const active = activeTab === id;
               return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onSelectTab(id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group relative z-10 w-full h-[32px] flex items-center text-[12px] transition-colors duration-200 cursor-pointer ${active
-                    ? 'text-[#141a33] font-bold'
-                    : 'text-[var(--ink2)] hover:text-[var(--ink)] font-medium'
+                <div key={section.id} className="flex flex-col">
+                  {/* Clickable Section Heading */}
+                  <button
+                    type="button"
+                    onClick={() => onToggleSection(section.id)}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    className={`group w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
+                      isCollapsedActive
+                        ? 'bg-white/16 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                        : hasActiveChild || isExpanded
+                          ? 'bg-white/10 text-white font-semibold'
+                          : 'text-white/75 font-medium hover:text-white hover:bg-white/10'
                     }`}
-                >
-                  <span className="w-[42px] shrink-0 grid place-items-center">
-                    <Icon
-                      strokeWidth={active ? 2.25 : 1.85}
-                      className={`w-4 h-4 transition-all duration-200 ${active
-                        ? 'text-[#f7d342] scale-105'
-                        : 'text-white/80 group-hover:text-white group-hover:scale-105'
-                        }`}
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <span
-                    className={`flex-1 min-w-0 h-full ml-2.5 pl-2.5 pr-2 rounded-lg flex items-center justify-between gap-1.5 transition-colors duration-200 ${active
-                      ? ''
-                      : 'group-hover:bg-[var(--hov)]'
-                      }`}
                   >
-                    <span className="truncate">{label}</span>
-                    {id === 'payments' && dueCountBadge > 0 && (
-                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#e11d48] text-white text-[10px] font-num font-bold grid place-items-center shadow-2xs shrink-0">
+                    <span className="flex items-center gap-3 min-w-0 flex-1">
+                      <SectionIcon
+                        strokeWidth={hasActiveChild || isExpanded ? 2.05 : 1.75}
+                        className={`w-4 h-4 shrink-0 ${
+                          isCollapsedActive || hasActiveChild
+                            ? 'text-[#f2c744]'
+                            : isExpanded
+                              ? 'text-white'
+                              : 'text-white/70 group-hover:text-white'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className="leading-[1.25] break-words">{section.title}</span>
+                    </span>
+                    {section.id === 'sec_payments' && !isExpanded && dueCountBadge > 0 && (
+                      <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
                         {dueCountBadge}
                       </span>
                     )}
-                  </span>
-                </button>
+                  </button>
+
+                  {/* Smooth Expandable Submenu */}
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-label={`${section.title} submenu`}
+                    aria-hidden={!isExpanded}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isExpanded
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="ml-5 pl-3 mt-1 mb-1.5 border-l border-white/20 flex flex-col gap-0.5">
+                        {section.items.map(({ id, label, icon: SubIcon }) => {
+                          const active = activeTab === id;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              tabIndex={isExpanded ? 0 : -1}
+                              onClick={() => onSelectTab(id)}
+                              aria-current={active ? 'page' : undefined}
+                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 text-[12.5px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${
+                                active
+                                  ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                                  : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0 flex-1">
+                                <SubIcon
+                                  strokeWidth={active ? 2.1 : 1.7}
+                                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                                    active
+                                      ? 'text-[#1d173d]'
+                                      : 'text-white/65 group-hover:text-white'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                                <span className="leading-[1.25] text-left break-words">{label}</span>
+                              </span>
+                              {id === 'payments' && dueCountBadge > 0 && (
+                                <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
+                                  {dueCountBadge}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
         </nav>
 
-        {/* Bottom Logout & Version */}
-        <div className="mt-auto pt-1">
-          <div className="ml-[54px] mr-3 border-t border-[var(--bd)] my-1.5" />
-          <div className="px-1.5">
-            <button
-              type="button"
-              onClick={onLogout}
-              className="group w-full h-[36px] flex items-center rounded-full text-[12px] font-semibold hover:bg-rose-500/10 transition-colors cursor-pointer"
-            >
-              <span className="w-[42px] shrink-0 grid place-items-center">
-                <LogOut className="w-4 h-4 text-[#fb4d7a] group-hover:scale-105 transition-transform" aria-hidden="true" />
-              </span>
-              <span className="pl-3.5 text-rose-600 dark:text-rose-400">
-                Logout
-              </span>
-            </button>
+        {/* Bottom Frosted ERP Info Card (Wefha Card Slot) + Sign Out */}
+        <div className="mt-auto px-3 pt-2 flex flex-col gap-2">
+          <div className="rounded-2xl bg-white/12 border border-white/15 p-3.5 flex flex-col gap-2 shadow-inner">
+            <div className="text-[12.5px] font-bold text-white leading-tight truncate">
+              {orgName}
+            </div>
+            <div className="text-[10.5px] text-white/75 leading-snug">
+              Accounting Ledger · v1.0.1
+            </div>
+            {canOpenSettings && (
+              <button
+                type="button"
+                onClick={() => onSelectTab('settings')}
+                className="self-start mt-0.5 px-3 py-1 rounded-full bg-[#f2c744] hover:bg-[#eab322] text-[#1d173d] text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                Settings
+              </button>
+            )}
           </div>
-          <div className="ml-[54px] mr-3 border-t border-[var(--bd)] my-1.5" />
-          <div className="px-1.5 flex items-center py-1 text-[11px]">
-            <span className="w-[42px] shrink-0 grid place-items-center">
-              <Info className="w-4 h-4 text-white/70" aria-hidden="true" />
-            </span>
-            <span className="pl-3.5 text-[var(--mut)] font-medium">
-              Version 1.0.1
-            </span>
-          </div>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="group w-full px-3 py-2 flex items-center gap-3 rounded-xl text-[13px] font-medium text-white/80 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+          >
+            <LogOut
+              className="w-4 h-4 text-white/70 group-hover:text-white shrink-0 transition-colors"
+              aria-hidden="true"
+            />
+            <span>Sign Out</span>
+          </button>
         </div>
       </div>
     </>
@@ -333,6 +575,9 @@ export default function App() {
   const [isCustomized, setIsCustomized] = useState<boolean>(initialData.customized);
   const [settings, setSettings] = useState<AppSettings>(initialSettings);
   const [users, setUsers] = useState<UserAccount[]>(initialUsers);
+  const [customClients, setCustomClients] = useState<ClientProfile[]>(() => loadCustomClients());
+  const [poEntries, setPoEntries] = useState<PoEntryRecord[]>(() => loadPoEntries());
+  const [bgEntries, setBgEntries] = useState<BgEntryRecord[]>(() => loadBgEntries());
   const [authSession, setAuthSession] = useState<AuthSession>(initialAuth);
   const [loginUserId, setLoginUserId] = useState<string>(
     initialAuth.status === 'signed_out' ? initialAuth.prefillUserId ?? '' : '',
@@ -348,12 +593,24 @@ export default function App() {
   const [companyFilter, setCompanyFilter] = useState<number | 'ALL'>('ALL');
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
   const [addModalOpen, setAddModalOpen] = useState<boolean>(false);
+  const [poSaleDraft, setPoSaleDraft] = useState<{
+    po: PoEntryRecord;
+    remainingQty: number;
+  } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [fyMenuOpen, setFyMenuOpen] = useState<boolean>(false);
-  const [sheetConnected, setSheetConnected] = useState<boolean>(false);
+  const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [sheetToast, setSheetToast] = useState<{
+    tone: 'ok' | 'err';
+    text: string;
+  } | null>(null);
 
   const mainRef = useRef<HTMLElement>(null);
   const fyMenuRef = useRef<HTMLDivElement>(null);
+
+  const [openSectionId, setOpenSectionId] = useState<NavSectionId | null>(() =>
+    getSectionIdForTab(parseTabFromHash()),
+  );
 
   const currentUser = useMemo(() => {
     if (authSession.status !== 'authenticated') return null;
@@ -365,12 +622,34 @@ export default function App() {
     return NAV_ITEMS.filter((item) => canAccessTab(currentUser, item.id));
   }, [currentUser]);
 
+  const showDashboardNav = useMemo(
+    () => (currentUser ? canAccessTab(currentUser, 'dashboard') : false),
+    [currentUser],
+  );
+
+  const visibleSections = useMemo<NavSectionMeta[]>(() => {
+    if (!currentUser) return [];
+    return NAV_SECTIONS.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => canAccessTab(currentUser, item.id)),
+    })).filter((section) => section.items.length > 0);
+  }, [currentUser]);
+
   const effectiveTab = useMemo<NavTab>(() => {
     if (!currentUser) return activeTab;
     return canAccessTab(currentUser, activeTab)
       ? activeTab
       : getDefaultTabForUser(currentUser);
   }, [currentUser, activeTab]);
+
+  // Keep only the active section expanded when route or user changes
+  useEffect(() => {
+    setOpenSectionId(getSectionIdForTab(effectiveTab));
+  }, [effectiveTab, currentUser?.id]);
+
+  function handleToggleSection(sectionId: NavSectionId) {
+    setOpenSectionId((prev) => (prev === sectionId ? null : sectionId));
+  }
 
   useEffect(() => {
     if (!currentUser) return;
@@ -386,12 +665,23 @@ export default function App() {
   useEffect(() => {
     let active = true;
     checkBackendSheetStatus().then((ok) => {
-      if (active) setSheetConnected(ok);
+      if (!active) return;
+      if (ok && !initialData.customized) {
+        pullFromGoogleSheet()
+          .then((res) => {
+            if (active && res.records.length > 0) {
+              persistInvoices(res.records);
+            }
+          })
+          .catch(() => {
+            // keep local dataset if offline
+          });
+      }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialData.customized]);
 
   useEffect(() => {
     function onHashChange() {
@@ -444,11 +734,7 @@ export default function App() {
 
   // Sync theme to documentElement + localStorage
   useEffect(() => {
-    if (theme === 'light') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', theme);
-    }
+    document.documentElement.setAttribute('data-theme', theme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -497,15 +783,31 @@ export default function App() {
     }
   }
 
+  function showSheetToast(tone: 'ok' | 'err', text: string) {
+    setSheetToast({ tone, text });
+    window.setTimeout(() => {
+      setSheetToast((prev) => (prev?.text === text ? null : prev));
+    }, 3000);
+  }
+
   function persistAndSyncInvoiceUpdate(
     next: InvoiceRecord[],
     updatedRecord: InvoiceRecord | null,
   ) {
     persistInvoices(next);
-    if (updatedRecord && sheetConnected) {
-      updateInvoiceStatusInGoogleSheet(updatedRecord).catch(() => {
-        // non-blocking background sync
-      });
+    if (updatedRecord) {
+      updateInvoiceStatusInGoogleSheet(updatedRecord)
+        .then((res) => {
+          if (!res.skipped) {
+            showSheetToast('ok', 'Payment update saved to Google Sheet.');
+          }
+        })
+        .catch((err) => {
+          showSheetToast(
+            'err',
+            err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
+          );
+        });
     }
   }
 
@@ -567,20 +869,18 @@ export default function App() {
 
   function handleAddInvoice(record: InvoiceRecord) {
     persistInvoices([record, ...invoices]);
-    if (sheetConnected) {
-      appendInvoiceToGoogleSheet(record).catch(() => {
-        // non-blocking background sync
+    appendInvoiceToGoogleSheet(record)
+      .then((res) => {
+        if (!res.skipped) {
+          showSheetToast('ok', 'New invoice saved automatically to Google Sheet.');
+        }
+      })
+      .catch((err) => {
+        showSheetToast(
+          'err',
+          err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
+        );
       });
-    }
-  }
-
-  async function handleSyncFromGoogleSheet(): Promise<string> {
-    const res = await pullFromGoogleSheet();
-    if (res.records.length > 0) {
-      persistInvoices(res.records);
-      return `Synced ${res.records.length} rows from "${res.sheetName}"`;
-    }
-    return `Connected to "${res.sheetName}" (0 rows)`;
   }
 
   function handleResetData() {
@@ -621,6 +921,11 @@ export default function App() {
     [invoices],
   );
 
+  const activeOpenPos = useMemo(
+    () => getActivePoEntries(poEntries, invoices),
+    [poEntries, invoices],
+  );
+
   const activeNavItem = useMemo(
     () =>
       visibleNavItems.find((item) => item.id === effectiveTab) ??
@@ -628,7 +933,6 @@ export default function App() {
       NAV_ITEMS[0],
     [visibleNavItems, effectiveTab],
   );
-  const ActiveNavIcon = activeNavItem.icon;
 
   const sidebarDisplayName = currentUser?.isPrimary
     ? settings.ownerName
@@ -654,6 +958,70 @@ export default function App() {
 
   function handleCycleTheme() {
     setTheme(nextThemeItem.id);
+  }
+
+  function handleCreateClient(
+    input: CreateClientInput,
+  ): { ok: true; created: ClientProfile } | { ok: false; error: string } {
+    const res = createClientRecord(customClients, input);
+    if ('error' in res) return { ok: false, error: res.error };
+    setCustomClients(res.clients);
+    saveCustomClients(res.clients);
+    return { ok: true, created: res.created };
+  }
+
+  function handleCreatePoEntry(
+    input: CreatePoEntryInput,
+  ): { ok: true; created: PoEntryRecord } | { ok: false; error: string } {
+    const res = createPoEntry(poEntries, input);
+    if ('error' in res) return { ok: false, error: res.error };
+    savePoEntries(res.entries);
+    setPoEntries(res.entries);
+    return { ok: true, created: res.created };
+  }
+
+  function handleUpdatePoEntry(
+    targetId: string,
+    patch: UpdatePoEntryInput,
+  ): { ok: true; updated: PoEntryRecord } | { ok: false; error: string } {
+    const res = updatePoEntry(poEntries, targetId, patch);
+    if ('error' in res) return { ok: false, error: res.error };
+    savePoEntries(res.entries);
+    setPoEntries(res.entries);
+    return { ok: true, updated: res.updated };
+  }
+
+  function handleDeletePoEntry(targetId: string) {
+    const next = deletePoEntry(poEntries, targetId);
+    savePoEntries(next);
+    setPoEntries(next);
+  }
+
+  function handleCreateBgEntry(
+    input: CreateBgInput,
+  ): { ok: true; created: BgEntryRecord } | { ok: false; error: string } {
+    const res = createBgEntry(bgEntries, input);
+    if ('error' in res) return { ok: false, error: res.error };
+    saveBgEntries(res.entries);
+    setBgEntries(res.entries);
+    return { ok: true, created: res.created };
+  }
+
+  function handleUpdateBgEntry(
+    targetId: string,
+    patch: UpdateBgInput,
+  ): { ok: true; updated: BgEntryRecord } | { ok: false; error: string } {
+    const res = updateBgEntry(bgEntries, targetId, patch);
+    if ('error' in res) return { ok: false, error: res.error };
+    saveBgEntries(res.entries);
+    setBgEntries(res.entries);
+    return { ok: true, updated: res.updated };
+  }
+
+  function handleDeleteBgEntry(targetId: string) {
+    const next = deleteBgEntry(bgEntries, targetId);
+    saveBgEntries(next);
+    setBgEntries(next);
   }
 
   function persistUsers(nextUsers: UserAccount[]) {
@@ -733,171 +1101,77 @@ export default function App() {
 
   if (!currentUser || authSession.status === 'signed_out') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--surf)] text-[var(--ink)] relative">
-        <button
-          type="button"
-          onClick={handleCycleTheme}
-          aria-label={`Switch theme (current: ${activeThemeItem.label})`}
-          title={`Theme: ${activeThemeItem.label}`}
-          className="fixed top-4 right-4 w-9 h-9 rounded-full bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] shadow-xs grid place-items-center transition-colors cursor-pointer"
-        >
-          <ActiveThemeIcon
-            className={`w-4 h-4 ${activeThemeItem.iconClass}`}
-            aria-hidden="true"
-          />
-        </button>
-
-        <div className="w-full max-w-md rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-6 sm:p-7 shadow-2xl animate-panel-in">
-          <div className="text-center">
-            <div
-              style={{
-                backgroundColor: 'var(--shell-logo-bg)',
-                color: 'var(--shell-logo-fg)',
-              }}
-              className="w-12 h-12 rounded-2xl mx-auto grid place-items-center shadow-xs"
-            >
-              <Lock className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <h1 className="mt-4 text-[18px] font-bold text-[var(--ink)]">
-              {settings.organizationName}
-            </h1>
-            <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
-              {settings.tagline}
-            </p>
-          </div>
-
-          <form onSubmit={handleSignInSubmit} className="mt-5 space-y-3.5">
-            {loginError && (
-              <div
-                role="alert"
-                className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
-              >
-                {loginError}
-              </div>
-            )}
-
-            <div>
-              <label
-                htmlFor="login-user-id"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                User ID
-              </label>
-              <input
-                id="login-user-id"
-                type="text"
-                value={loginUserId}
-                onChange={(e) => setLoginUserId(e.target.value)}
-                placeholder="Enter User ID (e.g. ADMIN)"
-                autoComplete="username"
-                autoFocus
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3.5 py-2.5 text-[13px] font-mono font-semibold text-[var(--ink)]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                Password / PIN
-              </label>
-              <div className="relative">
-                <input
-                  id="login-password"
-                  type={loginShowPassword ? 'text' : 'password'}
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter password"
-                  autoComplete="current-password"
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-3.5 pr-10 py-2.5 text-[13px] text-[var(--ink)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setLoginShowPassword((p) => !p)}
-                  aria-label={loginShowPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
-                >
-                  {loginShowPassword ? (
-                    <EyeOff className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[13px] font-bold transition-colors shadow-xs cursor-pointer"
-            >
-              Sign In to Dashboard
-            </button>
-          </form>
-
-          {showDefaultAdminHint && (
-            <div className="mt-4 rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 text-[11px] text-[var(--ink2)] flex flex-wrap items-center justify-between gap-2">
-              <div>
-                Default Admin: <code className="font-mono font-bold text-[var(--ink)]">{DEFAULT_ADMIN_USER_ID}</code> · Pass:{' '}
-                <code className="font-mono font-bold text-[var(--ink)]">{DEFAULT_ADMIN_PASSWORD}</code>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginUserId(DEFAULT_ADMIN_USER_ID);
-                  setLoginPassword(DEFAULT_ADMIN_PASSWORD);
-                  setLoginError('');
-                }}
-                className="text-[11px] font-bold text-[var(--accent-soft-fg)] hover:underline cursor-pointer"
-              >
-                Fill Admin
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+      <LoginScreen
+        organizationName={settings.organizationName}
+        tagline={settings.tagline}
+        initials={getNameInitials(settings.ownerName, 'LR')}
+        userId={loginUserId}
+        password={loginPassword}
+        showPassword={loginShowPassword}
+        error={loginError}
+        showDefaultAdminHint={showDefaultAdminHint}
+        onUserIdChange={setLoginUserId}
+        onPasswordChange={setLoginPassword}
+        onToggleShowPassword={() => setLoginShowPassword((p) => !p)}
+        onFillDefaultAdmin={() => {
+          setLoginUserId(DEFAULT_ADMIN_USER_ID);
+          setLoginPassword(DEFAULT_ADMIN_PASSWORD);
+          setLoginError('');
+        }}
+        onSubmit={handleSignInSubmit}
+      />
     );
   }
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:grid lg:grid-cols-[226px_minmax(0,1fr)] bg-[var(--surf)] text-[var(--ink)]">
-      {/* Desktop Left Split-Rail Sidebar */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:grid lg:grid-cols-[246px_minmax(0,1fr)] [background:var(--outer-shell-bg)] p-2 sm:p-3 lg:p-3.5 text-white">
+      {/* Desktop Left Sidebar Directly on Outer Frame */}
       <aside
         aria-label="Primary sidebar"
-        className="hidden lg:flex flex-col relative overflow-hidden bg-[var(--panel)] border-r border-[var(--bd)] select-none min-h-0"
+        className="hidden lg:flex flex-col relative overflow-hidden select-none min-h-0"
       >
         <SplitSidebarContent
           initials={ownerInitials}
           role={sidebarRoleLabel}
           name={sidebarDisplayName}
-          navItems={visibleNavItems}
+          orgName={settings.organizationName}
+          showDashboard={showDashboardNav}
+          sections={visibleSections}
+          openSectionId={openSectionId}
           activeTab={effectiveTab}
           dueCountBadge={dueCountBadge}
+          canOpenSettings={canAccessTab(currentUser, 'settings')}
+          onToggleSection={handleToggleSection}
           onSelectTab={navigateToTab}
           onLogout={() => handleLogout()}
         />
       </aside>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile & Tablet Navigation Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-black/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 lg:hidden flex bg-black/45 backdrop-blur-[2px] animate-backdrop-in"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile navigation menu"
+          aria-label="Navigation menu"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-[244px] h-full relative overflow-hidden bg-[var(--panel)] border-r border-[var(--bd)] rounded-r-2xl shadow-2xl flex flex-col select-none"
+            className="w-[252px] max-w-[85vw] h-full relative overflow-hidden [background:var(--outer-shell-bg)] border-r border-white/15 rounded-r-2xl shadow-2xl flex flex-col select-none animate-drawer-in"
             onClick={(e) => e.stopPropagation()}
           >
             <SplitSidebarContent
               initials={ownerInitials}
               role={sidebarRoleLabel}
               name={sidebarDisplayName}
-              navItems={visibleNavItems}
+              orgName={settings.organizationName}
+              showDashboard={showDashboardNav}
+              sections={visibleSections}
+              openSectionId={openSectionId}
               activeTab={effectiveTab}
               dueCountBadge={dueCountBadge}
+              canOpenSettings={canAccessTab(currentUser, 'settings')}
+              onToggleSection={handleToggleSection}
               onSelectTab={navigateToTab}
               onLogout={() => handleLogout()}
               onCloseMobile={() => setMobileMenuOpen(false)}
@@ -906,34 +1180,73 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-[var(--surf)]">
+      {/* Main Rounded Inner App Window (Framed by Purple Outer Shell) */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 rounded-[22px] sm:rounded-[26px] bg-[var(--surf)] text-[var(--ink)] shadow-[0_24px_60px_-15px_rgba(16,10,50,0.45)] overflow-hidden">
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className="flex-1 bg-[var(--surf)] px-4 py-4 sm:px-6 sm:py-5 lg:overflow-y-auto min-h-0"
+          className="flex-1 flex flex-col px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6 lg:overflow-y-auto min-h-0"
         >
-          {/* In-Page Heading & Controls Row (scrolls naturally with the entire page) */}
-          <header className="flex flex-wrap items-center justify-between gap-3 mb-4 text-[var(--ink)]">
-            <div className="flex items-center gap-2.5 min-w-0">
+          {/* Wefha-Style Top Header Inside Inner Frame */}
+          <header className="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-5 text-[var(--ink)]">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="lg:hidden p-2 rounded-lg bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] border border-[var(--bd)] shadow-2xs transition-colors cursor-pointer"
+                className="lg:hidden p-2 rounded-xl bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] border border-[var(--bd)] shadow-2xs transition-colors cursor-pointer"
               >
                 <Menu className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <div className="hidden sm:grid w-7 h-7 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] place-items-center shrink-0">
-                <ActiveNavIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              </div>
-              <h1 className="text-[17px] font-bold tracking-tight text-[var(--ink)] truncate">
+              <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-semibold text-[var(--ink2)] shadow-2xs shrink-0">
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                Welcome, {sidebarDisplayName.split(' ')[0]}!
+              </span>
+
+              <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-[-0.02em] text-[var(--ink)] truncate">
                 {activeNavItem.label}
               </h1>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Inline Expandable Search */}
+              {searchOpen || searchQuery ? (
+                <div className="h-9 flex items-center gap-1.5 rounded-full bg-[var(--in)] border border-[var(--bd)] px-3">
+                  <Search className="w-3.5 h-3.5 text-[var(--mut)] shrink-0" aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search invoice, company, PO..."
+                    aria-label="Search invoices and parties"
+                    autoFocus
+                    className="w-40 sm:w-52 bg-transparent text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Close search"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSearchOpen(false);
+                    }}
+                    className="text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Search invoices, companies or PO numbers"
+                  title="Search"
+                  className="w-9 h-9 rounded-full hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] grid place-items-center transition-colors cursor-pointer shrink-0"
+                >
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+
               {/* Date & Financial Year Pill Button */}
               <div ref={fyMenuRef} className="relative">
                 <button
@@ -986,7 +1299,7 @@ export default function App() {
                 )}
               </div>
 
-              {/* Single Tap Theme Cycle Button (Light -> Dark -> Violet -> Green) */}
+              {/* Single Tap Theme Cycle Button (Royal Violet -> Sage Planner -> Midnight Sapphire -> Plum & Champagne) */}
               <button
                 type="button"
                 onClick={handleCycleTheme}
@@ -999,6 +1312,16 @@ export default function App() {
                   aria-hidden="true"
                 />
               </button>
+
+              {/* Right Profile Pill (Wefha Header Identity) */}
+              <div className="hidden xl:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[var(--panel)] border border-[var(--bd)] shadow-2xs shrink-0">
+                <span className="w-7 h-7 rounded-full bg-[var(--navy)] text-white text-[10.5px] font-bold grid place-items-center">
+                  {ownerInitials}
+                </span>
+                <span className="text-[11.5px] font-semibold text-[var(--ink2)] max-w-[130px] truncate">
+                  {currentUser.userId}
+                </span>
+              </div>
             </div>
           </header>
 
@@ -1012,6 +1335,20 @@ export default function App() {
             </div>
           )}
 
+          {sheetToast && (
+            <div
+              role="status"
+              className={`mb-4 px-4 py-2 rounded-xl border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${
+                sheetToast.tone === 'err'
+                  ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                  : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{sheetToast.text}</span>
+            </div>
+          )}
+
           {effectiveTab === 'dashboard' && (
             <DashboardView
               invoices={invoices}
@@ -1020,6 +1357,7 @@ export default function App() {
               ownerName={sidebarDisplayName}
               onNavigate={navigateToTab}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+              onOpenAddModal={() => setAddModalOpen(true)}
               onOpenCompanyInvoices={handleOpenCompanyInvoices}
             />
           )}
@@ -1036,8 +1374,30 @@ export default function App() {
               onOpenAddModal={() => setAddModalOpen(true)}
               isCustomized={isCustomized}
               onResetData={handleResetData}
-              sheetConnected={sheetConnected}
-              onSyncSheet={handleSyncFromGoogleSheet}
+            />
+          )}
+
+          {effectiveTab === 'po_entry' && (
+            <PoEntryView
+              poEntries={poEntries}
+              invoices={invoices}
+              onCreatePoEntry={handleCreatePoEntry}
+              onUpdatePoEntry={handleUpdatePoEntry}
+              onDeletePoEntry={handleDeletePoEntry}
+              onCreateSaleForPo={(po, remainingQty) => {
+                setPoSaleDraft({ po, remainingQty });
+                setAddModalOpen(true);
+              }}
+            />
+          )}
+
+          {effectiveTab === 'bg' && (
+            <BankGuaranteeView
+              bgEntries={bgEntries}
+              poEntries={poEntries}
+              onCreateBgEntry={handleCreateBgEntry}
+              onUpdateBgEntry={handleUpdateBgEntry}
+              onDeleteBgEntry={handleDeleteBgEntry}
             />
           )}
 
@@ -1094,6 +1454,8 @@ export default function App() {
               onFYChange={setSelectedFY}
               onOpenClientInvoices={handleOpenCompanyInvoices}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+              customClients={customClients}
+              onCreateClient={handleCreateClient}
             />
           )}
 
@@ -1135,6 +1497,13 @@ export default function App() {
               onSwitchToLogin={(prefillId) => handleLogout(prefillId)}
             />
           )}
+
+          {BLANK_MODULE_TABS.includes(effectiveTab) && (
+            <section
+              aria-label={`${activeNavItem.label} workspace`}
+              className="animate-panel-in flex-1 min-h-[260px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-xs"
+            />
+          )}
         </main>
       </div>
 
@@ -1150,9 +1519,14 @@ export default function App() {
       {/* Add Invoice Modal */}
       <AddInvoiceModal
         open={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
+        onClose={() => {
+          setAddModalOpen(false);
+          setPoSaleDraft(null);
+        }}
         onAddInvoice={handleAddInvoice}
         taxRates={settings}
+        activePos={activeOpenPos}
+        initialPoDraft={poSaleDraft}
       />
     </div>
   );

@@ -50,7 +50,7 @@ export function CashflowCard({ series, fyLabel }: CashflowCardProps) {
   return (
     <section
       aria-label="Cashflow Trend"
-      className="bg-[var(--dark-card)] text-white rounded-2xl p-4 flex flex-col gap-3 shadow-sm"
+      className="pine-dark-card text-white rounded-2xl p-4 flex flex-col gap-3 shadow-sm"
     >
       <div>
         <div className="flex items-center justify-between gap-2">
@@ -82,8 +82,8 @@ export function CashflowCard({ series, fyLabel }: CashflowCardProps) {
         >
           <defs>
             <linearGradient id="cashflowGoldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f2c744" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#f2c744" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="var(--curve-color)" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="var(--curve-color)" stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
@@ -106,7 +106,7 @@ export function CashflowCard({ series, fyLabel }: CashflowCardProps) {
             <path
               d={linePath}
               fill="none"
-              stroke="#f2c744"
+              stroke="var(--curve-color)"
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -118,7 +118,7 @@ export function CashflowCard({ series, fyLabel }: CashflowCardProps) {
               cx={activePoint.x}
               cy={activePoint.y}
               r="4"
-              fill="#f2c744"
+              fill="var(--curve-color)"
               stroke="var(--dark-card)"
               strokeWidth="2"
             />

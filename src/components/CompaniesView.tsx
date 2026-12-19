@@ -270,14 +270,14 @@ function PriorityStatsCard({
           <span className="text-[28px] sm:text-[30px] font-bold font-num tracking-tight leading-none">
             {formatExactINR(stats.due)}
           </span>
-          <span className="px-2.5 py-0.5 rounded-full bg-white/85 text-[#1d2140] text-[10.5px] font-bold font-num">
+          <span className="px-2.5 py-0.5 rounded-full bg-[var(--panel)]/90 text-[#1d2140] text-[10.5px] font-bold font-num">
             {stats.collectionPct}% settled
           </span>
         </div>
       </div>
 
       <div className="relative z-10 grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl bg-white/40 backdrop-blur-xs p-3">
+        <div className="rounded-xl bg-[var(--panel)]/60 border border-black/10 p-3">
           <div className="flex items-center justify-between text-[11px] font-medium text-[#1d2140]/80">
             <span>Supply Qty</span>
             <button
@@ -299,7 +299,7 @@ function PriorityStatsCard({
           </div>
         </div>
 
-        <div className="rounded-xl bg-white/40 backdrop-blur-xs p-3">
+        <div className="rounded-xl bg-[var(--panel)]/60 border border-black/10 p-3">
           <div className="text-[11px] font-medium text-[#1d2140]/80">
             Total GST (18%)
           </div>
@@ -503,14 +503,14 @@ function CompanyShareCard({
                   style={{ width: `${sharePct}%` }}
                   className={`h-full rounded-full transition-all ${
                     isFocused
-                      ? 'bg-[var(--b1)]'
-                      : 'bg-[var(--g1)] group-hover:bg-[var(--b1)]/55'
+                      ? 'bg-[var(--chart-sage)]'
+                      : 'bg-[var(--g1)] group-hover:bg-[var(--chart-sage)]/60'
                   }`}
                 />
                 {isFocused && (
                   <span
                     style={{ left: `${Math.min(88, Math.max(14, sharePct))}%` }}
-                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[var(--navy)] text-white text-[9.5px] font-bold font-num shadow-xs"
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border border-[var(--accent-border)] text-[9.5px] font-bold font-num shadow-xs"
                   >
                     {Math.round(company.collectionPct)}%
                   </span>
@@ -589,7 +589,7 @@ function RecentActivityCard({
                     {formatINR(getOutstandingForInvoice(topPending))}
                   </span>
                 </div>
-                <div className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 truncate">
+                <div className="text-[10.5px] font-semibold text-[var(--pastel-rose-fg)] truncate">
                   Settlement confirmation ({topPending.dueDays}d)
                 </div>
               </div>

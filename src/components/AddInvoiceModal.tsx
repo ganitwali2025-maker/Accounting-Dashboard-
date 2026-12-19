@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { COMPANIES, type InvoiceRecord } from '../data/invoicesData.ts';
-import { formatExactINR } from '../utils/invoiceMetrics.ts';
+import { formatExactINR, formatNumberIN } from '../utils/invoiceMetrics.ts';
+import {
+  normalizePoKey,
+  type PoBilledProgress,
+  type PoEntryRecord,
+} from '../utils/poDirectory.ts';
 
 import { DEFAULT_SETTINGS, type TaxRates } from '../utils/appSettings.ts';
 
@@ -11,6 +16,8 @@ interface AddInvoiceModalProps {
   onClose: () => void;
   onAddInvoice: (invoice: InvoiceRecord) => void;
   taxRates?: TaxRates;
+  activePos?: Array<{ po: PoEntryRecord; progress: PoBilledProgress }>;
+  initialPoDraft?: { po: PoEntryRecord; remainingQty: number } | null;
 }
 
 export function AddInvoiceModal({
@@ -18,9 +25,12 @@ export function AddInvoiceModal({
   onClose,
   onAddInvoice,
   taxRates = DEFAULT_SETTINGS,
+  activePos = [],
+  initialPoDraft = null,
 }: AddInvoiceModalProps) {
   const todayIso = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(todayIso);
+  const [selectedPoId, setSelectedPoId] = useState('');
   const [companyIndex, setCompanyIndex] = useState(0);
   const [invoiceNo, setInvoiceNo] = useState('');
   const [poNumber, setPoNumber] = useState('');
@@ -30,6 +40,53 @@ export function AddInvoiceModal({
   const [basicValueStr, setBasicValueStr] = useState('500000');
   const [markPaid, setMarkPaid] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    if (initialPoDraft) {
+      const remQty = Math.max(0, initialPoDraft.remainingQty);
+      setSelectedPoId(initialPoDraft.po.id);
+      setCompanyIndex(initialPoDraft.po.companyIndex);
+      setPoNumber(initialPoDraft.po.poNumber);
+      setPoDate(initialPoDraft.po.poDate);
+      setQty(remQty > 0 ? String(remQty) : '');
+      setBasicValueStr(
+        remQty > 0
+          ? String(Number((remQty * initialPoDraft.po.rate).toFixed(2)))
+          : '',
+      );
+      setError('');
+    } else {
+      setSelectedPoId('');
+    }
+  }, [open, initialPoDraft]);
+
+  const linkedPo = useMemo(() => {
+    if (selectedPoId) {
+      const found = activePos.find((item) => item.po.id === selectedPoId);
+      if (found) return found;
+    }
+    if (poNumber.trim()) {
+      const key = normalizePoKey(poNumber);
+      return activePos.find((item) => normalizePoKey(item.po.poNumber) === key) ?? null;
+    }
+    return null;
+  }, [activePos, poNumber, selectedPoId]);
+
+  function applyLinkedPo(item: { po: PoEntryRecord; progress: PoBilledProgress } | null) {
+    if (!item) {
+      setSelectedPoId('');
+      return;
+    }
+    const rem = item.progress.remainingQty;
+    setSelectedPoId(item.po.id);
+    setCompanyIndex(item.po.companyIndex);
+    setPoNumber(item.po.poNumber);
+    setPoDate(item.po.poDate);
+    setQty(String(rem));
+    setBasicValueStr(String(Number((rem * item.po.rate).toFixed(2))));
+    setError('');
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -107,13 +164,14 @@ export function AddInvoiceModal({
     onAddInvoice(newRecord);
     setInvoiceNo('');
     setPoNumber('');
+    setSelectedPoId('');
     setError('');
     onClose();
   }
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:pl-[calc(226px+1rem)] bg-black/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 lg:pl-[calc(264px+1rem)] bg-black/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-invoice-title"
@@ -188,6 +246,59 @@ export function AddInvoiceModal({
             </div>
           </div>
 
+          {activePos.length > 0 && (
+            <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="new-inv-link-po"
+                  className="text-[11.5px] font-semibold text-[var(--ink2)]"
+                >
+                  Select Open PO (Auto-Fill Balance Qty)
+                </label>
+                {linkedPo && (
+                  <button
+                    type="button"
+                    onClick={() => applyLinkedPo(linkedPo)}
+                    className="text-[10.5px] font-bold text-[var(--accent-soft-fg)] hover:underline cursor-pointer"
+                  >
+                    Use Full Balance ({formatNumberIN(linkedPo.progress.remainingQty)})
+                  </button>
+                )}
+              </div>
+              <select
+                id="new-inv-link-po"
+                value={linkedPo?.po.id ?? ''}
+                onChange={(e) => {
+                  const chosen =
+                    activePos.find((item) => item.po.id === e.target.value) ?? null;
+                  applyLinkedPo(chosen);
+                }}
+                className="w-full px-3 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] text-[var(--ink)] cursor-pointer"
+              >
+                <option value="">Manual PO Entry (Not linked)</option>
+                {activePos.map(({ po, progress }) => (
+                  <option key={po.id} value={po.id}>
+                    {po.poNumber} · {po.partyName} · Bal: {formatNumberIN(progress.remainingQty)} / {formatNumberIN(po.qty)}
+                  </option>
+                ))}
+              </select>
+              {linkedPo && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--mut)]">
+                  <span>
+                    PO Qty: <strong className="font-num text-[var(--ink)]">{formatNumberIN(linkedPo.po.qty)}</strong> ·
+                    Billed: <strong className="font-num text-[var(--ink)]">{formatNumberIN(linkedPo.progress.billedQty)}</strong> ·
+                    Balance: <strong className="font-num text-amber-600 dark:text-amber-400">{formatNumberIN(linkedPo.progress.remainingQty)}</strong> @ {formatExactINR(linkedPo.po.rate)}
+                  </span>
+                  {Number(qty) > linkedPo.progress.remainingQty && (
+                    <span className="font-semibold text-amber-600 dark:text-amber-300">
+                      Exceeds PO balance ({formatNumberIN(linkedPo.progress.remainingQty)})
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="new-inv-company"
@@ -252,9 +363,20 @@ export function AddInvoiceModal({
                 id="new-inv-qty"
                 type="number"
                 min="0"
-                step="1"
+                step="any"
                 value={qty}
-                onChange={(e) => setQty(e.target.value)}
+                onChange={(e) => {
+                  const nextQty = e.target.value;
+                  setQty(nextQty);
+                  if (linkedPo) {
+                    const qNum = Number(nextQty);
+                    if (Number.isFinite(qNum) && qNum >= 0) {
+                      setBasicValueStr(
+                        String(Number((qNum * linkedPo.po.rate).toFixed(2))),
+                      );
+                    }
+                  }
+                }}
                 className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>

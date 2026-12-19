@@ -58,11 +58,11 @@ export function SalesAnalyticsCard({
                 {displayItem.fullLabel}
               </span>
               <span className="inline-flex items-center gap-1 font-num text-[var(--ink)]">
-                <span className="w-2 h-2 rounded-[2px] bg-[var(--b1)] inline-block" />
+                <span className="w-2 h-2 rounded-[2px] bg-[var(--chart-sage)] inline-block" />
                 Gross {formatINR(displayItem.gross)}
               </span>
               <span className="inline-flex items-center gap-1 font-num text-[var(--ink)]">
-                <span className="w-2 h-2 rounded-[2px] bg-[var(--yellow)] inline-block" />
+                <span className="w-2 h-2 rounded-[2px] bg-[var(--chart-rose)] inline-block" />
                 Recd {formatINR(displayItem.received)}
               </span>
             </p>
@@ -157,7 +157,7 @@ export function SalesAnalyticsCard({
                   <div className="w-full flex-1 flex items-end justify-center gap-[3px] max-w-[30px]">
                     <span
                       style={{ height: `${Math.min(100, grossPct)}%` }}
-                      className={`flex-1 rounded-t-[4px] bg-[var(--bar-fresh-from)] transition-all duration-300 ${
+                      className={`flex-1 rounded-t-[4px] bg-[var(--chart-sage)] transition-all duration-300 ${
                         isSelected
                           ? 'opacity-100 shadow-xs'
                           : isHovered
@@ -167,7 +167,7 @@ export function SalesAnalyticsCard({
                     />
                     <span
                       style={{ height: `${Math.min(100, recPct)}%` }}
-                      className={`flex-1 rounded-t-[4px] bg-[#f5d35c] transition-all duration-300 ${
+                      className={`flex-1 rounded-t-[4px] bg-[var(--chart-rose)] transition-all duration-300 ${
                         isSelected
                           ? 'opacity-100 shadow-xs'
                           : isHovered

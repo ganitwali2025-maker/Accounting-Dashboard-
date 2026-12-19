@@ -224,11 +224,11 @@ function ReceiptsOverviewCard({
                   Received
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-xs bg-[#f5d35c] inline-block" />
+                  <span className="w-2 h-2 rounded-xs bg-[var(--chart-honey)] inline-block" />
                   GST
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-xs bg-[#f08694] inline-block" />
+                  <span className="w-2 h-2 rounded-xs bg-[var(--chart-rose)] inline-block" />
                   Pending
                 </span>
               </div>
@@ -257,7 +257,7 @@ function ReceiptsOverviewCard({
               {/* Hover-only tooltip */}
               {hoveredPeriod && (
                 <div
-                  className={`pointer-events-none absolute ${tooltipAlignClass} top-0.5 z-20 rounded-xl bg-[var(--panel)]/95 backdrop-blur-xs border border-[var(--bd)] shadow-md px-3 py-2 text-[11px] min-w-[165px]`}
+                  className={`pointer-events-none absolute ${tooltipAlignClass} top-0.5 z-20 rounded-xl bg-[var(--panel)] border border-[var(--bd)] shadow-md px-3 py-2 text-[11px] min-w-[165px]`}
                 >
                   <div className="font-bold text-[var(--ink)] mb-1 flex items-center justify-between gap-2">
                     <span>{hoveredPeriod.fullLabel}</span>
@@ -276,7 +276,7 @@ function ReceiptsOverviewCard({
                   </div>
                   <div className="flex items-center justify-between gap-3 text-[var(--mut)] mt-0.5">
                     <span className="inline-flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#f5d35c]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-honey)]" />
                       GST
                     </span>
                     <span className="font-num font-semibold text-[var(--ink)]">
@@ -285,7 +285,7 @@ function ReceiptsOverviewCard({
                   </div>
                   <div className="flex items-center justify-between gap-3 text-[var(--mut)] mt-0.5">
                     <span className="inline-flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#f08694]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-rose)]" />
                       Pending
                     </span>
                     <span className="font-num font-semibold text-[var(--ink)]">
@@ -363,7 +363,7 @@ function ReceiptsOverviewCard({
                                     style={{
                                       height: `${(gstPct / totalBarPct) * 100}%`,
                                     }}
-                                    className="w-full bg-[#f5d35c]"
+                                    className="w-full bg-[var(--chart-honey)]"
                                   />
                                 )}
                                 <div className="w-full flex-1 bar-striped-lime" />
@@ -371,7 +371,7 @@ function ReceiptsOverviewCard({
                               {item.outstanding > 0 && (
                                 <div
                                   style={{ height: `${Math.max(6, outPct)}%` }}
-                                  className="w-full rounded-sm bg-[#f08694]"
+                                  className="w-full rounded-sm bg-[var(--chart-rose)]"
                                 />
                               )}
                             </div>
@@ -674,7 +674,7 @@ function CollectionHealthGaugeCard({
             <path
               key={idx}
               d={seg.d}
-              fill={seg.active ? 'var(--bar-fresh-from)' : 'var(--g1)'}
+              fill={seg.active ? (idx < 7 ? 'var(--gauge-mid)' : 'var(--gauge-active)') : 'var(--g1)'}
               opacity={seg.active ? 0.8 + (idx / segments) * 0.2 : 0.65}
             />
           ))}
@@ -745,10 +745,10 @@ export function PaymentReceivedView({
       tds,
       gst,
       segments: [
-        { label: 'Basic Value', pct: pct(basic), color: 'var(--bar-fresh-from)' },
-        { label: 'CGST (9%)', pct: pct(cgst), color: '#f5d35c' },
-        { label: 'SGST (9%)', pct: pct(sgst), color: '#a5e6e8' },
-        { label: 'Pending A/C', pct: pct(kpis.totalOutstanding), color: '#f08694' },
+        { label: 'Basic Value', pct: pct(basic), color: 'var(--chart-sage)' },
+        { label: 'CGST (9%)', pct: pct(cgst), color: 'var(--chart-honey)' },
+        { label: 'SGST (9%)', pct: pct(sgst), color: 'var(--chart-blue)' },
+        { label: 'Pending A/C', pct: pct(kpis.totalOutstanding), color: 'var(--chart-rose)' },
       ],
     };
   }, [kpis.totalOutstanding, scoped]);
@@ -771,9 +771,9 @@ export function PaymentReceivedView({
   const accountLabel = 'All Accounts';
 
   return (
-    <div className="animate-panel-in flex flex-col gap-4">
+    <div className="animate-panel-in flex flex-col gap-4 lg:flex-1 lg:min-h-0">
       {/* Main Bento Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <div className="shrink-0 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <div className="xl:col-span-8 flex flex-col gap-4 min-w-0">
           <ReceiptsOverviewCard
             series={periodMode === 'monthly' ? monthly : yearly}
@@ -931,9 +931,9 @@ export function PaymentReceivedView({
       {/* Bottom Ledger Section: Receipts Ledger (A/C) or FY Breakdown */}
       <section
         aria-label="Payment received ledger"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs"
+        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 shadow-xs overflow-hidden flex flex-col lg:flex-1 lg:min-h-[300px]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <h2 className="text-[15px] font-bold text-[var(--ink)]">
               {ledgerTab === 'receipts'
@@ -984,11 +984,11 @@ export function PaymentReceivedView({
           </div>
         </div>
 
-        <div className="overflow-auto max-h-[370px] rounded-xl border border-[var(--bd)] sheet-scroll">
+        <div className="overflow-auto max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0 rounded-xl border border-[var(--bd)] sheet-scroll">
           {ledgerTab === 'receipts' ? (
             <table className="w-full text-left border-collapse min-w-[780px]">
-              <thead className="sticky top-0 z-10 bg-[var(--th)]">
-                <tr className="bg-[var(--th)] border-b border-[var(--bd)] text-[var(--ink2)] text-[10.5px] font-bold uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 [background:var(--th-surface)]">
+                <tr className="[background:var(--th-surface)] border-b border-[var(--bd)] text-[var(--th-text)] text-[10.5px] font-bold uppercase tracking-wider">
                   <th className="py-2.5 px-3">Received Date</th>
                   <th className="py-2.5 px-3">Invoice No</th>
                   <th className="py-2.5 px-3">Account / Company</th>
@@ -1049,8 +1049,8 @@ export function PaymentReceivedView({
             </table>
           ) : (
             <table className="w-full text-left border-collapse min-w-[760px]">
-              <thead className="sticky top-0 z-10 bg-[var(--th)]">
-                <tr className="bg-[var(--th)] border-b border-[var(--bd)] text-[var(--ink2)] text-[10.5px] font-bold uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 [background:var(--th-surface)]">
+                <tr className="[background:var(--th-surface)] border-b border-[var(--bd)] text-[var(--th-text)] text-[10.5px] font-bold uppercase tracking-wider">
                   <th className="py-2.5 px-3">Financial Year</th>
                   <th className="py-2.5 px-3 text-right">Invoices</th>
                   <th className="py-2.5 px-3 text-right">Qty</th>

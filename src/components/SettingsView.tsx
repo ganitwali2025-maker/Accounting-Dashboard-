@@ -30,7 +30,7 @@ import type {
 } from '../utils/userAccess.ts';
 import { IdManagementView } from './IdManagementView.tsx';
 
-export type ThemeMode = 'light' | 'dark' | 'violet' | 'emerald';
+export type ThemeMode = 'violet' | 'sage' | 'ocean' | 'rosewood';
 
 interface SettingsIdManagementProps {
   users: UserAccount[];
@@ -66,28 +66,28 @@ const THEME_CARDS: Array<{
   swatches: [string, string, string];
 }> = [
     {
-      id: 'light',
-      label: 'Light Navy',
-      desc: 'Crisp white cards & navy shell',
-      swatches: ['#212849', '#eef1fb', '#f2c744'],
-    },
-    {
-      id: 'dark',
-      label: 'Midnight Dark',
-      desc: 'Low-glare deep slate surfaces',
-      swatches: ['#10132b', '#22284e', '#9ea8ff'],
-    },
-    {
       id: 'violet',
       label: 'Royal Violet',
-      desc: 'Royal iris shell & crisp white',
-      swatches: ['#5138a8', '#fbfafd', '#f2c744'],
+      desc: 'Royal purple frame & iris ledger',
+      swatches: ['#4f38a3', '#f5f4fa', '#f2c744'],
     },
     {
-      id: 'emerald',
-      label: 'White Green',
-      desc: 'Soft mint canvas & forest emerald',
-      swatches: ['#e6efea', '#24a159', '#0c2b26'],
+      id: 'sage',
+      label: 'Sage Planner',
+      desc: 'Botanical frame & warm pastel sheet',
+      swatches: ['#3e5737', '#eae6dc', '#85af78'],
+    },
+    {
+      id: 'ocean',
+      label: 'Midnight Sapphire',
+      desc: 'Deep sapphire frame & cool ivory ledger',
+      swatches: ['#1a3b6e', '#eff3f8', '#f2c744'],
+    },
+    {
+      id: 'rosewood',
+      label: 'Plum & Champagne',
+      desc: 'Rosewood plum frame & champagne sheet',
+      swatches: ['#5e2c42', '#f4efee', '#f2c744'],
     },
   ];
 
@@ -211,7 +211,7 @@ export function SettingsView({
   }
 
   return (
-    <div className="animate-panel-in flex flex-col gap-4 max-w-[1220px]">
+    <div className="animate-panel-in flex flex-col gap-4 w-full min-w-0">
       {/* Top Header Bar */}
       <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
@@ -278,394 +278,394 @@ export function SettingsView({
         onSubmit={handleSave}
         className="flex flex-col gap-4"
       >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Theme & Workspace */}
-        <section
-          aria-label="Appearance and workspace"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-4 shadow-xs"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
-              <Palette className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                Appearance &amp; Startup
-              </h2>
-              <p className="text-[11px] text-[var(--mut)]">
-                Applies immediately across all dashboard tabs
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Theme & Workspace */}
+          <section
+            aria-label="Appearance and workspace"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-4 shadow-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+                <Palette className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+                  Appearance &amp; Startup
+                </h2>
+                <p className="text-[11px] text-[var(--mut)]">
+                  Applies immediately across all dashboard tabs
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {THEME_CARDS.map((card) => {
-              const active = theme === card.id;
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => onThemeChange(card.id)}
-                  aria-pressed={active}
-                  className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${active
-                    ? 'border-[#f2c744] bg-[var(--hov)] ring-2 ring-[#f2c744]/35'
-                    : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)]'
-                    }`}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-1">
-                      {card.swatches.map((hex) => (
-                        <span
-                          key={hex}
-                          style={{ backgroundColor: hex }}
-                          className="w-3.5 h-3.5 rounded-full border border-black/10"
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {THEME_CARDS.map((card) => {
+                const active = theme === card.id;
+                return (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => onThemeChange(card.id)}
+                    aria-pressed={active}
+                    className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${active
+                      ? 'border-[#f2c744] bg-[var(--hov)] ring-2 ring-[#f2c744]/35'
+                      : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)]'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-1">
+                        {card.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            style={{ backgroundColor: hex }}
+                            className="w-3.5 h-3.5 rounded-full border border-black/10"
+                          />
+                        ))}
+                      </div>
+                      {active && (
+                        <Check
+                          className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300"
+                          aria-hidden="true"
                         />
-                      ))}
+                      )}
                     </div>
-                    {active && (
-                      <Check
-                        className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <div className="text-[12px] font-bold text-[var(--ink)]">
-                    {card.label}
-                  </div>
-                  <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
-                    {card.desc}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                    <div className="text-[12px] font-bold text-[var(--ink)]">
+                      {card.label}
+                    </div>
+                    <div className="text-[10.5px] text-[var(--mut)] mt-0.5">
+                      {card.desc}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div>
-            <label
-              htmlFor="settings-default-fy"
-              className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1.5"
-            >
-              Default Startup Financial Year
-            </label>
-            <select
-              id="settings-default-fy"
-              value={draft.defaultFY}
-              onChange={(e) =>
-                setDraft((prev) => ({ ...prev, defaultFY: e.target.value }))
-              }
-              className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-medium text-[var(--ink)] cursor-pointer"
-            >
-              <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
-                All Years
-              </option>
-              {financialYears.map((fy) => (
-                <option
-                  key={fy}
-                  value={fy}
-                  className="bg-[var(--panel)] text-[var(--ink)]"
-                >
-                  {formatFYShort(fy)}
+            <div>
+              <label
+                htmlFor="settings-default-fy"
+                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1.5"
+              >
+                Default Startup Financial Year
+              </label>
+              <select
+                id="settings-default-fy"
+                value={draft.defaultFY}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, defaultFY: e.target.value }))
+                }
+                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-medium text-[var(--ink)] cursor-pointer"
+              >
+                <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
+                  All Years
                 </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        {/* Company Profile */}
-        <section
-          aria-label="Company profile settings"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
-              <Building2 className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                Dashboard Profile &amp; Branding
-              </h2>
-              <p className="text-[11px] text-[var(--mut)]">
-                Displayed in browser title and sidebar brand
-              </p>
+                {financialYears.map((fy) => (
+                  <option
+                    key={fy}
+                    value={fy}
+                    className="bg-[var(--panel)] text-[var(--ink)]"
+                  >
+                    {formatFYShort(fy)}
+                  </option>
+                ))}
+              </select>
             </div>
-          </div>
+          </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="settings-org-name"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                Dashboard Name
-              </label>
-              <input
-                id="settings-org-name"
-                type="text"
-                value={draft.organizationName}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, organizationName: e.target.value }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
-              />
+          {/* Company Profile */}
+          <section
+            aria-label="Company profile settings"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+                <Building2 className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+                  Dashboard Profile &amp; Branding
+                </h2>
+                <p className="text-[11px] text-[var(--mut)]">
+                  Displayed in browser title and sidebar brand
+                </p>
+              </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="settings-owner-name"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                Profile Name
-              </label>
-              <input
-                id="settings-owner-name"
-                type="text"
-                value={draft.ownerName}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, ownerName: e.target.value }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="settings-subtitle"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                Role / Subtitle
-              </label>
-              <input
-                id="settings-subtitle"
-                type="text"
-                value={draft.ledgerSubtitle}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, ledgerSubtitle: e.target.value }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="settings-tagline"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                Dashboard Tagline
-              </label>
-              <input
-                id="settings-tagline"
-                type="text"
-                value={draft.tagline}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, tagline: e.target.value }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Tax Defaults */}
-        <section
-          aria-label="Tax calculation defaults"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
-              <Percent className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                Tax &amp; Invoice Defaults
-              </h2>
-              <p className="text-[11px] text-[var(--mut)]">
-                Used automatically when adding new sale invoices and in Pending Payment calculator
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label
-                htmlFor="settings-cgst"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                CGST (%)
-              </label>
-              <input
-                id="settings-cgst"
-                type="number"
-                min="0"
-                step="0.01"
-                value={draft.cgstRate}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, cgstRate: Number(e.target.value) }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="settings-sgst"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                SGST (%)
-              </label>
-              <input
-                id="settings-sgst"
-                type="number"
-                min="0"
-                step="0.01"
-                value={draft.sgstRate}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, sgstRate: Number(e.target.value) }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="settings-tds"
-                className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
-              >
-                TDS (%)
-              </label>
-              <input
-                id="settings-tds"
-                type="number"
-                min="0"
-                step="0.01"
-                value={draft.tdsRate}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, tdsRate: Number(e.target.value) }))
-                }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* FX Rates */}
-        <section
-          aria-label="FX indicative conversion rates"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
-              <Globe className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                Indicative FX Rates (₹ per unit)
-              </h2>
-              <p className="text-[11px] text-[var(--mut)]">
-                Powers the FX converter on the Pending Payment view
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {(['USD', 'GBP', 'EUR', 'AED'] as Array<keyof FxRateMap>).map((code) => (
-              <div key={code}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
                 <label
-                  htmlFor={`settings-fx-${code}`}
+                  htmlFor="settings-org-name"
                   className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
                 >
-                  1 {code} (₹)
+                  Dashboard Name
                 </label>
                 <input
-                  id={`settings-fx-${code}`}
+                  id="settings-org-name"
+                  type="text"
+                  value={draft.organizationName}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, organizationName: e.target.value }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="settings-owner-name"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  Profile Name
+                </label>
+                <input
+                  id="settings-owner-name"
+                  type="text"
+                  value={draft.ownerName}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, ownerName: e.target.value }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="settings-subtitle"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  Role / Subtitle
+                </label>
+                <input
+                  id="settings-subtitle"
+                  type="text"
+                  value={draft.ledgerSubtitle}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, ledgerSubtitle: e.target.value }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="settings-tagline"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  Dashboard Tagline
+                </label>
+                <input
+                  id="settings-tagline"
+                  type="text"
+                  value={draft.tagline}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, tagline: e.target.value }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Tax Defaults */}
+          <section
+            aria-label="Tax calculation defaults"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+                <Percent className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+                  Tax &amp; Invoice Defaults
+                </h2>
+                <p className="text-[11px] text-[var(--mut)]">
+                  Used automatically when adding new sale invoices and in Pending Payment calculator
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label
+                  htmlFor="settings-cgst"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  CGST (%)
+                </label>
+                <input
+                  id="settings-cgst"
                   type="number"
-                  min="0.01"
+                  min="0"
                   step="0.01"
-                  value={draft.fxRates[code]}
-                  onChange={(e) => handleFxChange(code, e.target.value)}
+                  value={draft.cgstRate}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, cgstRate: Number(e.target.value) }))
+                  }
                   className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                 />
               </div>
-            ))}
-          </div>
-        </section>
-      </div>
 
-      {/* Backup, Export & Reset */}
-      <section
-        aria-label="Data backup and reset"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
-      >
-        <div>
-          <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-            Data Backup, Import &amp; Reset
-          </h2>
-          <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
-            Currently managing{' '}
-            <strong className="font-num text-[var(--ink)]">
-              {formatNumberIN(invoices.length)}
-            </strong>{' '}
-            invoices ({isCustomized ? 'customized locally in browser' : 'default bundled ledger'})
-          </p>
+              <div>
+                <label
+                  htmlFor="settings-sgst"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  SGST (%)
+                </label>
+                <input
+                  id="settings-sgst"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={draft.sgstRate}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, sgstRate: Number(e.target.value) }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="settings-tds"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  TDS (%)
+                </label>
+                <input
+                  id="settings-tds"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={draft.tdsRate}
+                  onChange={(e) =>
+                    setDraft((prev) => ({ ...prev, tdsRate: Number(e.target.value) }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* FX Rates */}
+          <section
+            aria-label="FX indicative conversion rates"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+                <Globe className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+                  Indicative FX Rates (₹ per unit)
+                </h2>
+                <p className="text-[11px] text-[var(--mut)]">
+                  Powers the FX converter on the Pending Payment view
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {(['USD', 'GBP', 'EUR', 'AED'] as Array<keyof FxRateMap>).map((code) => (
+                <div key={code}>
+                  <label
+                    htmlFor={`settings-fx-${code}`}
+                    className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                  >
+                    1 {code} (₹)
+                  </label>
+                  <input
+                    id={`settings-fx-${code}`}
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={draft.fxRates[code]}
+                    onChange={(e) => handleFxChange(code, e.target.value)}
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
 
-        {backupError && (
-          <div className="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
-            {backupError}
+        {/* Backup, Export & Reset */}
+        <section
+          aria-label="Data backup and reset"
+          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+        >
+          <div>
+            <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+              Data Backup, Import &amp; Reset
+            </h2>
+            <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
+              Currently managing{' '}
+              <strong className="font-num text-[var(--ink)]">
+                {formatNumberIN(invoices.length)}
+              </strong>{' '}
+              invoices ({isCustomized ? 'customized locally in browser' : 'default bundled ledger'})
+            </p>
           </div>
-        )}
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            Export All CSV
-          </button>
+          {backupError && (
+            <div className="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
+              {backupError}
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            Export JSON Backup
-          </button>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleImportJson}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-            Import JSON Backup
-          </button>
-
-          {isCustomized && (
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => {
-                onResetInvoices();
-                showNotice('Invoice ledger restored to bundled dataset.');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Reset Custom Invoices
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export All CSV
             </button>
-          )}
-        </div>
-      </section>
+
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export JSON Backup
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportJson}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              Import JSON Backup
+            </button>
+
+            {isCustomized && (
+              <button
+                type="button"
+                onClick={() => {
+                  onResetInvoices();
+                  showNotice('Invoice ledger restored to bundled dataset.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Reset Custom Invoices
+              </button>
+            )}
+          </div>
+        </section>
       </form>
     </div>
   );
