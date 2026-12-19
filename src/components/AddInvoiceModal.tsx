@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { COMPANIES, type InvoiceRecord } from '../data/invoicesData.ts';
-import { formatExactINR, formatNumberIN } from '../utils/invoiceMetrics.ts';
+import { computeDaysSinceInvoice, formatExactINR, formatNumberIN } from '../utils/invoiceMetrics.ts';
 import {
   normalizePoKey,
   type PoBilledProgress,
@@ -20,6 +20,13 @@ interface AddInvoiceModalProps {
   initialPoDraft?: { po: PoEntryRecord; remainingQty: number } | null;
 }
 
+function getTodayLocalIso(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function AddInvoiceModal({
   open,
   onClose,
@@ -28,7 +35,7 @@ export function AddInvoiceModal({
   activePos = [],
   initialPoDraft = null,
 }: AddInvoiceModalProps) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getTodayLocalIso();
   const [date, setDate] = useState(todayIso);
   const [selectedPoId, setSelectedPoId] = useState('');
   const [companyIndex, setCompanyIndex] = useState(0);
@@ -43,6 +50,9 @@ export function AddInvoiceModal({
 
   useEffect(() => {
     if (!open) return;
+    const currentDay = getTodayLocalIso();
+    setDate(currentDay);
+    setMarkPaid(false);
     if (initialPoDraft) {
       const remQty = Math.max(0, initialPoDraft.remainingQty);
       setSelectedPoId(initialPoDraft.po.id);
@@ -58,6 +68,7 @@ export function AddInvoiceModal({
       setError('');
     } else {
       setSelectedPoId('');
+      setPoDate(currentDay);
     }
   }, [open, initialPoDraft]);
 
@@ -144,6 +155,7 @@ export function AddInvoiceModal({
       id: `inv-custom-${Date.now()}`,
       date,
       companyIndex,
+      companyName: COMPANIES[companyIndex],
       poNumber: trimmedPo,
       poDate: poDate || null,
       qty: parsedQty,
@@ -158,7 +170,7 @@ export function AddInvoiceModal({
       paymentReceived: markPaid ? paymentDue : null,
       paymentReceivedDate: markPaid ? date : null,
       isDue: !markPaid,
-      dueDays: 0,
+      dueDays: markPaid ? 0 : computeDaysSinceInvoice(date),
     };
 
     onAddInvoice(newRecord);
@@ -451,15 +463,31 @@ export function AddInvoiceModal({
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-[12px] text-[var(--ink2)] cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={markPaid}
-              onChange={(e) => setMarkPaid(e.target.checked)}
-              className="rounded border-[var(--bd)]"
-            />
-            <span>Mark payment as already received</span>
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-[12px] text-[var(--ink2)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={markPaid}
+                onChange={(e) => setMarkPaid(e.target.checked)}
+                className="rounded border-[var(--bd)]"
+              />
+              <span>Mark payment as already received</span>
+            </label>
+
+            <span
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold font-num ${
+                markPaid
+                  ? 'bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)]'
+                  : 'bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)]'
+              }`}
+            >
+              {markPaid
+                ? 'Due Days: Complete'
+                : `Due Days: ${computeDaysSinceInvoice(date)} ${
+                    computeDaysSinceInvoice(date) === 1 ? 'day' : 'days'
+                  }`}
+            </span>
+          </div>
 
           <div className="pt-2 flex items-center justify-end gap-2">
             <button

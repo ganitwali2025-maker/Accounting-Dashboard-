@@ -3,6 +3,8 @@ import {
   formatInvoiceNo,
   getCompanyName,
   getInvoiceStatus,
+  getLiveDueDays,
+  isInvoicePaymentComplete,
   splitPoReference,
 } from './invoiceMetrics.ts';
 
@@ -23,7 +25,7 @@ export interface GoogleSheetRowPayload {
   paymentReceived: number | null;
   paymentReceivedDate: string;
   dueOrNotDue: string;
-  dueDays: number;
+  dueDays: number | string;
 }
 
 export interface PullSheetResult {
@@ -92,6 +94,9 @@ function toNumberOrNull(val: unknown): number | null {
 }
 
 function parseDueFlag(rawDue: unknown, paymentDue: number, paymentReceived: number | null): boolean {
+  if (paymentReceived !== null && paymentDue - paymentReceived <= 0.5 && paymentDue >= 0) {
+    return false;
+  }
   const txt = String(rawDue ?? '')
     .trim()
     .toLowerCase();
@@ -125,7 +130,7 @@ export function serializeInvoiceForSheet(inv: InvoiceRecord): GoogleSheetRowPayl
     paymentReceived: inv.paymentReceived,
     paymentReceivedDate: inv.paymentReceivedDate ?? '',
     dueOrNotDue: status === 'Due' ? 'Due' : status === 'Paid' ? 'Paid' : 'Not Due',
-    dueDays: inv.dueDays,
+    dueDays: isInvoicePaymentComplete(inv) ? 'Complete' : getLiveDueDays(inv),
   };
 }
 
@@ -249,7 +254,33 @@ export async function updateInvoiceStatusInGoogleSheet(
     paymentReceived: invoice.paymentReceived,
     paymentReceivedDate: invoice.paymentReceivedDate ?? '',
     dueOrNotDue: status === 'Due' ? 'Due' : status === 'Paid' ? 'Paid' : 'Not Due',
-    dueDays: invoice.dueDays,
+    dueDays: isInvoicePaymentComplete(invoice) ? 'Complete' : getLiveDueDays(invoice),
+  });
+  return { skipped: Boolean(res.skipped) };
+}
+
+export async function updateInvoiceInGoogleSheet(
+  previous: InvoiceRecord,
+  updated: InvoiceRecord,
+  allNextInvoices: readonly InvoiceRecord[],
+): Promise<{ skipped?: boolean }> {
+  const res = await postBackendSheet('/api/sheets/update-invoice', {
+    oldInvoiceNo: formatInvoiceNo(previous.invoiceNo),
+    oldDate: previous.date,
+    row: serializeInvoiceForSheet(updated),
+    fallbackRows: allNextInvoices.map(serializeInvoiceForSheet),
+  });
+  return { skipped: Boolean(res.skipped) };
+}
+
+export async function deleteInvoiceFromGoogleSheet(
+  target: InvoiceRecord,
+  allNextInvoices: readonly InvoiceRecord[],
+): Promise<{ skipped?: boolean }> {
+  const res = await postBackendSheet('/api/sheets/delete-invoice', {
+    invoiceNo: formatInvoiceNo(target.invoiceNo),
+    date: target.date,
+    fallbackRows: allNextInvoices.map(serializeInvoiceForSheet),
   });
   return { skipped: Boolean(res.skipped) };
 }

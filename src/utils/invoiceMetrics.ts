@@ -50,6 +50,42 @@ export function getInvoiceStatus(inv: InvoiceRecord): InvoiceStatus {
   return 'Paid';
 }
 
+/** Computes elapsed days from invoice date (YYYY-MM-DD) up to the current date. */
+export function computeDaysSinceInvoice(
+  dateStr: string,
+  referenceDate: Date = new Date(),
+): number {
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return 0;
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  const d = Number(parts[2]);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return 0;
+  const invUtc = Date.UTC(y, m - 1, d);
+  const refUtc = Date.UTC(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+  return Math.max(0, Math.floor((refUtc - invUtc) / 86_400_000));
+}
+
+export function isInvoicePaymentComplete(inv: InvoiceRecord): boolean {
+  if (inv.paymentReceived !== null && getOutstandingForInvoice(inv) <= 0.5) {
+    return true;
+  }
+  return getInvoiceStatus(inv) === 'Paid' && getOutstandingForInvoice(inv) <= 0.5;
+}
+
+/** Returns 0 for completed/paid bills, or live days elapsed since invoice date for open bills. */
+export function getLiveDueDays(
+  inv: InvoiceRecord,
+  referenceDate: Date = new Date(),
+): number {
+  if (isInvoicePaymentComplete(inv)) return 0;
+  return computeDaysSinceInvoice(inv.date, referenceDate);
+}
+
 const MONTH_MAP: Record<string, number> = {
   jan: 1,
   feb: 2,
@@ -663,7 +699,7 @@ export function sortInvoices(
         cmp = getInvoiceStatus(a).localeCompare(getInvoiceStatus(b));
         break;
       case 'dueDays':
-        cmp = a.dueDays - b.dueDays;
+        cmp = getLiveDueDays(a) - getLiveDueDays(b);
         break;
     }
     if (cmp !== 0) return cmp * mult;
@@ -685,27 +721,63 @@ export interface PendingPoGroup {
   invoices: InvoiceRecord[];
 }
 
+export interface ReceivedPoGroup {
+  poKey: string;
+  poNumber: string;
+  poDateDisplay: string;
+  companyIndex: number;
+  companyName: string;
+  billCount: number;
+  invoiceNumbers: string[];
+  totalReceived: number;
+  latestReceivedDate: string;
+  invoices: InvoiceRecord[];
+}
+
+function buildPoGroupMap(
+  items: readonly InvoiceRecord[],
+  onAccumulate: (
+    inv: InvoiceRecord,
+    base: {
+      poKey: string;
+      poNumber: string;
+      poDateDisplay: string;
+      companyIndex: number;
+      companyName: string;
+      invLabel: string;
+    },
+  ) => void,
+) {
+  for (const inv of items) {
+    const po = splitPoReference(inv.poNumber, inv.poDate);
+    const cleanPoNumber = po.poNumber === '—' ? 'Direct / No PO' : po.poNumber;
+    onAccumulate(inv, {
+      poKey: `${cleanPoNumber}::${inv.companyIndex}`,
+      poNumber: cleanPoNumber,
+      poDateDisplay: po.poDateDisplay,
+      companyIndex: inv.companyIndex,
+      companyName: inv.companyName?.trim() || getCompanyName(inv.companyIndex),
+      invLabel: formatInvoiceNo(inv.invoiceNo),
+    });
+  }
+}
+
 /** Groups open/pending invoices by PO number + company so multi-bill POs show combined due amounts. */
 export function groupPendingByPO(
   pendingInvoices: readonly InvoiceRecord[],
 ): PendingPoGroup[] {
   const map = new Map<string, PendingPoGroup>();
 
-  for (const inv of pendingInvoices) {
-    const po = splitPoReference(inv.poNumber, inv.poDate);
-    const cleanPoNumber = po.poNumber === '—' ? 'Direct / No PO' : po.poNumber;
-    const poKey = `${cleanPoNumber}::${inv.companyIndex}`;
+  buildPoGroupMap(pendingInvoices, (inv, base) => {
     const dueAmt = Math.max(0, getOutstandingForInvoice(inv));
-    const invLabel = formatInvoiceNo(inv.invoiceNo);
-
-    let group = map.get(poKey);
+    let group = map.get(base.poKey);
     if (!group) {
       group = {
-        poKey,
-        poNumber: cleanPoNumber,
-        poDateDisplay: po.poDateDisplay,
-        companyIndex: inv.companyIndex,
-        companyName: inv.companyName?.trim() || getCompanyName(inv.companyIndex),
+        poKey: base.poKey,
+        poNumber: base.poNumber,
+        poDateDisplay: base.poDateDisplay,
+        companyIndex: base.companyIndex,
+        companyName: base.companyName,
         billCount: 0,
         invoiceNumbers: [],
         totalDue: 0,
@@ -713,21 +785,67 @@ export function groupPendingByPO(
         hasOverdue: false,
         invoices: [],
       };
-      map.set(poKey, group);
-    } else if (group.poDateDisplay === '—' && po.poDateDisplay !== '—') {
-      group.poDateDisplay = po.poDateDisplay;
+      map.set(base.poKey, group);
+    } else if (group.poDateDisplay === '—' && base.poDateDisplay !== '—') {
+      group.poDateDisplay = base.poDateDisplay;
     }
 
     group.billCount += 1;
-    group.invoiceNumbers.push(invLabel);
+    group.invoiceNumbers.push(base.invLabel);
     group.totalDue = Number((group.totalDue + dueAmt).toFixed(2));
-    group.maxDueDays = Math.max(group.maxDueDays, inv.dueDays);
+    group.maxDueDays = Math.max(group.maxDueDays, getLiveDueDays(inv));
     group.hasOverdue = group.hasOverdue || inv.isDue;
     group.invoices.push(inv);
-  }
+  });
 
   return Array.from(map.values()).sort(
     (a, b) => b.totalDue - a.totalDue || b.maxDueDays - a.maxDueDays,
+  );
+}
+
+/** Groups settled/received invoices by PO number + company for Payment Received PO-wise breakdowns. */
+export function groupReceivedByPO(
+  receivedInvoices: readonly InvoiceRecord[],
+): ReceivedPoGroup[] {
+  const map = new Map<string, ReceivedPoGroup>();
+
+  buildPoGroupMap(receivedInvoices, (inv, base) => {
+    const recAmt = Math.max(0, inv.paymentReceived ?? 0);
+    const recDate = inv.paymentReceivedDate ?? inv.date;
+    let group = map.get(base.poKey);
+    if (!group) {
+      group = {
+        poKey: base.poKey,
+        poNumber: base.poNumber,
+        poDateDisplay: base.poDateDisplay,
+        companyIndex: base.companyIndex,
+        companyName: base.companyName,
+        billCount: 0,
+        invoiceNumbers: [],
+        totalReceived: 0,
+        latestReceivedDate: recDate,
+        invoices: [],
+      };
+      map.set(base.poKey, group);
+    } else {
+      if (group.poDateDisplay === '—' && base.poDateDisplay !== '—') {
+        group.poDateDisplay = base.poDateDisplay;
+      }
+      if (recDate > group.latestReceivedDate) {
+        group.latestReceivedDate = recDate;
+      }
+    }
+
+    group.billCount += 1;
+    group.invoiceNumbers.push(base.invLabel);
+    group.totalReceived = Number((group.totalReceived + recAmt).toFixed(2));
+    group.invoices.push(inv);
+  });
+
+  return Array.from(map.values()).sort(
+    (a, b) =>
+      b.latestReceivedDate.localeCompare(a.latestReceivedDate) ||
+      b.totalReceived - a.totalReceived,
   );
 }
 
@@ -781,7 +899,7 @@ export function invoicesToCsv(invoices: readonly InvoiceRecord[]): string {
       inv.paymentReceived ?? '',
       inv.paymentReceivedDate ?? '',
       getInvoiceStatus(inv),
-      inv.dueDays,
+      isInvoicePaymentComplete(inv) ? 'Complete' : getLiveDueDays(inv),
     ];
     lines.push(row.map(escapeCsvCell).join(','));
   }

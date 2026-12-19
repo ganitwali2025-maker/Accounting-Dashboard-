@@ -315,6 +315,85 @@ function doPost(e) {
       });
     }
 
+    if (action === 'updateInvoice') {
+      const targetInvNo = String(body.oldInvoiceNo || (body.row && body.row.invoiceNo) || '')
+        .trim()
+        .toLowerCase();
+      const targetDate = String(body.oldDate || (body.row && body.row.date) || '').trim();
+      const lastRow = sheet.getLastRow();
+      const lastCol = Math.max(HEADERS.length, sheet.getLastColumn());
+      if (lastRow < 2) {
+        return jsonOut_({ ok: false, error: 'Sheet has no data rows to update.' });
+      }
+
+      const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(normalizeHeader_);
+      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
+      const invCol = headers.indexOf('INVOICE NO');
+      const dateCol = headers.indexOf('DATE');
+      if (invCol === -1) {
+        return jsonOut_({ ok: false, error: 'INVOICE NO column not found in sheet.' });
+      }
+
+      const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+      for (let i = 0; i < data.length; i++) {
+        const cellInv = String(data[i][invCol] || '').trim().toLowerCase();
+        const cellDate = dateCol !== -1 ? formatDateValue_(data[i][dateCol], tz) : '';
+        if (cellInv === targetInvNo && (!targetDate || !cellDate || cellDate === targetDate)) {
+          const rowNum = i + 2;
+          const rowValues = rowObjectToArray_(body.row || {});
+          sheet.getRange(rowNum, 1, 1, HEADERS.length).setValues([rowValues]);
+          return jsonOut_({
+            ok: true,
+            action: 'updateInvoice',
+            updatedRow: rowNum,
+          });
+        }
+      }
+
+      return jsonOut_({
+        ok: false,
+        error: 'Matching invoice row not found in Google Sheet.',
+      });
+    }
+
+    if (action === 'deleteInvoice') {
+      const targetInvNo = String(body.invoiceNo || '').trim().toLowerCase();
+      const targetDate = String(body.date || '').trim();
+      const lastRow = sheet.getLastRow();
+      const lastCol = Math.max(HEADERS.length, sheet.getLastColumn());
+      if (lastRow < 2) {
+        return jsonOut_({ ok: false, error: 'Sheet has no data rows to delete.' });
+      }
+
+      const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(normalizeHeader_);
+      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
+      const invCol = headers.indexOf('INVOICE NO');
+      const dateCol = headers.indexOf('DATE');
+      if (invCol === -1) {
+        return jsonOut_({ ok: false, error: 'INVOICE NO column not found in sheet.' });
+      }
+
+      const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+      for (let i = 0; i < data.length; i++) {
+        const cellInv = String(data[i][invCol] || '').trim().toLowerCase();
+        const cellDate = dateCol !== -1 ? formatDateValue_(data[i][dateCol], tz) : '';
+        if (cellInv === targetInvNo && (!targetDate || !cellDate || cellDate === targetDate)) {
+          const rowNum = i + 2;
+          sheet.deleteRow(rowNum);
+          return jsonOut_({
+            ok: true,
+            action: 'deleteInvoice',
+            deletedRow: rowNum,
+          });
+        }
+      }
+
+      return jsonOut_({
+        ok: false,
+        error: 'Matching invoice row not found in Google Sheet.',
+      });
+    }
+
     return jsonOut_({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });

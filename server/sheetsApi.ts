@@ -89,6 +89,25 @@ async function forwardPost(
   return data;
 }
 
+async function forwardWithSyncFallback(
+  cfg: BackendSheetsConfig,
+  primaryPayload: Record<string, unknown>,
+  fallbackRows: unknown,
+): Promise<Record<string, unknown>> {
+  try {
+    return await forwardPost(cfg, primaryPayload);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('Unknown action') && Array.isArray(fallbackRows)) {
+      return forwardPost(cfg, {
+        action: 'syncAll',
+        rows: fallbackRows,
+      });
+    }
+    throw err;
+  }
+}
+
 /** Connect/Express compatible middleware mounted at /api/sheets */
 export function createSheetsMiddleware() {
   return async function sheetsMiddleware(
@@ -182,6 +201,47 @@ export function createSheetsMiddleware() {
           dueOrNotDue: body.dueOrNotDue ?? '',
           dueDays: body.dueDays ?? 0,
         });
+        sendJson(res, 200, data);
+        return;
+      }
+
+      if (method === 'POST' && route === '/update-invoice') {
+        const cfg = getBackendSheetsConfig();
+        if (!isValidScriptUrl(cfg.scriptUrl)) {
+          sendJson(res, 200, { ok: true, skipped: true });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const data = await forwardWithSyncFallback(
+          cfg,
+          {
+            action: 'updateInvoice',
+            oldInvoiceNo: body.oldInvoiceNo ?? '',
+            oldDate: body.oldDate ?? '',
+            row: body.row ?? {},
+          },
+          body.fallbackRows,
+        );
+        sendJson(res, 200, data);
+        return;
+      }
+
+      if (method === 'POST' && route === '/delete-invoice') {
+        const cfg = getBackendSheetsConfig();
+        if (!isValidScriptUrl(cfg.scriptUrl)) {
+          sendJson(res, 200, { ok: true, skipped: true });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const data = await forwardWithSyncFallback(
+          cfg,
+          {
+            action: 'deleteInvoice',
+            invoiceNo: body.invoiceNo ?? '',
+            date: body.date ?? '',
+          },
+          body.fallbackRows,
+        );
         sendJson(res, 200, data);
         return;
       }

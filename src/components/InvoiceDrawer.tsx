@@ -10,7 +10,9 @@ import {
   getCompanyName,
   getFinancialYear,
   getInvoiceStatus,
+  getLiveDueDays,
   getOutstandingForInvoice,
+  isInvoicePaymentComplete,
   splitPoReference,
 } from '../utils/invoiceMetrics.ts';
 
@@ -210,7 +212,11 @@ export function InvoiceDrawer({
                     Due Days
                   </div>
                   <div className="mt-1 text-[13px] font-semibold font-num text-[var(--ink)]">
-                    {invoice.dueDays} days
+                    {isInvoicePaymentComplete(invoice) ? (
+                      <span className="text-[var(--pastel-sage-fg)] font-bold">Complete</span>
+                    ) : (
+                      `${getLiveDueDays(invoice)} days`
+                    )}
                   </div>
                 </div>
               </div>

@@ -42,6 +42,17 @@ describe('googleSheetsSync and backend config helpers', () => {
     assert.equal(row.poDate, '2026-03-23');
     assert.equal(row.igst, 157680);
     assert.equal(row.dueOrNotDue, 'Due');
+    assert.equal(typeof row.dueDays, 'number');
+
+    const paidRow = serializeInvoiceForSheet({
+      ...sample,
+      paymentReceived: 1032804,
+      paymentReceivedDate: '2026-12-19',
+      isDue: false,
+      dueDays: 0,
+    });
+    assert.equal(paidRow.dueOrNotDue, 'Paid');
+    assert.equal(paidRow.dueDays, 'Complete');
   });
 
   it('parses Google Sheet rows including formatted numbers, dates, IGST, and custom companies', () => {

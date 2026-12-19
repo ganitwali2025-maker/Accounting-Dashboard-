@@ -18,6 +18,7 @@ import {
   formatInvoiceNo,
   getCompanyName,
   getInvoiceStatus,
+  getLiveDueDays,
   getOutstandingForInvoice,
 } from '../utils/invoiceMetrics.ts';
 import type { NavTab } from './DashboardView.tsx';
@@ -228,7 +229,7 @@ export function DashboardCalendarSection({
     if (selectedDayInvoices.length > 0) return [];
     return [...scopedInvoices]
       .filter((inv) => inv.isDue || inv.paymentReceived === null)
-      .sort((a, b) => b.dueDays - a.dueDays || b.date.localeCompare(a.date))
+      .sort((a, b) => getLiveDueDays(b) - getLiveDueDays(a))
       .slice(0, 3);
   }, [scopedInvoices, selectedDayInvoices.length]);
 

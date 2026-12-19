@@ -6,6 +6,7 @@ import {
   buildYearlySeries,
   computeCompanySummaries,
   computeDashboardKPIs,
+  computeDaysSinceInvoice,
   filterInvoices,
   formatAxisINR,
   formatDateIN,
@@ -15,8 +16,10 @@ import {
   getFinancialYear,
   getFinancialYears,
   getInvoiceStatus,
+  getLiveDueDays,
   groupPendingByPO,
   invoicesToCsv,
+  isInvoicePaymentComplete,
   sortInvoices,
   splitPoReference,
 } from './invoiceMetrics.ts';
@@ -135,5 +138,34 @@ describe('invoiceMetrics pure logic', () => {
     assert.ok(po12886, 'Expected PO 5000012886 group');
     assert.equal(po12886.billCount, 2);
     assert.equal(po12886.totalDue, 1039878);
+  });
+
+  it('computes live due days from invoice date until today and shows Complete when paid', () => {
+    const refToday = new Date(2026, 11, 19); // 19 Dec 2026
+    assert.equal(computeDaysSinceInvoice('2026-12-02', refToday), 17);
+
+    const openBill = {
+      ...allInvoices[allInvoices.length - 1],
+      date: '2026-12-02',
+      paymentDue: 100000,
+      paymentReceived: null,
+      isDue: true,
+      dueDays: 0,
+    };
+    assert.equal(isInvoicePaymentComplete(openBill), false);
+    assert.equal(getLiveDueDays(openBill, refToday), 17);
+
+    const paidBill = {
+      ...openBill,
+      paymentReceived: 100000,
+      paymentReceivedDate: '2026-12-19',
+      isDue: false,
+      dueDays: 17,
+    };
+    assert.equal(isInvoicePaymentComplete(paidBill), true);
+    assert.equal(getLiveDueDays(paidBill, refToday), 0);
+
+    const csv = invoicesToCsv([paidBill]);
+    assert.ok(csv.includes(',Paid,Complete'));
   });
 });

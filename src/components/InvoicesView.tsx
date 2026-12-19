@@ -1,17 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
+  AlertTriangle,
   Box,
+  CheckCircle2,
   Clock,
   CreditCard,
   Download,
   Filter,
   Package,
+  Pencil,
   Plus,
   RotateCcw,
+  Trash2,
   TrendingUp,
   X,
 } from 'lucide-react';
 import { COMPANIES, type InvoiceRecord } from '../data/invoicesData.ts';
+import { DEFAULT_SETTINGS, type TaxRates } from '../utils/appSettings.ts';
+import { EditInvoiceModal } from './EditInvoiceModal.tsx';
 import {
   filterInvoices,
   formatDateIN,
@@ -22,8 +29,10 @@ import {
   formatNumberIN,
   getCompanyName,
   getInvoiceStatus,
+  getLiveDueDays,
   getOutstandingForInvoice,
   invoicesToCsv,
+  isInvoicePaymentComplete,
   sortInvoices,
   splitPoReference,
   type InvoiceSortKey,
@@ -39,6 +48,9 @@ interface InvoicesViewProps {
   onClearSearch: () => void;
   onSelectInvoice: (inv: InvoiceRecord) => void;
   onOpenAddModal: () => void;
+  onUpdateInvoice: (previous: InvoiceRecord, updated: InvoiceRecord) => void;
+  onDeleteInvoice: (target: InvoiceRecord) => void;
+  taxRates?: TaxRates;
   isCustomized: boolean;
   onResetData: () => void;
 }
@@ -130,11 +142,39 @@ export function InvoicesView({
   onClearSearch,
   onSelectInvoice,
   onOpenAddModal,
+  onUpdateInvoice,
+  onDeleteInvoice,
+  taxRates = DEFAULT_SETTINGS,
   isCustomized,
   onResetData,
 }: InvoicesViewProps) {
   const [sortKey, setSortKey] = useState<InvoiceSortKey>('date');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
+  const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(null);
+  const [confirmDeleteInvoice, setConfirmDeleteInvoice] =
+    useState<InvoiceRecord | null>(null);
+  const [centerConfirmNotice, setCenterConfirmNotice] = useState<{
+    kind: 'updated' | 'deleted';
+    title: string;
+    detail: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!confirmDeleteInvoice) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setConfirmDeleteInvoice(null);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmDeleteInvoice]);
+
+  useEffect(() => {
+    if (!centerConfirmNotice) return;
+    const timer = window.setTimeout(() => {
+      setCenterConfirmNotice(null);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [centerConfirmNotice]);
 
   const baseScoped = useMemo(
     () =>
@@ -344,7 +384,7 @@ export function InvoicesView({
 
         {/* Sheet Table */}
         <div className="overflow-auto max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0 rounded-xl border border-[var(--bd)] sheet-scroll">
-          <table className="w-full text-left border-collapse min-w-[1840px]">
+          <table className="w-full text-left border-collapse min-w-[1980px]">
             <thead className="sticky top-0 z-10 [background:var(--th-surface)]">
               <tr className="[background:var(--th-surface)] border-b border-[var(--bd)] text-[var(--th-text)] text-[10.5px] font-bold uppercase tracking-wide">
                 {SALE_SHEET_COLUMNS.map((col) => (
@@ -363,13 +403,16 @@ export function InvoicesView({
                     </button>
                   </th>
                 ))}
+                <th className="py-3 px-3 whitespace-nowrap text-center [background:var(--th-surface)]">
+                  ACTION
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--bd)] text-[12px]">
               {sorted.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={SALE_SHEET_COLUMNS.length}
+                    colSpan={SALE_SHEET_COLUMNS.length + 1}
                     className="py-12 text-center text-[var(--mut)] text-[13px]"
                   >
                     No invoices match your active filters.
@@ -391,7 +434,7 @@ export function InvoicesView({
                         }
                       }}
                       tabIndex={0}
-                      className="hover:bg-[var(--hov)] cursor-pointer transition-colors"
+                      className="group hover:bg-[var(--hov)] cursor-pointer transition-colors"
                     >
 
                       {SALE_SHEET_COLUMNS.map((col) => {
@@ -568,22 +611,65 @@ export function InvoicesView({
                                 </span>
                               </td>
                             );
-                          case 'dueDays':
+                          case 'dueDays': {
+                            const completed = isInvoicePaymentComplete(inv);
+                            const liveDays = getLiveDueDays(inv);
                             return (
                               <td
                                 key={col.key}
                                 className="py-2.5 px-3 text-right font-num text-[var(--ink2)] whitespace-nowrap"
                               >
-                                <span className="inline-flex items-center gap-1">
-                                  <span className="text-[#f59e0b]" aria-hidden="true">
-                                    ●
+                                {completed ? (
+                                  <span className="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)]">
+                                    Complete
                                   </span>
-                                  {formatNumberIN(inv.dueDays)}d
-                                </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 font-semibold">
+                                    <span className="text-[#f59e0b]" aria-hidden="true">
+                                      ●
+                                    </span>
+                                    {formatNumberIN(liveDays)} {liveDays === 1 ? 'day' : 'days'}
+                                  </span>
+                                )}
                               </td>
                             );
+                          }
                         }
                       })}
+                      <td
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        className="py-2 px-3 whitespace-nowrap text-center"
+                      >
+                        <div className="inline-flex items-center justify-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingInvoice(inv);
+                            }}
+                            title="Edit / Audit Bill"
+                            aria-label={`Edit invoice ${formatInvoiceNo(inv.invoiceNo)}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] hover:text-[var(--accent-soft-fg)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer transition-colors"
+                          >
+                            <Pencil className="w-3 h-3" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmDeleteInvoice(inv);
+                            }}
+                            title="Delete Bill"
+                            aria-label={`Delete invoice ${formatInvoiceNo(inv.invoiceNo)}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })
@@ -592,6 +678,144 @@ export function InvoicesView({
           </table>
         </div>
       </section>
+
+      {/* Edit Bill Modal (with built-in centered confirmation step) */}
+      <EditInvoiceModal
+        invoice={editingInvoice}
+        taxRates={taxRates}
+        onClose={() => setEditingInvoice(null)}
+        onConfirmSave={(previous, updated) => {
+          onUpdateInvoice(previous, updated);
+          setCenterConfirmNotice({
+            kind: 'updated',
+            title: 'Bill Update Confirmed',
+            detail: `${formatInvoiceNo(updated.invoiceNo)} · ${getCompanyName(updated.companyIndex)} · ${formatExactINR(updated.grossValue)}`,
+          });
+        }}
+      />
+
+      {/* Centered Delete Bill Confirmation Modal */}
+      {confirmDeleteInvoice &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-sale-bill-title"
+            onClick={() => setConfirmDeleteInvoice(null)}
+            className="fixed inset-0 z-[105] flex items-center justify-center p-4 lg:pl-[calc(260px+1rem)] bg-black/55 backdrop-blur-[2px]"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[430px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
+            >
+              <div className="flex items-start gap-3">
+                <span className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 grid place-items-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2
+                    id="delete-sale-bill-title"
+                    className="text-[16px] font-bold text-[var(--ink)]"
+                  >
+                    Confirm Delete Sale Bill?
+                  </h2>
+                  <p className="text-[12px] text-[var(--mut)] mt-0.5">
+                    Are you sure you want to permanently remove this bill from Sales Account?
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-1.5 text-[12px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold font-num text-[var(--ink)]">
+                    {formatInvoiceNo(confirmDeleteInvoice.invoiceNo)}
+                  </span>
+                  <span className="text-[11px] font-num text-[var(--mut)]">
+                    {formatDateIN(confirmDeleteInvoice.date)}
+                  </span>
+                </div>
+                <div className="font-medium text-[var(--ink2)] truncate">
+                  {getCompanyName(confirmDeleteInvoice.companyIndex)}
+                </div>
+                <div className="flex items-center justify-between text-[11.5px] text-[var(--mut)] pt-1 border-t border-[var(--bd)]">
+                  <span>
+                    PO: <strong className="font-num text-[var(--ink)]">{splitPoReference(confirmDeleteInvoice.poNumber, confirmDeleteInvoice.poDate).poNumber}</strong>
+                  </span>
+                  <span>
+                    Gross: <strong className="font-num text-rose-600 dark:text-rose-300">{formatExactINR(confirmDeleteInvoice.grossValue)}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteInvoice(null)}
+                  className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = confirmDeleteInvoice;
+                    onDeleteInvoice(target);
+                    setConfirmDeleteInvoice(null);
+                    setCenterConfirmNotice({
+                      kind: 'deleted',
+                      title: 'Bill Deleted Confirmed',
+                      detail: `${formatInvoiceNo(target.invoiceNo)} · ${getCompanyName(target.companyIndex)} · ${formatExactINR(target.grossValue)} removed`,
+                    });
+                  }}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer shadow-xs"
+                >
+                  Confirm Delete Bill
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Centered Post-Action Confirmation Notification */}
+      {centerConfirmNotice &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 lg:pl-[calc(260px+1rem)] pointer-events-none"
+          >
+            <div className="pointer-events-auto w-full max-w-[380px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] px-5 py-4 shadow-2xl flex items-start gap-3 animate-panel-in">
+              <span
+                className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                  centerConfirmNotice.kind === 'deleted'
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                }`}
+              >
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-[14px] font-bold text-[var(--ink)]">
+                  {centerConfirmNotice.title}
+                </div>
+                <div className="text-[11.5px] text-[var(--mut)] mt-0.5 break-words">
+                  {centerConfirmNotice.detail}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCenterConfirmNotice(null)}
+                className="px-2.5 py-1 rounded-lg bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[11px] font-bold text-[var(--ink)] cursor-pointer shrink-0"
+              >
+                OK
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

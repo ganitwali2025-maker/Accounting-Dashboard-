@@ -27,6 +27,7 @@ import {
   formatNumberIN,
   getCompanyName,
   getInvoiceStatus,
+  getLiveDueDays,
   getOutstandingForInvoice,
   type CompanySummary,
 } from '../utils/invoiceMetrics.ts';
@@ -539,7 +540,7 @@ function RecentActivityCard({
     () =>
       scopedInvoices
         .filter((inv) => inv.isDue || inv.paymentReceived === null)
-        .sort((a, b) => b.dueDays - a.dueDays)[0] ?? null,
+        .sort((a, b) => getLiveDueDays(b) - getLiveDueDays(a))[0] ?? null,
     [scopedInvoices],
   );
 
@@ -590,7 +591,7 @@ function RecentActivityCard({
                   </span>
                 </div>
                 <div className="text-[10.5px] font-semibold text-[var(--pastel-rose-fg)] truncate">
-                  Settlement confirmation ({topPending.dueDays}d)
+                  Settlement confirmation ({getLiveDueDays(topPending)}d)
                 </div>
               </div>
 

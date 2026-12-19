@@ -80,7 +80,9 @@ import {
 import {
   appendInvoiceToGoogleSheet,
   checkBackendSheetStatus,
+  deleteInvoiceFromGoogleSheet,
   pullFromGoogleSheet,
+  updateInvoiceInGoogleSheet,
   updateInvoiceStatusInGoogleSheet,
 } from './utils/googleSheetsSync.ts';
 import {
@@ -104,7 +106,9 @@ import {
   type UserAccount,
 } from './utils/userAccess.ts';
 import {
+  computeDaysSinceInvoice,
   formatFYShort,
+  formatInvoiceNo,
   formatTodayBanner,
   getFinancialYears,
 } from './utils/invoiceMetrics.ts';
@@ -812,7 +816,8 @@ export default function App() {
   }
 
   function handleMarkPaid(invoiceId: string) {
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     let updatedRecord: InvoiceRecord | null = null;
     const next = invoices.map((inv) => {
       if (inv.id !== invoiceId) return inv;
@@ -845,7 +850,7 @@ export default function App() {
         paymentReceived: nextTotalReceived,
         paymentReceivedDate: receivedDate,
         isDue: !settled,
-        dueDays: settled ? 0 : inv.dueDays,
+        dueDays: settled ? 0 : computeDaysSinceInvoice(inv.date),
       };
       return updatedRecord;
     });
@@ -861,6 +866,7 @@ export default function App() {
         paymentReceived: null,
         paymentReceivedDate: null,
         isDue: true,
+        dueDays: computeDaysSinceInvoice(inv.date),
       };
       return updatedRecord;
     });
@@ -879,6 +885,52 @@ export default function App() {
         showSheetToast(
           'err',
           err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
+        );
+      });
+  }
+
+  function handleUpdateInvoice(
+    previous: InvoiceRecord,
+    updated: InvoiceRecord,
+  ) {
+    const next = invoices.map((inv) => (inv.id === updated.id ? updated : inv));
+    persistInvoices(next);
+    updateInvoiceInGoogleSheet(previous, updated, next)
+      .then((res) => {
+        if (!res.skipped) {
+          showSheetToast(
+            'ok',
+            `Bill ${formatInvoiceNo(updated.invoiceNo)} updated in Google Sheet.`,
+          );
+        }
+      })
+      .catch((err) => {
+        showSheetToast(
+          'err',
+          err instanceof Error ? err.message : 'Google Sheet bill update failed.',
+        );
+      });
+  }
+
+  function handleDeleteInvoice(target: InvoiceRecord) {
+    const next = invoices.filter((inv) => inv.id !== target.id);
+    persistInvoices(next);
+    if (selectedInvoiceId === target.id) {
+      setSelectedInvoiceId(null);
+    }
+    deleteInvoiceFromGoogleSheet(target, next)
+      .then((res) => {
+        if (!res.skipped) {
+          showSheetToast(
+            'ok',
+            `Bill ${formatInvoiceNo(target.invoiceNo)} deleted from Google Sheet.`,
+          );
+        }
+      })
+      .catch((err) => {
+        showSheetToast(
+          'err',
+          err instanceof Error ? err.message : 'Google Sheet bill delete failed.',
         );
       });
   }
@@ -1372,6 +1424,9 @@ export default function App() {
               onClearSearch={() => setSearchQuery('')}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
               onOpenAddModal={() => setAddModalOpen(true)}
+              onUpdateInvoice={handleUpdateInvoice}
+              onDeleteInvoice={handleDeleteInvoice}
+              taxRates={settings}
               isCustomized={isCustomized}
               onResetData={handleResetData}
             />
@@ -1406,6 +1461,7 @@ export default function App() {
               invoices={invoices}
               selectedFY={selectedFY}
               searchQuery={searchQuery}
+              customClients={customClients}
               taxRates={settings}
               onSelectFYAndOpenDashboard={handleSelectFYFromAnalytics}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
@@ -1422,6 +1478,7 @@ export default function App() {
               invoices={invoices}
               selectedFY={selectedFY}
               searchQuery={searchQuery}
+              customClients={customClients}
               fxRates={settings.fxRates}
               taxRates={settings}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
