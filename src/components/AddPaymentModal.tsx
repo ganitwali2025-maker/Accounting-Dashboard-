@@ -236,12 +236,12 @@ export function AddPaymentModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[640px] max-h-[90vh] overflow-y-auto bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl"
+        className="w-full max-w-[640px] max-h-[90vh] overflow-y-auto bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+            <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
               <CreditCard className="w-4 h-4" aria-hidden="true" />
             </span>
             <div>
@@ -258,7 +258,7 @@ export function AddPaymentModal({
             type="button"
             onClick={onClose}
             aria-label="Close add payment modal"
-            className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+            className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -269,7 +269,7 @@ export function AddPaymentModal({
           <div
             role="tablist"
             aria-label="Payment entry mode"
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--in)] border border-[var(--bd)] text-[11.5px] font-semibold"
+            className="grid grid-cols-2 gap-1 p-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[11.5px] font-semibold"
           >
             <button
               type="button"
@@ -279,7 +279,7 @@ export function AddPaymentModal({
                 setMode('settle');
                 setError('');
               }}
-              className={`py-2 px-3 rounded-lg transition-colors cursor-pointer ${
+              className={`py-2 px-3 rounded-[4px] transition-colors cursor-pointer ${
                 mode === 'settle'
                   ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold shadow-xs'
                   : 'text-[var(--mut)] hover:text-[var(--ink)]'
@@ -295,7 +295,7 @@ export function AddPaymentModal({
                 setMode('direct');
                 setError('');
               }}
-              className={`py-2 px-3 rounded-lg transition-colors cursor-pointer ${
+              className={`py-2 px-3 rounded-[4px] transition-colors cursor-pointer ${
                 mode === 'direct'
                   ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold shadow-xs'
                   : 'text-[var(--mut)] hover:text-[var(--ink)]'
@@ -308,7 +308,7 @@ export function AddPaymentModal({
           {error && (
             <div
               role="alert"
-              className="px-3.5 py-2.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
+              className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
             >
               {error}
             </div>
@@ -316,7 +316,7 @@ export function AddPaymentModal({
 
           {mode === 'settle' ? (
             pendingInvoices.length === 0 ? (
-              <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-5 text-center space-y-2">
+              <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-5 text-center space-y-2">
                 <CheckCircle2
                   className="w-7 h-7 text-emerald-500 mx-auto"
                   aria-hidden="true"
@@ -330,7 +330,7 @@ export function AddPaymentModal({
                 <button
                   type="button"
                   onClick={() => setMode('direct')}
-                  className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-[11.5px] font-bold cursor-pointer"
+                  className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent)] text-[var(--accent-fg)] text-[11.5px] font-bold cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   New Payment Entry
@@ -349,7 +349,7 @@ export function AddPaymentModal({
                     id="pay-pending-invoice"
                     value={selectedInvoice?.id ?? ''}
                     onChange={(e) => handlePendingChange(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   >
                     {pendingInvoices.map((inv) => {
                       const rem = Math.max(0, getOutstandingForInvoice(inv));
@@ -364,7 +364,7 @@ export function AddPaymentModal({
                 </div>
 
                 {selectedInvoice && (
-                  <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[11.5px]">
+                  <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-[11.5px]">
                     <div>
                       <div className="text-[var(--mut)]">Bill Date</div>
                       <div className="font-num font-semibold text-[var(--ink)] mt-0.5">
@@ -417,7 +417,7 @@ export function AddPaymentModal({
                       required
                       value={settleAmountStr}
                       onChange={(e) => setSettleAmountStr(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
+                      className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
                     />
                   </div>
 
@@ -434,12 +434,12 @@ export function AddPaymentModal({
                       required
                       value={receivedDate}
                       onChange={(e) => setReceivedDate(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                      className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex items-center justify-between text-[11.5px]">
+                <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex items-center justify-between text-[11.5px]">
                   <span className="text-[var(--mut)] font-medium">
                     Remaining Balance After Receipt
                   </span>
@@ -473,7 +473,7 @@ export function AddPaymentModal({
                     required
                     value={receivedDate}
                     onChange={(e) => setReceivedDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   />
                 </div>
 
@@ -491,7 +491,7 @@ export function AddPaymentModal({
                     placeholder="PMPPL/386/26-27"
                     value={directInvoiceNo}
                     onChange={(e) => setDirectInvoiceNo(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   />
                 </div>
               </div>
@@ -507,7 +507,7 @@ export function AddPaymentModal({
                   id="pay-direct-company"
                   value={directCompanyIdx}
                   onChange={(e) => setDirectCompanyIdx(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
                 >
                   {COMPANIES.map((c, idx) => (
                     <option key={c} value={idx}>
@@ -531,7 +531,7 @@ export function AddPaymentModal({
                     placeholder="Optional"
                     value={directPoNumber}
                     onChange={(e) => setDirectPoNumber(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -546,7 +546,7 @@ export function AddPaymentModal({
                     type="date"
                     value={directPoDate}
                     onChange={(e) => setDirectPoDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -564,7 +564,7 @@ export function AddPaymentModal({
                     placeholder="Optional"
                     value={directQty}
                     onChange={(e) => setDirectQty(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                   />
                 </div>
               </div>
@@ -588,7 +588,7 @@ export function AddPaymentModal({
                     placeholder="500000"
                     value={directAmountStr}
                     onChange={(e) => setDirectAmountStr(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
                   />
                 </div>
 
@@ -603,7 +603,7 @@ export function AddPaymentModal({
                     id="pay-direct-tax-mode"
                     value={directTaxMode}
                     onChange={(e) => setDirectTaxMode(e.target.value as DirectTaxMode)}
-                    className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
                   >
                     <option value="direct">Direct Net Received (Exact)</option>
                     <option value="cgst_sgst">
@@ -614,7 +614,7 @@ export function AddPaymentModal({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
+              <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
                 <div>
                   <div className="text-[var(--mut)]">Basic</div>
                   <div className="font-num font-semibold text-[var(--ink)] mt-0.5">
@@ -651,14 +651,14 @@ export function AddPaymentModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+              className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
             >
               Cancel
             </button>
             {!(mode === 'settle' && pendingInvoices.length === 0) && (
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
+                className="px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
               >
                 Save Payment
               </button>

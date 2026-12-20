@@ -314,7 +314,7 @@ export function PoEntryView({
       {banner && (
         <div
           role="status"
-          className={`px-4 py-2.5 rounded-xl text-[12px] font-semibold border ${
+          className={`px-4 py-2.5 rounded-[4px] text-[12px] font-semibold border ${
             banner.tone === 'err'
               ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
               : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
@@ -326,7 +326,7 @@ export function PoEntryView({
 
       {/* Summary KPI Cards */}
       <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border-b border-[var(--bd)]/70">
             PO Register Count
           </div>
@@ -340,7 +340,7 @@ export function PoEntryView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-blue-bg)] text-[var(--pastel-blue-fg)] border-b border-[var(--bd)]/70">
             Total Ordered Qty
           </div>
@@ -354,7 +354,7 @@ export function PoEntryView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] border-b border-[var(--bd)]/70">
             Total PO Value (Basic)
           </div>
@@ -368,7 +368,7 @@ export function PoEntryView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)] border-b border-[var(--bd)]/70">
             Balance Qty to Bill
           </div>
@@ -384,14 +384,14 @@ export function PoEntryView({
       </div>
 
       {/* Main Sheet Card */}
-      <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl shadow-xs overflow-hidden flex flex-col lg:flex-1 lg:min-h-[240px]">
+      <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] shadow-xs overflow-hidden flex flex-col lg:flex-1 lg:min-h-[240px]">
         {/* Filter & Tabs Bar */}
         <div className="shrink-0 p-4 border-b border-[var(--bd)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setTabMode('register')}
-              className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-[4px] text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                 tabMode === 'register'
                   ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-soft-fg)] font-bold'
                   : 'bg-[var(--in)] border-[var(--bd)] text-[var(--mut)] hover:text-[var(--ink)] hover:bg-[var(--hov)]'
@@ -402,7 +402,7 @@ export function PoEntryView({
             <button
               type="button"
               onClick={() => setTabMode('history')}
-              className={`px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-[4px] text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                 tabMode === 'history'
                   ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-soft-fg)] font-bold'
                   : 'bg-[var(--in)] border-[var(--bd)] text-[var(--mut)] hover:text-[var(--ink)] hover:bg-[var(--hov)]'
@@ -421,7 +421,7 @@ export function PoEntryView({
                   e.target.value === 'ALL' ? 'ALL' : Number(e.target.value),
                 )
               }
-              className="bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
+              className="bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-1.5 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
             >
               <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
                 All Parties
@@ -447,14 +447,14 @@ export function PoEntryView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search PO No, Party..."
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-8 pr-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
+                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] pl-8 pr-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
               />
             </div>
 
             <button
               type="button"
               onClick={() => openCreateModal()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add PO Entry
@@ -466,7 +466,7 @@ export function PoEntryView({
         {tabMode === 'register' ? (
           filteredEntries.length === 0 ? (
             <div className="py-12 px-6 text-center flex flex-col items-center gap-2.5">
-              <span className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center">
+              <span className="w-11 h-11 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center">
                 <FileImage className="w-5 h-5" aria-hidden="true" />
               </span>
               <div className="text-[14.5px] font-bold text-[var(--ink)]">
@@ -483,7 +483,7 @@ export function PoEntryView({
                 <button
                   type="button"
                   onClick={() => openCreateModal()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Add First PO Entry
@@ -492,7 +492,7 @@ export function PoEntryView({
                   <button
                     type="button"
                     onClick={() => setTabMode('history')}
-                    className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                    className="px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                   >
                     Browse Sale A/C POs ({formatNumberIN(historicalPos.length)})
                   </button>
@@ -581,7 +581,7 @@ export function PoEntryView({
                           <button
                             type="button"
                             onClick={() => setPreviewPo(po)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] border border-[var(--accent-border)]/45 hover:opacity-90 text-[11px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] border border-[var(--accent-border)]/45 hover:opacity-90 text-[11px] font-bold cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                             View PO Copy
@@ -590,7 +590,7 @@ export function PoEntryView({
                           <button
                             type="button"
                             onClick={() => openEditModal(po)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-dashed border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                           >
                             <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
                             Upload
@@ -605,7 +605,7 @@ export function PoEntryView({
                               type="button"
                               onClick={() => onCreateSaleForPo(po, progress.remainingQty)}
                               title={`Create Sale Invoice for remaining balance (${formatNumberIN(progress.remainingQty)})`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11px] font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11px] font-bold cursor-pointer"
                             >
                               <Plus className="w-3 h-3" aria-hidden="true" />
                               New Sale
@@ -623,7 +623,7 @@ export function PoEntryView({
                               }
                             }}
                             title="Mark PO Done and move to History"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold cursor-pointer"
                           >
                             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                             Done
@@ -632,7 +632,7 @@ export function PoEntryView({
                             type="button"
                             onClick={() => openEditModal(po)}
                             aria-label={`Edit PO ${po.poNumber}`}
-                            className="p-1.5 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)] cursor-pointer"
+                            className="p-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)] cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -640,7 +640,7 @@ export function PoEntryView({
                             type="button"
                             onClick={() => setConfirmDeletePo(po)}
                             aria-label={`Delete PO ${po.poNumber}`}
-                            className="p-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 cursor-pointer"
+                            className="p-1.5 rounded-[4px] border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -750,7 +750,7 @@ export function PoEntryView({
                                       ? setPreviewPo(matchedEntry)
                                       : openEditModal(matchedEntry)
                                   }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer"
                                 >
                                   <Check className="w-3 h-3" aria-hidden="true" />
                                   {matchedEntry.poImage ? 'View PO Copy' : 'Attach Image'}
@@ -771,7 +771,7 @@ export function PoEntryView({
                                       }
                                     }}
                                     title="Reopen PO in active Register"
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink2)] cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink2)] cursor-pointer"
                                   >
                                     <RotateCcw className="w-3 h-3" aria-hidden="true" />
                                     Reopen
@@ -782,7 +782,7 @@ export function PoEntryView({
                               <button
                                 type="button"
                                 onClick={() => openCreateModal(h)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[11px] font-bold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[11px] font-bold cursor-pointer"
                               >
                                 <ImagePlus className="w-3 h-3" aria-hidden="true" />
                                 Save &amp; Add Copy
@@ -813,11 +813,11 @@ export function PoEntryView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl max-h-[92vh] overflow-y-auto sheet-scroll rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
+              className="w-full max-w-xl max-h-[92vh] overflow-y-auto sheet-scroll rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
             >
               <div className="sticky top-0 z-10 bg-[var(--panel)] px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+                  <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
                     <ClipboardList className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -836,7 +836,7 @@ export function PoEntryView({
                   type="button"
                   onClick={() => setEditor(null)}
                   aria-label="Close PO modal"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -846,7 +846,7 @@ export function PoEntryView({
                 {formError && (
                   <div
                     role="alert"
-                    className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
+                    className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
                   >
                     {formError}
                   </div>
@@ -871,7 +871,7 @@ export function PoEntryView({
                       }
                       placeholder="e.g. 5000014774"
                       autoFocus
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-mono font-semibold text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-mono font-semibold text-[var(--ink)]"
                     />
                   </div>
 
@@ -891,7 +891,7 @@ export function PoEntryView({
                           prev ? { ...prev, poDate: e.target.value } : prev,
                         )
                       }
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-num text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-num text-[var(--ink)]"
                     />
                   </div>
                 </div>
@@ -911,7 +911,7 @@ export function PoEntryView({
                         prev ? { ...prev, partySelection: e.target.value } : prev,
                       )
                     }
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)] cursor-pointer"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)] cursor-pointer"
                   >
                     {COMPANIES.map((c) => (
                       <option
@@ -941,7 +941,7 @@ export function PoEntryView({
                         )
                       }
                       placeholder="Type party / company name"
-                      className="mt-2 w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                      className="mt-2 w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                     />
                   )}
                 </div>
@@ -964,7 +964,7 @@ export function PoEntryView({
                         setEditor((prev) => (prev ? { ...prev, qty: e.target.value } : prev))
                       }
                       placeholder="e.g. 25"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                     />
                   </div>
 
@@ -985,13 +985,13 @@ export function PoEntryView({
                         setEditor((prev) => (prev ? { ...prev, rate: e.target.value } : prev))
                       }
                       placeholder="e.g. 58500"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                     />
                   </div>
                 </div>
 
                 {/* Live Basic Value Bar */}
-                <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)]/45 px-3.5 py-2.5 flex items-center justify-between text-[12px]">
+                <div className="rounded-[4px] bg-[var(--accent-soft)] border border-[var(--accent-border)]/45 px-3.5 py-2.5 flex items-center justify-between text-[12px]">
                   <span className="font-semibold text-[var(--accent-soft-fg)]">
                     Total Basic PO Value (Qty × Rate)
                   </span>
@@ -1015,17 +1015,17 @@ export function PoEntryView({
                   />
 
                   {editor.poImage ? (
-                    <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {editor.poImageType === 'application/pdf' ? (
-                          <span className="w-12 h-12 rounded-lg bg-rose-500/15 text-rose-600 grid place-items-center shrink-0">
+                          <span className="w-12 h-12 rounded-[4px] bg-rose-500/15 text-rose-600 grid place-items-center shrink-0">
                             <FileText className="w-6 h-6" aria-hidden="true" />
                           </span>
                         ) : (
                           <img
                             src={editor.poImage}
                             alt={editor.poImageName || 'PO Copy Preview'}
-                            className="w-14 h-14 rounded-lg object-cover border border-[var(--bd)] shrink-0"
+                            className="w-14 h-14 rounded-[4px] object-cover border border-[var(--bd)] shrink-0"
                           />
                         )}
                         <div className="min-w-0">
@@ -1042,7 +1042,7 @@ export function PoEntryView({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="px-2.5 py-1.5 rounded-lg border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer"
                         >
                           Replace
                         </button>
@@ -1055,7 +1055,7 @@ export function PoEntryView({
                                 : prev,
                             )
                           }
-                          className="px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-[4px] border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer"
                         >
                           Remove
                         </button>
@@ -1066,7 +1066,7 @@ export function PoEntryView({
                       type="button"
                       disabled={uploadingFile}
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full rounded-xl border-2 border-dashed border-[var(--bd)] hover:border-[var(--accent-border)] bg-[var(--in)] hover:bg-[var(--hov)] px-4 py-4 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full rounded-[4px] border-2 border-dashed border-[var(--bd)] hover:border-[var(--accent-border)] bg-[var(--in)] hover:bg-[var(--hov)] px-4 py-4 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                     >
                       <Upload className="w-5 h-5 text-[var(--accent-soft-fg)]" aria-hidden="true" />
                       <span className="text-[12px] font-bold text-[var(--ink)]">
@@ -1098,7 +1098,7 @@ export function PoEntryView({
                       )
                     }
                     placeholder="Material grade, delivery plant, or note..."
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                   />
                 </div>
 
@@ -1106,14 +1106,14 @@ export function PoEntryView({
                   <button
                     type="button"
                     onClick={() => setEditor(null)}
-                    className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                    className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={uploadingFile}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     {editor.mode === 'create' ? 'Save PO Entry' : 'Update PO Entry'}
@@ -1138,7 +1138,7 @@ export function PoEntryView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-2xl overflow-hidden animate-panel-in"
+              className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xl overflow-hidden animate-panel-in"
             >
               <div className="px-5 py-3.5 border-b border-[var(--bd)] flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -1158,7 +1158,7 @@ export function PoEntryView({
                   <a
                     href={previewPo.poImage}
                     download={previewPo.poImageName || `PO-${previewPo.poNumber}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -1167,7 +1167,7 @@ export function PoEntryView({
                     type="button"
                     onClick={() => setPreviewPo(null)}
                     aria-label="Close PO document preview"
-                    className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                    className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -1179,13 +1179,13 @@ export function PoEntryView({
                   <iframe
                     src={previewPo.poImage}
                     title={`PO ${previewPo.poNumber} PDF`}
-                    className="w-full h-[65vh] rounded-xl bg-white"
+                    className="w-full h-[65vh] rounded-[4px] bg-white"
                   />
                 ) : (
                   <img
                     src={previewPo.poImage}
                     alt={`Scanned PO ${previewPo.poNumber}`}
-                    className="max-w-full max-h-[70vh] rounded-xl shadow-lg object-contain bg-white"
+                    className="max-w-full max-h-[70vh] rounded-[4px] shadow-lg object-contain bg-white"
                   />
                 )}
               </div>
@@ -1207,7 +1207,7 @@ export function PoEntryView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
+              className="w-full max-w-sm rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
             >
               <h2 id="delete-po-title" className="text-[15px] font-bold text-[var(--ink)]">
                 Delete PO Entry &ldquo;{confirmDeletePo.poNumber}&rdquo;?
@@ -1221,7 +1221,7 @@ export function PoEntryView({
                 <button
                   type="button"
                   onClick={() => setConfirmDeletePo(null)}
-                  className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1232,7 +1232,7 @@ export function PoEntryView({
                     showNotice('ok', `Deleted PO Entry "${confirmDeletePo.poNumber}".`);
                     setConfirmDeletePo(null);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer"
                 >
                   Delete PO
                 </button>

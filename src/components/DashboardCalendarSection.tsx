@@ -343,7 +343,7 @@ export function DashboardCalendarSection({
       {/* Left Card: Monthly Calendar + Selected Day Tasks / Bills */}
       <section
         aria-label="Invoice schedule calendar and daily tasks"
-        className="xl:col-span-5 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xs min-w-0"
+        className="xl:col-span-5 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xs min-w-0"
       >
         <div>
           {/* Calendar Header */}
@@ -357,7 +357,7 @@ export function DashboardCalendarSection({
                 const mo = (Number(mStr) || 1) - 1;
                 setViewMonth({ year: yr, monthIndex: mo });
               }}
-              className="bg-transparent text-[16px] sm:text-[17px] font-bold tracking-tight text-[var(--ink)] cursor-pointer pr-1 py-0.5 rounded-lg hover:bg-[var(--hov)]"
+              className="bg-transparent text-[16px] sm:text-[17px] font-bold tracking-tight text-[var(--ink)] cursor-pointer pr-1 py-0.5 rounded-[4px] hover:bg-[var(--hov)]"
             >
               {activeMonthKeys.map((key) => {
                 const [yStr, mStr] = key.split('-');
@@ -376,7 +376,7 @@ export function DashboardCalendarSection({
                 type="button"
                 onClick={() => handleStepMonth(-1)}
                 aria-label="Previous month"
-                className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -384,7 +384,7 @@ export function DashboardCalendarSection({
                 type="button"
                 onClick={() => handleStepMonth(1)}
                 aria-label="Next month"
-                className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -393,7 +393,7 @@ export function DashboardCalendarSection({
                 onClick={handleJumpToLatest}
                 title="Jump to latest invoice date"
                 aria-label="Jump to latest invoice date"
-                className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               >
                 <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -472,7 +472,7 @@ export function DashboardCalendarSection({
               onClick={() => setAddingTask((prev) => !prev)}
               aria-label="Add to-do item"
               title="Add to-do item"
-              className="w-7 h-7 rounded-lg bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] grid place-items-center text-[var(--ink)] transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-[4px] bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] grid place-items-center text-[var(--ink)] transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -488,7 +488,7 @@ export function DashboardCalendarSection({
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder={`To-do for ${formatDateIN(selectedDate)}...`}
-                className="w-full bg-[var(--panel)] border border-[var(--bd)] rounded-lg px-2.5 py-1.5 text-[12px] text-[var(--ink)]"
+                className="w-full bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] px-2.5 py-1.5 text-[12px] text-[var(--ink)]"
               />
               <div className="flex items-center gap-2">
                 <input
@@ -496,11 +496,11 @@ export function DashboardCalendarSection({
                   value={taskMeta}
                   onChange={(e) => setTaskMeta(e.target.value)}
                   placeholder="Time or note (e.g. 11:00 AM)"
-                  className="flex-1 min-w-0 bg-[var(--panel)] border border-[var(--bd)] rounded-lg px-2.5 py-1.5 text-[11.5px] text-[var(--ink)]"
+                  className="flex-1 min-w-0 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] px-2.5 py-1.5 text-[11.5px] text-[var(--ink)]"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold cursor-pointer shrink-0"
                 >
                   Add
                 </button>
@@ -619,7 +619,7 @@ export function DashboardCalendarSection({
         {/* Top Card: Notification Alert Banner */}
         <section
           aria-label="Payment notifications"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-xs"
+          className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col gap-3 shadow-xs"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[15px] font-bold text-[var(--ink)]">Notification</h2>
@@ -632,7 +632,7 @@ export function DashboardCalendarSection({
             </button>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-[var(--navy)] via-[var(--navy2)] to-[var(--navy-deep)] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="relative overflow-hidden rounded-[4px] p-4 bg-gradient-to-br from-[var(--navy)] via-[var(--navy2)] to-[var(--navy-deep)] text-white flex flex-wrap items-center justify-between gap-3">
             {/* Decorative rings */}
             <div
               aria-hidden="true"
@@ -644,7 +644,7 @@ export function DashboardCalendarSection({
             />
 
             <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
-              <span className="w-11 h-11 rounded-xl bg-white/15 border border-white/15 grid place-items-center shrink-0">
+              <span className="w-11 h-11 rounded-[4px] bg-white/15 border border-white/15 grid place-items-center shrink-0">
                 <BellRing className="w-5 h-5 text-[#f2c744]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -664,7 +664,7 @@ export function DashboardCalendarSection({
             <button
               type="button"
               onClick={() => onNavigate(dueCount > 0 ? 'payments' : 'invoices')}
-              className="relative z-10 px-4 py-2 rounded-xl bg-[#f2c744] hover:bg-[#eab322] text-[#1d2140] text-[11.5px] font-bold shadow-xs transition-colors cursor-pointer shrink-0"
+              className="relative z-10 px-4 py-2 rounded-[4px] bg-[#f2c744] hover:bg-[#eab322] text-[#1d2140] text-[11.5px] font-bold shadow-xs transition-colors cursor-pointer shrink-0"
             >
               {dueCount > 0 ? 'Review Due Bills' : 'Open Ledger'}
             </button>
@@ -674,7 +674,7 @@ export function DashboardCalendarSection({
         {/* Bottom Card: Client Follow-ups & Quick Notes */}
         <section
           aria-label="Client payment follow-up notes"
-          className="flex-1 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs min-w-0"
+          className="flex-1 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs min-w-0"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[15px] font-bold text-[var(--ink)]">
@@ -684,13 +684,13 @@ export function DashboardCalendarSection({
             <button
               type="button"
               onClick={() => onNavigate('clients')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-semibold transition-colors cursor-pointer"
             >
               Open Clients
             </button>
           </div>
 
-          <div className="flex-1 rounded-2xl bg-[var(--in)] border border-[var(--bd)] p-3 flex flex-col justify-between gap-3">
+          <div className="flex-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 flex flex-col justify-between gap-3">
             <div className="flex flex-col gap-2.5">
               {recentFeedInvoices.map((inv) => {
                 const status = getInvoiceStatus(inv);
@@ -700,7 +700,7 @@ export function DashboardCalendarSection({
                     key={inv.id}
                     type="button"
                     onClick={() => onSelectInvoice(inv)}
-                    className="w-full text-left rounded-xl bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] px-3 py-2 shadow-2xs transition-colors cursor-pointer"
+                    className="w-full text-left rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] px-3 py-2 shadow-2xs transition-colors cursor-pointer"
                   >
                     <div className="text-[12px] font-medium text-[var(--ink)]">
                       <strong className="font-num">{formatInvoiceNo(inv.invoiceNo)}</strong> ·{' '}
@@ -735,7 +735,7 @@ export function DashboardCalendarSection({
 
             <form
               onSubmit={handleAddNote}
-              className="flex items-center gap-2 bg-[var(--panel)] border border-[var(--bd)] rounded-xl px-3 py-1.5"
+              className="flex items-center gap-2 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] px-3 py-1.5"
             >
               <input
                 type="text"
@@ -748,7 +748,7 @@ export function DashboardCalendarSection({
               <button
                 type="submit"
                 aria-label="Add follow-up note"
-                className="p-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] transition-colors cursor-pointer shrink-0"
               >
                 <Send className="w-3.5 h-3.5" aria-hidden="true" />
               </button>

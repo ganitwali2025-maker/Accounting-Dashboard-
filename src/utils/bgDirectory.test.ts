@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  bgEntriesToCsv,
   createBgEntry,
   deleteBgEntry,
   getBgDaysRemaining,
   getEffectiveBgStatus,
+  getNextBgCode,
   isBgExpiringSoon,
+  mergeSeedBgEntries,
   updateBgEntry,
 } from './bgDirectory.ts';
 
@@ -96,5 +99,42 @@ describe('bgDirectory creation, expiry tracking, and lifecycle updates', () => {
 
     const remaining = deleteBgEntry(updated.entries, updated.updated.id);
     assert.equal(remaining.length, 0);
+  });
+
+  it('seeds all 36 master BG entries with Released green rows, commissions, SFMS, and CSV export', () => {
+    const merged = mergeSeedBgEntries([]);
+    assert.equal(merged.length, 36);
+    assert.equal(getNextBgCode(merged), 'BG-37');
+
+    const releasedCodes = merged
+      .filter((b) => b.status === 'Released')
+      .map((b) => b.bgCode);
+    assert.deepEqual(releasedCodes, [
+      'BG-17',
+      'BG-23',
+      'BG-24',
+      'BG-26',
+      'BG-27',
+      'BG-30',
+      'BG-31',
+    ]);
+
+    const bg34 = merged.find((b) => b.bgCode === 'BG-34');
+    assert.ok(bg34);
+    assert.equal(bg34.marginAmount, 0);
+    assert.equal(bg34.bankFdNote, '4.27813E+11');
+
+    const bg36 = merged.find((b) => b.bgCode === 'BG-36');
+    assert.ok(bg36);
+    assert.equal(bg36.firmName, 'Pmmpl');
+    assert.equal(bg36.expiryDate, '2027-01-10');
+    assert.equal(bg36.sfms, 'YES');
+
+    const noDupes = mergeSeedBgEntries(merged);
+    assert.equal(noDupes.length, 36);
+
+    const csv = bgEntriesToCsv(merged, '2026-12-20');
+    assert.ok(csv.includes('BG-Number,Firm Name,Po Number,Bg Number'));
+    assert.ok(csv.includes('0161NDLG00039326'));
   });
 });

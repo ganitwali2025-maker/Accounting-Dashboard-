@@ -55,7 +55,7 @@ export function SegmentedPillTabs<T extends string>({
       ref={trackRef}
       role="group"
       aria-label={ariaLabel}
-      className="relative inline-flex items-center rounded-full bg-[var(--surf)] border border-[var(--bd)] p-1 select-none shrink-0"
+      className="relative inline-flex items-center rounded-[4px] bg-[var(--surf)] border border-[var(--bd)] p-1 select-none shrink-0"
     >
       {thumb.ready && (
         <span
@@ -64,7 +64,7 @@ export function SegmentedPillTabs<T extends string>({
             width: `${thumb.width}px`,
             transform: `translate3d(${thumb.left}px, 0, 0)`,
           }}
-          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--panel)] shadow-xs transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[3px] bg-[var(--panel)] shadow-xs transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         />
       )}
 
@@ -79,7 +79,7 @@ export function SegmentedPillTabs<T extends string>({
             type="button"
             onClick={() => onChange(opt.id)}
             aria-pressed={active}
-            className={`relative z-10 ${padClass} rounded-full transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+            className={`relative z-10 ${padClass} rounded-[3px] transition-colors duration-200 cursor-pointer whitespace-nowrap ${
               active
                 ? 'text-[var(--ink)] font-bold'
                 : 'text-[var(--mut)] hover:text-[var(--ink)] font-medium'
@@ -149,7 +149,7 @@ export function PartyGroupSlider({
     <div
       role="group"
       aria-label="Filter by party group"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-full p-1 shadow-2xs overflow-x-auto sheet-scroll min-w-0 max-w-full"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-1 shadow-2xs overflow-x-auto sheet-scroll min-w-0 max-w-full"
     >
       <div ref={trackRef} className="relative inline-flex items-center gap-1 min-w-max">
         {thumb.ready && (
@@ -159,7 +159,7 @@ export function PartyGroupSlider({
               width: `${thumb.width}px`,
               transform: `translate3d(${thumb.left}px, 0, 0)`,
             }}
-            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--accent)] shadow-xs transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-[3px] bg-[var(--accent)] shadow-xs transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
         )}
 
@@ -170,7 +170,7 @@ export function PartyGroupSlider({
           type="button"
           onClick={() => handleSelect('ALL')}
           aria-pressed={value === 'ALL'}
-          className={`relative z-10 px-3.5 py-1.5 rounded-full text-[11.5px] font-bold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+          className={`relative z-10 px-3.5 py-1.5 rounded-[3px] text-[11.5px] font-bold transition-colors duration-200 cursor-pointer whitespace-nowrap ${
             value === 'ALL'
               ? 'text-[var(--accent-fg)]'
               : 'text-[var(--ink2)] hover:text-[var(--ink)]'
@@ -197,7 +197,7 @@ export function PartyGroupSlider({
               type="button"
               onClick={() => handleSelect(grp.id)}
               aria-pressed={active}
-              className={`relative z-10 px-3 py-1.5 rounded-full text-[11.5px] font-bold transition-colors duration-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`relative z-10 px-3 py-1.5 rounded-[3px] text-[11.5px] font-bold transition-colors duration-200 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
                 active
                   ? 'text-[var(--accent-fg)]'
                   : 'text-[var(--ink2)] hover:text-[var(--ink)]'
@@ -206,7 +206,7 @@ export function PartyGroupSlider({
               <span>{grp.code}</span>
               {summary && amountVal > 0 ? (
                 <span
-                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-num ${
+                  className={`px-1.5 py-0.5 rounded-[3px] text-[10px] font-num ${
                     active
                       ? 'bg-white/20 text-white'
                       : metricKind === 'received'

@@ -363,7 +363,8 @@ function SplitSidebarContent({
     ? 'dashboard'
     : sections[0]?.items[0]?.id ?? 'dashboard';
   const DashboardIcon = DASHBOARD_NAV_ITEM.icon;
-  const isDashboardActive = activeTab === 'dashboard';
+  const hasOpenAccordion = openSectionId !== null;
+  const isDashboardActive = activeTab === 'dashboard' && !hasOpenAccordion;
 
   return (
     <>
@@ -411,17 +412,17 @@ function SplitSidebarContent({
                 type="button"
                 onClick={() => onSelectTab('dashboard')}
                 aria-current={isDashboardActive ? 'page' : undefined}
-                className={`group w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
+                className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
                   isDashboardActive
-                    ? 'bg-white/16 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                    : 'text-white/75 font-medium hover:text-white hover:bg-white/10'
+                    ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                    : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
                 }`}
               >
                 <DashboardIcon
                   strokeWidth={isDashboardActive ? 2.15 : 1.75}
                   className={`w-4 h-4 shrink-0 ${
                     isDashboardActive
-                      ? 'text-[#f2c744]'
+                      ? 'text-[#1d173d]'
                       : 'text-white/70 group-hover:text-white'
                   }`}
                   aria-hidden="true"
@@ -434,7 +435,8 @@ function SplitSidebarContent({
               const SectionIcon = section.icon;
               const isExpanded = openSectionId === section.id;
               const hasActiveChild = section.items.some((item) => item.id === activeTab);
-              const isCollapsedActive = hasActiveChild && !isExpanded;
+              const showHighlight = hasOpenAccordion ? isExpanded : hasActiveChild;
+              const isOuterYellowActive = showHighlight && !isExpanded;
               const panelId = `sidebar-group-${section.id}`;
 
               return (
@@ -445,22 +447,22 @@ function SplitSidebarContent({
                     onClick={() => onToggleSection(section.id)}
                     aria-expanded={isExpanded}
                     aria-controls={panelId}
-                    className={`group w-full px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
-                      isCollapsedActive
-                        ? 'bg-white/16 text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                        : hasActiveChild || isExpanded
-                          ? 'bg-white/10 text-white font-semibold'
-                          : 'text-white/75 font-medium hover:text-white hover:bg-white/10'
+                    className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
+                      isOuterYellowActive
+                        ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                        : showHighlight
+                          ? 'text-white font-bold'
+                          : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
                     }`}
                   >
                     <span className="flex items-center gap-3 min-w-0 flex-1">
                       <SectionIcon
-                        strokeWidth={hasActiveChild || isExpanded ? 2.05 : 1.75}
+                        strokeWidth={showHighlight ? 2.1 : 1.75}
                         className={`w-4 h-4 shrink-0 ${
-                          isCollapsedActive || hasActiveChild
-                            ? 'text-[#f2c744]'
-                            : isExpanded
-                              ? 'text-white'
+                          isOuterYellowActive
+                            ? 'text-[#1d173d]'
+                            : showHighlight
+                              ? 'text-[#f2c744]'
                               : 'text-white/70 group-hover:text-white'
                         }`}
                         aria-hidden="true"
@@ -474,7 +476,7 @@ function SplitSidebarContent({
                     )}
                   </button>
 
-                  {/* Smooth Expandable Submenu */}
+                  {/* Smooth Expandable Pure White Submenu Card */}
                   <div
                     id={panelId}
                     role="region"
@@ -487,7 +489,7 @@ function SplitSidebarContent({
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="ml-5 pl-3 mt-1 mb-1.5 border-l border-white/20 flex flex-col gap-0.5">
+                      <div className="mx-1.5 mt-1 mb-1.5 p-1.5 rounded-[4px] bg-white shadow-sm flex flex-col gap-0.5">
                         {section.items.map(({ id, label, icon: SubIcon }) => {
                           const active = activeTab === id;
                           return (
@@ -497,19 +499,19 @@ function SplitSidebarContent({
                               tabIndex={isExpanded ? 0 : -1}
                               onClick={() => onSelectTab(id)}
                               aria-current={active ? 'page' : undefined}
-                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2 text-[12.5px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${
+                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 text-[12px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${
                                 active
                                   ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
-                                  : 'text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                                  : 'text-[#334155] hover:text-[#2c1372] hover:bg-[#f3f0ff] font-medium'
                               }`}
                             >
                               <span className="flex items-center gap-2 min-w-0 flex-1">
                                 <SubIcon
-                                  strokeWidth={active ? 2.1 : 1.7}
+                                  strokeWidth={active ? 2.1 : 1.8}
                                   className={`w-3.5 h-3.5 shrink-0 transition-colors ${
                                     active
                                       ? 'text-[#1d173d]'
-                                      : 'text-white/65 group-hover:text-white'
+                                      : 'text-[#64748b] group-hover:text-[#361888]'
                                   }`}
                                   aria-hidden="true"
                                 />
@@ -532,9 +534,9 @@ function SplitSidebarContent({
           </div>
         </nav>
 
-        {/* Bottom Frosted ERP Info Card (Wefha Card Slot) + Sign Out */}
+        {/* Bottom ERP Info Card + Sign Out */}
         <div className="mt-auto px-3 pt-2 flex flex-col gap-2">
-          <div className="rounded-2xl bg-white/12 border border-white/15 p-3.5 flex flex-col gap-2 shadow-inner">
+          <div className="rounded-[4px] bg-black/18 border border-white/10 p-3.5 flex flex-col gap-2">
             <div className="text-[12.5px] font-bold text-white leading-tight truncate">
               {orgName}
             </div>
@@ -545,7 +547,7 @@ function SplitSidebarContent({
               <button
                 type="button"
                 onClick={() => onSelectTab('settings')}
-                className="self-start mt-0.5 px-3 py-1 rounded-full bg-[#f2c744] hover:bg-[#eab322] text-[#1d173d] text-[11px] font-bold transition-colors cursor-pointer"
+                className="self-start mt-0.5 px-3 py-1 rounded-[4px] bg-[#f2c744] hover:bg-[#eab322] text-[#1d173d] text-[11px] font-bold transition-colors cursor-pointer"
               >
                 Settings
               </button>
@@ -555,7 +557,7 @@ function SplitSidebarContent({
           <button
             type="button"
             onClick={onLogout}
-            className="group w-full px-3 py-2 flex items-center gap-3 rounded-xl text-[13px] font-medium text-white/80 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+            className="group w-full px-3 py-2 flex items-center gap-3 rounded-[4px] text-[13px] font-medium text-white/80 hover:text-white hover:bg-black/15 transition-colors cursor-pointer"
           >
             <LogOut
               className="w-4 h-4 text-white/70 group-hover:text-white shrink-0 transition-colors"
@@ -1231,8 +1233,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Rounded Inner App Window (Framed by Purple Outer Shell) */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 rounded-[22px] sm:rounded-[26px] bg-[var(--surf)] text-[var(--ink)] shadow-[0_24px_60px_-15px_rgba(16,10,50,0.45)] overflow-hidden">
+      {/* Main Rectangular Inner App Window (Framed by Purple Outer Shell) */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 rounded-[6px] bg-[var(--surf)] text-[var(--ink)] shadow-[0_24px_60px_-15px_rgba(16,10,50,0.45)] overflow-hidden">
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
@@ -1253,12 +1255,12 @@ export default function App() {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="lg:hidden p-2 rounded-xl bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] border border-[var(--bd)] shadow-2xs transition-colors cursor-pointer"
+                className="lg:hidden p-2 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] border border-[var(--bd)] shadow-2xs transition-colors cursor-pointer"
               >
                 <Menu className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-semibold text-[var(--ink2)] shadow-2xs shrink-0">
+              <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-semibold text-[var(--ink2)] shadow-2xs shrink-0">
                 <span className="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                 Welcome, {sidebarDisplayName.split(' ')[0]}!
               </span>
@@ -1271,7 +1273,7 @@ export default function App() {
             <div className="flex items-center gap-2 shrink-0">
               {/* Inline Expandable Search */}
               {searchOpen || searchQuery ? (
-                <div className="h-9 flex items-center gap-1.5 rounded-full bg-[var(--in)] border border-[var(--bd)] px-3">
+                <div className="h-9 flex items-center gap-1.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] px-3">
                   <Search className="w-3.5 h-3.5 text-[var(--mut)] shrink-0" aria-hidden="true" />
                   <input
                     type="search"
@@ -1300,20 +1302,20 @@ export default function App() {
                   onClick={() => setSearchOpen(true)}
                   aria-label="Search invoices, companies or PO numbers"
                   title="Search"
-                  className="w-9 h-9 rounded-full hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] grid place-items-center transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] grid place-items-center transition-colors cursor-pointer shrink-0"
                 >
                   <Search className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
 
-              {/* Date & Financial Year Pill Button */}
+              {/* Date & Financial Year Rectangular Button */}
               <div ref={fyMenuRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setFyMenuOpen((prev) => !prev)}
                   aria-label="Select Financial Year"
                   aria-expanded={fyMenuOpen}
-                  className="h-9 inline-flex items-center gap-2 rounded-full bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)] text-[11.5px] font-semibold px-3.5 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-9 inline-flex items-center gap-2 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)] text-[11.5px] font-semibold px-3.5 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Calendar className="w-3.5 h-3.5 text-[var(--accent-soft-fg)] shrink-0" aria-hidden="true" />
                   <span>
@@ -1330,7 +1332,7 @@ export default function App() {
                   <div
                     role="menu"
                     aria-label="Financial Year filter"
-                    className="absolute right-0 mt-1.5 w-44 rounded-xl bg-[var(--panel)] border border-[var(--bd)] shadow-lg p-1.5 z-40"
+                    className="absolute right-0 mt-1.5 w-44 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-lg p-1.5 z-40"
                   >
                     {['ALL', ...financialYears].map((fy) => {
                       const active = selectedFY === fy;
@@ -1344,7 +1346,7 @@ export default function App() {
                             setSelectedFY(fy);
                             setFyMenuOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${active
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer ${active
                             ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
                             : 'text-[var(--ink)] hover:bg-[var(--hov)]'
                             }`}
@@ -1364,7 +1366,7 @@ export default function App() {
                 onClick={handleCycleTheme}
                 aria-label={`Switch theme (current: ${activeThemeItem.label}, next: ${nextThemeItem.label})`}
                 title={`Theme: ${activeThemeItem.label} · Click for ${nextThemeItem.label}`}
-                className="w-9 h-9 rounded-full bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] shadow-2xs grid place-items-center transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] shadow-2xs grid place-items-center transition-colors cursor-pointer shrink-0"
               >
                 <ActiveThemeIcon
                   className={`w-4 h-4 ${activeThemeItem.iconClass}`}
@@ -1372,9 +1374,9 @@ export default function App() {
                 />
               </button>
 
-              {/* Right Profile Pill (Wefha Header Identity) */}
-              <div className="hidden xl:inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[var(--panel)] border border-[var(--bd)] shadow-2xs shrink-0">
-                <span className="w-7 h-7 rounded-full bg-[var(--navy)] text-white text-[10.5px] font-bold grid place-items-center">
+              {/* Right Profile Rectangular Chip */}
+              <div className="hidden xl:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xs shrink-0">
+                <span className="w-7 h-7 rounded-[3px] bg-[var(--navy)] text-white text-[10.5px] font-bold grid place-items-center">
                   {ownerInitials}
                 </span>
                 <span className="text-[11.5px] font-semibold text-[var(--ink2)] max-w-[130px] truncate">
@@ -1387,7 +1389,7 @@ export default function App() {
           {accessNotice && (
             <div
               role="alert"
-              className="mb-4 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[12px] font-semibold flex items-center gap-2"
+              className="mb-4 px-4 py-2.5 rounded-[4px] bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-[12px] font-semibold flex items-center gap-2"
             >
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{accessNotice}</span>
@@ -1397,7 +1399,7 @@ export default function App() {
           {sheetToast && (
             <div
               role="status"
-              className={`mb-4 px-4 py-2 rounded-xl border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${
+              className={`mb-4 px-4 py-2 rounded-[4px] border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${
                 sheetToast.tone === 'err'
                   ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
                   : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
@@ -1566,7 +1568,7 @@ export default function App() {
           {BLANK_MODULE_TABS.includes(effectiveTab) && (
             <section
               aria-label={`${activeNavItem.label} workspace`}
-              className="animate-panel-in flex-1 min-h-[260px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-xs"
+              className="animate-panel-in flex-1 min-h-[260px] rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-xs"
             />
           )}
         </main>

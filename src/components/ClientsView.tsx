@@ -102,7 +102,7 @@ function ClientCard({
     return (
       <article
         onClick={onSelect}
-        className={`rounded-2xl border p-4 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardSurface}`}
+        className={`rounded-[4px] border p-4 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardSurface}`}
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -121,7 +121,7 @@ function ClientCard({
           {tags.slice(0, 2).map((tag) => (
             <span
               key={tag}
-              className={`px-2.5 py-1 rounded-lg text-[10.5px] font-semibold ${tagClass}`}
+              className={`px-2.5 py-1 rounded-[4px] text-[10.5px] font-semibold ${tagClass}`}
             >
               {tag}
             </span>
@@ -133,7 +133,7 @@ function ClientCard({
               onToggleSave();
             }}
             aria-label={isSaved ? 'Remove client bookmark' : 'Bookmark client'}
-            className={`p-2 rounded-lg transition-colors cursor-pointer ${
+            className={`p-2 rounded-[4px] transition-colors cursor-pointer ${
               isSelected ? 'hover:bg-[var(--hov)] text-[var(--accent)]' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
             }`}
           >
@@ -148,7 +148,7 @@ function ClientCard({
               e.stopPropagation();
               onOpenLedger();
             }}
-            className="px-3.5 py-2 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
+            className="px-3.5 py-2 rounded-[4px] text-[11.5px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
           >
             Open Ledger
           </button>
@@ -160,7 +160,7 @@ function ClientCard({
   return (
     <article
       onClick={onSelect}
-      className={`rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between gap-3.5 ${cardSurface}`}
+      className={`rounded-[4px] border p-4 transition-all cursor-pointer flex flex-col justify-between gap-3.5 ${cardSurface}`}
     >
       {/* Card Header */}
       <div className="flex items-start justify-between gap-2.5">
@@ -181,7 +181,7 @@ function ClientCard({
             onToggleSave();
           }}
           aria-label={isSaved ? 'Remove client bookmark' : 'Bookmark client'}
-          className={`p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
+          className={`p-1.5 rounded-[4px] transition-colors shrink-0 cursor-pointer ${
             isSelected ? 'hover:bg-[var(--hov)] text-[var(--accent)]' : 'hover:bg-[var(--hov)] text-[var(--mut)]'
           }`}
         >
@@ -246,7 +246,7 @@ function ClientCard({
             e.stopPropagation();
             onInspectDetail();
           }}
-          className="py-2 px-2.5 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)]"
+          className="py-2 px-2.5 rounded-[4px] text-[11px] font-semibold transition-colors cursor-pointer bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)]"
         >
           Detail Info
         </button>
@@ -256,7 +256,7 @@ function ClientCard({
             e.stopPropagation();
             onOpenLedger();
           }}
-          className="py-2 px-2.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
+          className="py-2 px-2.5 rounded-[4px] text-[11px] font-bold transition-colors cursor-pointer bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)]"
         >
           Open Ledger
         </button>
@@ -452,7 +452,7 @@ export function ClientsView({
       {/* Top Filter Toolbar */}
       <section
         aria-label="Filter client accounts"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-2.5 shadow-xs flex flex-wrap items-center gap-2"
+        className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-2.5 shadow-xs flex flex-wrap items-center gap-2"
       >
         {/* Client search input */}
         <div className="relative flex-1 min-w-[170px]">
@@ -466,7 +466,7 @@ export function ClientsView({
             onChange={(e) => setLocalQuery(e.target.value)}
             placeholder="Search client name..."
             aria-label="Search client name"
-            className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-8 pr-3 py-2 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
+            className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] pl-8 pr-3 py-2 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
           />
         </div>
 
@@ -475,7 +475,7 @@ export function ClientsView({
           aria-label="Filter by financial year"
           value={selectedFY}
           onChange={(e) => onFYChange(e.target.value)}
-          className="bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
+          className="bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
         >
           <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
             All Financial Years
@@ -496,7 +496,7 @@ export function ClientsView({
           aria-label="Filter by ledger status"
           value={statusScope}
           onChange={(e) => setStatusScope(e.target.value as StatusScope)}
-          className="bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
+          className="bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
         >
           <option value="all" className="bg-[var(--panel)] text-[var(--ink)]">
             All Accounts
@@ -517,7 +517,7 @@ export function ClientsView({
           aria-label="Filter by gross billing tier"
           value={billingTier}
           onChange={(e) => setBillingTier(e.target.value as BillingTier)}
-          className="bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
+          className="bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12px] font-medium text-[var(--ink)] cursor-pointer"
         >
           <option value="all" className="bg-[var(--panel)] text-[var(--ink)]">
             Any Gross Volume
@@ -536,7 +536,7 @@ export function ClientsView({
         <button
           type="button"
           onClick={handleClearFilters}
-          className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+          className="px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
         >
           Clear All
         </button>
@@ -545,7 +545,7 @@ export function ClientsView({
           <button
             type="button"
             onClick={openCreateClientModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
             Create Client
@@ -558,7 +558,7 @@ export function ClientsView({
           onClick={() => {
             if (activeClient) setLedgerCompanyIdx(activeClient.companyIndex);
           }}
-          className="px-4 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-4 py-2 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           View Ledger
         </button>
@@ -567,7 +567,7 @@ export function ClientsView({
       {clientBanner && (
         <div
           role="status"
-          className="px-4 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[12px] font-semibold flex items-center gap-2"
+          className="px-4 py-2.5 rounded-[4px] bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[12px] font-semibold flex items-center gap-2"
         >
           <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{clientBanner}</span>
@@ -598,7 +598,7 @@ export function ClientsView({
                 aria-label="Sort clients"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="bg-[var(--panel)] border border-[var(--bd)] rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--ink)] cursor-pointer"
+                className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--ink)] cursor-pointer"
               >
                 <option value="gross" className="bg-[var(--panel)] text-[var(--ink)]">
                   Highest Gross
@@ -614,7 +614,7 @@ export function ClientsView({
                 </option>
               </select>
 
-              <div className="inline-flex bg-[var(--panel)] border border-[var(--bd)] rounded-lg p-0.5">
+              <div className="inline-flex bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
@@ -646,7 +646,7 @@ export function ClientsView({
           </div>
 
           {filteredClients.length === 0 ? (
-            <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-10 text-center flex flex-col items-center gap-2">
+            <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-10 text-center flex flex-col items-center gap-2">
               <Building2 className="w-8 h-8 text-[var(--accent-soft-fg)]" aria-hidden="true" />
               <div className="text-[14px] font-bold text-[var(--ink)]">
                 No matching clients found
@@ -658,7 +658,7 @@ export function ClientsView({
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="px-4 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)] text-[12px] font-semibold cursor-pointer"
+                  className="px-4 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)] text-[12px] font-semibold cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -666,7 +666,7 @@ export function ClientsView({
                   <button
                     type="button"
                     onClick={openCreateClientModal}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
                   >
                     <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                     Create Client
@@ -727,11 +727,11 @@ export function ClientsView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg max-h-[90vh] overflow-y-auto sheet-scroll rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto sheet-scroll rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
             >
               <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+                  <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <div>
@@ -748,7 +748,7 @@ export function ClientsView({
                   type="button"
                   onClick={() => setCreateOpen(false)}
                   aria-label="Close create client modal"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -758,7 +758,7 @@ export function ClientsView({
                 {createError && (
                   <div
                     role="alert"
-                    className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
+                    className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
                   >
                     {createError}
                   </div>
@@ -778,7 +778,7 @@ export function ClientsView({
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="e.g. RASHMI STEEL INFRA PVT LTD"
                     autoFocus
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3.5 py-2 text-[12.5px] font-semibold text-[var(--ink)]"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3.5 py-2 text-[12.5px] font-semibold text-[var(--ink)]"
                   />
                 </div>
 
@@ -797,7 +797,7 @@ export function ClientsView({
                       value={newGstin}
                       onChange={(e) => setNewGstin(e.target.value.toUpperCase())}
                       placeholder="15-char GSTIN"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-mono text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-mono text-[var(--ink)]"
                     />
                   </div>
 
@@ -814,7 +814,7 @@ export function ClientsView({
                       value={newCityState}
                       onChange={(e) => setNewCityState(e.target.value)}
                       placeholder="e.g. Kolkata, WB"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                     />
                   </div>
 
@@ -831,7 +831,7 @@ export function ClientsView({
                       value={newContact}
                       onChange={(e) => setNewContact(e.target.value)}
                       placeholder="e.g. Ramesh Agarwal"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                     />
                   </div>
 
@@ -848,7 +848,7 @@ export function ClientsView({
                       value={newPhone}
                       onChange={(e) => setNewPhone(e.target.value)}
                       placeholder="e.g. 9876543210"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-num text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-num text-[var(--ink)]"
                     />
                   </div>
                 </div>
@@ -866,7 +866,7 @@ export function ClientsView({
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     placeholder="accounts@client.com"
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                   />
                 </div>
 
@@ -883,7 +883,7 @@ export function ClientsView({
                     value={newNotes}
                     onChange={(e) => setNewNotes(e.target.value)}
                     placeholder="Payment terms, plant location, or billing note..."
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)] resize-none"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)] resize-none"
                   />
                 </div>
 
@@ -891,13 +891,13 @@ export function ClientsView({
                   <button
                     type="button"
                     onClick={() => setCreateOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                    className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     Create Client
@@ -922,7 +922,7 @@ export function ClientsView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in space-y-3"
+              className="w-full max-w-md rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -937,13 +937,13 @@ export function ClientsView({
                   type="button"
                   onClick={() => setInspectProfile(null)}
                   aria-label="Close client profile"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-2 text-[12px]">
+              <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-2 text-[12px]">
                 <div>
                   <span className="text-[var(--mut)]">GSTIN: </span>
                   <strong className="font-mono text-[var(--ink)]">
@@ -978,7 +978,7 @@ export function ClientsView({
                 <button
                   type="button"
                   onClick={() => setInspectProfile(null)}
-                  className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                 >
                   Close
                 </button>
@@ -989,7 +989,7 @@ export function ClientsView({
                     setInspectProfile(null);
                     setLedgerCompanyIdx(idx);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer"
                 >
                   Open Ledger
                 </button>

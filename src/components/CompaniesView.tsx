@@ -103,13 +103,13 @@ function ActiveBalanceCard({
   return (
     <section
       aria-label="Company active balance"
-      className="xl:col-span-7 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col justify-between gap-5 shadow-xs"
+      className="xl:col-span-7 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col justify-between gap-5 shadow-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Select balance metric"
-          className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-full p-1 text-[11px] font-semibold"
+          className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-[4px] p-1 text-[11px] font-semibold"
         >
           {(
             [
@@ -123,7 +123,7 @@ function ActiveBalanceCard({
               type="button"
               onClick={() => setMetric(item.id)}
               aria-pressed={metric === item.id}
-              className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-[3px] transition-colors cursor-pointer ${
                 metric === item.id
                   ? 'bg-[var(--panel)] text-[var(--ink)] shadow-xs font-bold'
                   : 'text-[var(--mut)] hover:text-[var(--ink)]'
@@ -165,7 +165,7 @@ function ActiveBalanceCard({
             type="button"
             onClick={() => setHidden((prev) => !prev)}
             aria-label={hidden ? 'Show balance' : 'Hide balance'}
-            className="w-7 h-7 rounded-full bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] grid place-items-center text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-[4px] bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] grid place-items-center text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             {hidden ? (
               <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -181,7 +181,7 @@ function ActiveBalanceCard({
           <button
             type="button"
             onClick={onOpenInvoices}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-semibold transition-colors cursor-pointer"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             Open Invoices
@@ -189,7 +189,7 @@ function ActiveBalanceCard({
           <button
             type="button"
             onClick={() => onOpenAddModal?.()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Add Invoice
@@ -207,7 +207,7 @@ function ActiveBalanceCard({
                 ? 'Reset focus to all companies'
                 : 'Open company invoices in ledger'
             }
-            className="p-2 rounded-full hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+            className="p-2 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -217,7 +217,7 @@ function ActiveBalanceCard({
           type="button"
           onClick={onOpenInvoices}
           aria-label="Inspect company ledger"
-          className="w-11 h-11 rounded-full bg-[#f2c744] hover:bg-[#eab82a] text-[#1d2140] grid place-items-center shadow-xs transition-transform hover:scale-105 cursor-pointer"
+          className="w-11 h-11 rounded-[4px] bg-[#f2c744] hover:bg-[#eab82a] text-[#1d2140] grid place-items-center shadow-xs transition-transform hover:scale-105 cursor-pointer"
         >
           <ArrowUpRight className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -238,7 +238,7 @@ function PriorityStatsCard({
   return (
     <section
       aria-label="Priority company summary"
-      className="xl:col-span-5 hero-banner relative overflow-hidden rounded-2xl p-5 text-[#1d2140] flex flex-col justify-between gap-4 shadow-xs"
+      className="xl:col-span-5 hero-banner relative overflow-hidden rounded-[4px] p-5 text-[#1d2140] flex flex-col justify-between gap-4 shadow-xs"
     >
       {/* Subtle geometric star watermark */}
       <div
@@ -247,9 +247,9 @@ function PriorityStatsCard({
       />
 
       <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#1d2140]/30 text-[11px] font-extrabold tracking-wide uppercase">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] border border-[#1d2140]/30 text-[11px] font-extrabold tracking-wide uppercase">
           PRIORITY
-          <span className="w-4 h-4 rounded-full bg-[#1d2140] text-[#f8da72] grid place-items-center text-[10px]">
+          <span className="w-4 h-4 rounded-[3px] bg-[#1d2140] text-[#f8da72] grid place-items-center text-[10px]">
             +
           </span>
         </span>
@@ -257,7 +257,7 @@ function PriorityStatsCard({
           type="button"
           onClick={onOpenInvoices}
           aria-label="Open company invoices"
-          className="w-8 h-8 rounded-full border border-[#1d2140]/25 hover:bg-black/5 grid place-items-center cursor-pointer"
+          className="w-8 h-8 rounded-[4px] border border-[#1d2140]/25 hover:bg-black/5 grid place-items-center cursor-pointer"
         >
           <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -278,7 +278,7 @@ function PriorityStatsCard({
       </div>
 
       <div className="relative z-10 grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl bg-[var(--panel)]/60 border border-black/10 p-3">
+        <div className="rounded-[4px] bg-[var(--panel)]/60 border border-black/10 p-3">
           <div className="flex items-center justify-between text-[11px] font-medium text-[#1d2140]/80">
             <span>Supply Qty</span>
             <button
@@ -300,7 +300,7 @@ function PriorityStatsCard({
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--panel)]/60 border border-black/10 p-3">
+        <div className="rounded-[4px] bg-[var(--panel)]/60 border border-black/10 p-3">
           <div className="text-[11px] font-medium text-[#1d2140]/80">
             Total GST (18%)
           </div>
@@ -336,11 +336,11 @@ function CollectionDonutCard({
   return (
     <section
       aria-label="Collection share donut"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-xs"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+          <span className="w-7 h-7 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
             <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <h2 className="text-[14px] font-bold text-[var(--ink)]">
@@ -385,7 +385,7 @@ function CollectionDonutCard({
         </div>
       </div>
 
-      <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3 py-2 text-[11px] font-medium text-[var(--ink2)] flex items-center justify-center gap-1.5">
+      <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] px-3 py-2 text-[11px] font-medium text-[var(--ink2)] flex items-center justify-center gap-1.5">
         <Sparkles className="w-3.5 h-3.5 text-[var(--b1)] shrink-0" aria-hidden="true" />
         <span>
           <strong className="font-num text-[var(--ink)]">
@@ -432,11 +432,11 @@ function CompanyShareCard({
   return (
     <section
       aria-label="Company revenue share"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-3.5 shadow-xs"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+          <span className="w-7 h-7 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
             <Target className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <h2 className="text-[14px] font-bold text-[var(--ink)]">
@@ -556,11 +556,11 @@ function RecentActivityCard({
   return (
     <section
       aria-label="Recent company invoices"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-xs"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+          <span className="w-7 h-7 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <h2 className="text-[14px] font-bold text-[var(--ink)]">
@@ -571,7 +571,7 @@ function RecentActivityCard({
           type="button"
           onClick={onOpenInvoices}
           aria-label="Open all invoices"
-          className="p-1.5 rounded-full hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+          className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
         >
           <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -581,7 +581,7 @@ function RecentActivityCard({
         {topPending && (
           <div
             onClick={() => onSelectInvoice?.(topPending)}
-            className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[var(--hov)] transition-colors"
+            className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-[var(--hov)] transition-colors"
           >
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-[var(--ink)] truncate">
@@ -603,7 +603,7 @@ function RecentActivityCard({
                 type="button"
                 onClick={() => onMarkPaid?.(topPending.id)}
                 aria-label={`Mark ${formatInvoiceNo(topPending.invoiceNo)} as paid`}
-                className="w-7 h-7 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] grid place-items-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] grid place-items-center transition-colors cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -611,7 +611,7 @@ function RecentActivityCard({
                 type="button"
                 onClick={() => onSelectInvoice?.(topPending)}
                 aria-label={`Inspect ${formatInvoiceNo(topPending.invoiceNo)}`}
-                className="w-7 h-7 rounded-full bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--mut)] grid place-items-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--mut)] grid place-items-center transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -635,7 +635,7 @@ function RecentActivityCard({
                 key={inv.id}
                 type="button"
                 onClick={() => onSelectInvoice?.(inv)}
-                className="w-full text-left px-2 py-2 rounded-xl hover:bg-[var(--hov)] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                className="w-full text-left px-2 py-2 rounded-[4px] hover:bg-[var(--hov)] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
               >
                 <div className="min-w-0">
                   <div className="text-[12px] font-bold text-[var(--ink)] truncate">

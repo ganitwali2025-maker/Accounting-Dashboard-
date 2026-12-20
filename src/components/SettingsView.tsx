@@ -213,7 +213,7 @@ export function SettingsView({
   return (
     <div className="animate-panel-in flex flex-col gap-4 w-full min-w-0">
       {/* Top Header Bar */}
-      <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <section className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
           <h1 className="text-[19px] font-bold tracking-tight text-[var(--ink)]">
             Workspace Settings
@@ -225,7 +225,7 @@ export function SettingsView({
 
         <div className="flex flex-wrap items-center gap-2">
           {savedMsg && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11.5px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11.5px] font-semibold">
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               {savedMsg}
             </span>
@@ -242,7 +242,7 @@ export function SettingsView({
                   onOpenIdManagement?.();
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] hover:opacity-90 text-[12px] font-bold transition-opacity cursor-pointer"
             >
               <UserCog className="w-3.5 h-3.5" aria-hidden="true" />
               ID Management
@@ -251,7 +251,7 @@ export function SettingsView({
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Defaults
@@ -259,7 +259,7 @@ export function SettingsView({
           <button
             type="submit"
             form="workspace-settings-form"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" aria-hidden="true" />
             Save Settings
@@ -282,10 +282,10 @@ export function SettingsView({
           {/* Theme & Workspace */}
           <section
             aria-label="Appearance and workspace"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-4 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-4 shadow-xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+              <span className="w-8 h-8 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
                 <Palette className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
@@ -307,7 +307,7 @@ export function SettingsView({
                     type="button"
                     onClick={() => onThemeChange(card.id)}
                     aria-pressed={active}
-                    className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${active
+                    className={`text-left rounded-[4px] p-3 border transition-all cursor-pointer ${active
                       ? 'border-[#f2c744] bg-[var(--hov)] ring-2 ring-[#f2c744]/35'
                       : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)]'
                       }`}
@@ -353,7 +353,7 @@ export function SettingsView({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, defaultFY: e.target.value }))
                 }
-                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-medium text-[var(--ink)] cursor-pointer"
+                className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-medium text-[var(--ink)] cursor-pointer"
               >
                 <option value="ALL" className="bg-[var(--panel)] text-[var(--ink)]">
                   All Years
@@ -374,10 +374,10 @@ export function SettingsView({
           {/* Company Profile */}
           <section
             aria-label="Company profile settings"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-3.5 shadow-xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+              <span className="w-8 h-8 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
                 <Building2 className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
@@ -405,7 +405,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, organizationName: e.target.value }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                 />
               </div>
 
@@ -423,7 +423,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, ownerName: e.target.value }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                 />
               </div>
             </div>
@@ -443,7 +443,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, ledgerSubtitle: e.target.value }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                 />
               </div>
 
@@ -461,7 +461,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, tagline: e.target.value }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                 />
               </div>
             </div>
@@ -470,10 +470,10 @@ export function SettingsView({
           {/* Tax Defaults */}
           <section
             aria-label="Tax calculation defaults"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-3.5 shadow-xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+              <span className="w-8 h-8 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
                 <Percent className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
@@ -503,7 +503,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, cgstRate: Number(e.target.value) }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                 />
               </div>
 
@@ -523,7 +523,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, sgstRate: Number(e.target.value) }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                 />
               </div>
 
@@ -543,7 +543,7 @@ export function SettingsView({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, tdsRate: Number(e.target.value) }))
                   }
-                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                 />
               </div>
             </div>
@@ -552,10 +552,10 @@ export function SettingsView({
           {/* FX Rates */}
           <section
             aria-label="FX indicative conversion rates"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-3.5 shadow-xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
+              <span className="w-8 h-8 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
                 <Globe className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
@@ -584,7 +584,7 @@ export function SettingsView({
                     step="0.01"
                     value={draft.fxRates[code]}
                     onChange={(e) => handleFxChange(code, e.target.value)}
-                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                    className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                   />
                 </div>
               ))}
@@ -595,7 +595,7 @@ export function SettingsView({
         {/* Backup, Export & Reset */}
         <section
           aria-label="Data backup and reset"
-          className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-5 flex flex-col gap-3.5 shadow-xs"
+          className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-3.5 shadow-xs"
         >
           <div>
             <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
@@ -611,7 +611,7 @@ export function SettingsView({
           </div>
 
           {backupError && (
-            <div className="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
+            <div className="px-3 py-2 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
               {backupError}
             </div>
           )}
@@ -620,7 +620,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export All CSV
@@ -629,7 +629,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export JSON Backup
@@ -645,7 +645,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               Import JSON Backup
@@ -658,7 +658,7 @@ export function SettingsView({
                   onResetInvoices();
                   showNotice('Invoice ledger restored to bundled dataset.');
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset Custom Invoices

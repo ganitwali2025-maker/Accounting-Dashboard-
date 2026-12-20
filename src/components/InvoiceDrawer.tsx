@@ -107,7 +107,7 @@ export function InvoiceDrawer({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[860px] max-h-[90vh] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-panel-in"
+        className="w-full max-w-[860px] max-h-[90vh] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl flex flex-col overflow-hidden animate-panel-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -147,7 +147,7 @@ export function InvoiceDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close invoice details"
-            className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors shrink-0"
+            className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] transition-colors shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -159,7 +159,7 @@ export function InvoiceDrawer({
             {/* Left summary column */}
             <div className="sm:col-span-5 flex flex-col gap-3">
               {/* Company card */}
-              <div className="p-3.5 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+              <div className="p-3.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                 <div className="min-w-0">
                   <div className="text-[13px] font-bold text-[var(--ink)] leading-snug">
                     {getCompanyName(invoice.companyIndex)}
@@ -173,7 +173,7 @@ export function InvoiceDrawer({
 
               {/* Primary numbers */}
               <div className="grid grid-cols-2 sm:grid-cols-1 gap-3">
-                <div className="p-3.5 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+                <div className="p-3.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                   <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--mut)]">
                     Gross Value
                   </div>
@@ -181,7 +181,7 @@ export function InvoiceDrawer({
                     {formatExactINR(invoice.grossValue)}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+                <div className="p-3.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                   <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--mut)]">
                     Outstanding
                   </div>
@@ -199,7 +199,7 @@ export function InvoiceDrawer({
 
               {/* Settlement timing */}
               <div className="grid grid-cols-2 gap-3 mt-auto">
-                <div className="p-3 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+                <div className="p-3 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--mut)]">
                     Received Date
                   </div>
@@ -207,7 +207,7 @@ export function InvoiceDrawer({
                     {formatDateIN(invoice.paymentReceivedDate)}
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+                <div className="p-3 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--mut)]">
                     Due Days
                   </div>
@@ -224,7 +224,7 @@ export function InvoiceDrawer({
 
             {/* Right detailed breakdown column */}
             <div className="sm:col-span-7 flex flex-col">
-              <div className="rounded-xl border border-[var(--bd)] divide-y divide-[var(--bd)] text-[12.5px] flex-1 flex flex-col overflow-hidden">
+              <div className="rounded-[4px] border border-[var(--bd)] divide-y divide-[var(--bd)] text-[12.5px] flex-1 flex flex-col overflow-hidden">
                 <div className="px-4 py-2.5 bg-[var(--in)] text-[10.5px] font-semibold uppercase tracking-wider text-[var(--mut)]">
                   Amount &amp; Tax Breakdown
                 </div>
@@ -251,7 +251,7 @@ export function InvoiceDrawer({
           <button
             type="button"
             onClick={() => onViewInInvoices(invoice)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors"
           >
             View in Invoices
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function InvoiceDrawer({
             <button
               type="button"
               onClick={() => onMarkPaid(invoice.id)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold transition-colors"
             >
               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
               Mark as Paid
@@ -270,7 +270,7 @@ export function InvoiceDrawer({
             <button
               type="button"
               onClick={() => onMarkDue(invoice.id)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors"
             >
               <ClockAlert className="w-3.5 h-3.5" aria-hidden="true" />
               Mark as Due

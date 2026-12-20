@@ -190,7 +190,7 @@ export function AddInvoiceModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[500px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-[500px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between">
@@ -206,7 +206,7 @@ export function AddInvoiceModal({
             type="button"
             onClick={onClose}
             aria-label="Close add invoice modal"
-            className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)]"
+            className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)]"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -216,7 +216,7 @@ export function AddInvoiceModal({
           {error && (
             <div
               role="alert"
-              className="px-3.5 py-2.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
+              className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
             >
               {error}
             </div>
@@ -236,7 +236,7 @@ export function AddInvoiceModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>
 
@@ -253,13 +253,13 @@ export function AddInvoiceModal({
                 placeholder="PMPPL/385/26-27"
                 value={invoiceNo}
                 onChange={(e) => setInvoiceNo(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>
           </div>
 
           {activePos.length > 0 && (
-            <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 space-y-2">
+            <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="new-inv-link-po"
@@ -285,7 +285,7 @@ export function AddInvoiceModal({
                     activePos.find((item) => item.po.id === e.target.value) ?? null;
                   applyLinkedPo(chosen);
                 }}
-                className="w-full px-3 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] text-[var(--ink)] cursor-pointer"
+                className="w-full px-3 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] text-[var(--ink)] cursor-pointer"
               >
                 <option value="">Manual PO Entry (Not linked)</option>
                 {activePos.map(({ po, progress }) => (
@@ -322,7 +322,7 @@ export function AddInvoiceModal({
               id="new-inv-company"
               value={companyIndex}
               onChange={(e) => setCompanyIndex(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+              className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
             >
               {COMPANIES.map((c, idx) => (
                 <option key={c} value={idx}>
@@ -346,7 +346,7 @@ export function AddInvoiceModal({
                 placeholder="5000014774"
                 value={poNumber}
                 onChange={(e) => setPoNumber(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>
             <div>
@@ -361,7 +361,7 @@ export function AddInvoiceModal({
                 type="date"
                 value={poDate}
                 onChange={(e) => setPoDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>
             <div>
@@ -389,7 +389,7 @@ export function AddInvoiceModal({
                     }
                   }
                 }}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
               />
             </div>
           </div>
@@ -409,7 +409,7 @@ export function AddInvoiceModal({
                 step="any"
                 value={basicValueStr}
                 onChange={(e) => setBasicValueStr(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[13px] font-num font-semibold text-[var(--ink)]"
               />
             </div>
             <div>
@@ -423,7 +423,7 @@ export function AddInvoiceModal({
                 id="new-inv-tax-mode"
                 value={taxMode}
                 onChange={(e) => setTaxMode(e.target.value as 'cgst_sgst' | 'igst')}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+                className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
               >
                 <option value="cgst_sgst">
                   CGST ({taxRates.cgstRate}%) + SGST ({taxRates.sgstRate}%)
@@ -434,7 +434,7 @@ export function AddInvoiceModal({
           </div>
 
           {/* Live tax preview */}
-          <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
+          <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px]">
             <div>
               <div className="text-[var(--mut)]">
                 {taxMode === 'igst' ? `IGST (${igstRate}%)` : 'CGST + SGST'}
@@ -493,13 +493,13 @@ export function AddInvoiceModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)]"
+              className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[var(--navy)] hover:bg-[var(--navy2)] text-white text-[12px] font-semibold"
+              className="px-4 py-2 rounded-[4px] bg-[var(--navy)] hover:bg-[var(--navy2)] text-white text-[12px] font-semibold"
             >
               Save Invoice
             </button>

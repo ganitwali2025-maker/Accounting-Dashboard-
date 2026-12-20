@@ -100,10 +100,10 @@ function StatCard({
   iconBg: string;
 }) {
   return (
-    <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-xs">
+    <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col justify-between gap-3 shadow-xs">
       <div className="flex items-start gap-3">
         <span
-          className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconBg}`}
+          className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 ${iconBg}`}
         >
           <Icon className="w-4.5 h-4.5" aria-hidden="true" />
         </span>
@@ -289,11 +289,11 @@ export function InvoicesView({
       {/* Main Sheet Container */}
       <section
         aria-label="Invoices sheet"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 min-w-0 shadow-xs overflow-hidden lg:flex-1 lg:min-h-[240px]"
+        className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col gap-3.5 min-w-0 shadow-xs overflow-hidden lg:flex-1 lg:min-h-[240px]"
       >
         {/* Top Toolbar: Sheet Label + Table Controls */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full text-[11.5px] font-bold border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-[4px] text-[11.5px] font-bold border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]">
             All Invoices ({formatNumberIN(statusCounts.all)})
           </div>
 
@@ -316,7 +316,7 @@ export function InvoicesView({
                   const v = e.target.value;
                   onCompanyFilterChange(v === 'ALL' ? 'ALL' : Number(v));
                 }}
-                className={`rounded-xl border pl-8 pr-3 py-1.5 text-[11.5px] font-semibold max-w-[195px] cursor-pointer transition-colors ${
+                className={`rounded-[4px] border pl-8 pr-3 py-1.5 text-[11.5px] font-semibold max-w-[195px] cursor-pointer transition-colors ${
                   companyFilter !== 'ALL'
                     ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
                     : 'border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[var(--ink)]'
@@ -344,7 +344,7 @@ export function InvoicesView({
                   onCompanyFilterChange('ALL');
                   onClearSearch();
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-[11.5px] font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] border border-rose-500/25 bg-rose-500/10 text-[11.5px] font-semibold text-rose-600 dark:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                 Clear
@@ -354,7 +354,7 @@ export function InvoicesView({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export CSV
@@ -364,7 +364,7 @@ export function InvoicesView({
               <button
                 type="button"
                 onClick={() => onResetData()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11.5px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset
@@ -374,7 +374,7 @@ export function InvoicesView({
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold transition-colors shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add Invoice
@@ -383,7 +383,7 @@ export function InvoicesView({
         </div>
 
         {/* Sheet Table */}
-        <div className="overflow-auto max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0 rounded-xl border border-[var(--bd)] sheet-scroll">
+        <div className="overflow-auto max-h-[65vh] lg:max-h-none lg:flex-1 lg:min-h-0 rounded-[4px] border border-[var(--bd)] sheet-scroll">
           <table className="w-full text-left border-collapse min-w-[1980px]">
             <thead className="sticky top-0 z-10 [background:var(--th-surface)]">
               <tr className="[background:var(--th-surface)] border-b border-[var(--bd)] text-[var(--th-text)] text-[10.5px] font-bold uppercase tracking-wide">
@@ -650,7 +650,7 @@ export function InvoicesView({
                             }}
                             title="Edit / Audit Bill"
                             aria-label={`Edit invoice ${formatInvoiceNo(inv.invoiceNo)}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] hover:text-[var(--accent-soft-fg)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent-border)] hover:text-[var(--accent-soft-fg)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer transition-colors"
                           >
                             <Pencil className="w-3 h-3" aria-hidden="true" />
                             <span>Edit</span>
@@ -663,7 +663,7 @@ export function InvoicesView({
                             }}
                             title="Delete Bill"
                             aria-label={`Delete invoice ${formatInvoiceNo(inv.invoiceNo)}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
                           >
                             <Trash2 className="w-3 h-3" aria-hidden="true" />
                             <span>Delete</span>
@@ -707,10 +707,10 @@ export function InvoicesView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[430px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
+              className="w-full max-w-[430px] rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
             >
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 grid place-items-center shrink-0">
+                <span className="w-10 h-10 rounded-[4px] bg-rose-500/15 text-rose-600 dark:text-rose-400 grid place-items-center shrink-0">
                   <AlertTriangle className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -726,7 +726,7 @@ export function InvoicesView({
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-1.5 text-[12px]">
+              <div className="mt-4 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-1.5 text-[12px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold font-num text-[var(--ink)]">
                     {formatInvoiceNo(confirmDeleteInvoice.invoiceNo)}
@@ -752,7 +752,7 @@ export function InvoicesView({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteInvoice(null)}
-                  className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                  className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -768,7 +768,7 @@ export function InvoicesView({
                       detail: `${formatInvoiceNo(target.invoiceNo)} · ${getCompanyName(target.companyIndex)} · ${formatExactINR(target.grossValue)} removed`,
                     });
                   }}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer shadow-xs"
                 >
                   Confirm Delete Bill
                 </button>
@@ -787,9 +787,9 @@ export function InvoicesView({
             aria-live="polite"
             className="fixed inset-0 z-[120] flex items-center justify-center p-4 lg:pl-[calc(260px+1rem)] pointer-events-none"
           >
-            <div className="pointer-events-auto w-full max-w-[380px] rounded-2xl bg-[var(--panel)] border border-[var(--bd)] px-5 py-4 shadow-2xl flex items-start gap-3 animate-panel-in">
+            <div className="pointer-events-auto w-full max-w-[380px] rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] px-5 py-4 shadow-2xl flex items-start gap-3 animate-panel-in">
               <span
-                className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 ${
                   centerConfirmNotice.kind === 'deleted'
                     ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
                     : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
@@ -808,7 +808,7 @@ export function InvoicesView({
               <button
                 type="button"
                 onClick={() => setCenterConfirmNotice(null)}
-                className="px-2.5 py-1 rounded-lg bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[11px] font-bold text-[var(--ink)] cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded-[4px] bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[11px] font-bold text-[var(--ink)] cursor-pointer shrink-0"
               >
                 OK
               </button>

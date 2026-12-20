@@ -1,3 +1,4 @@
+import { INITIAL_BG_ENTRIES } from '../data/bgSeedData.ts';
 import { ensureCompanyIndex } from '../data/invoicesData.ts';
 
 export type BgType =
@@ -10,6 +11,8 @@ export type BgStatus = 'Active' | 'Released' | 'Expired' | 'Invoked';
 
 export interface BgEntryRecord {
   id: string;
+  bgCode: string;
+  firmName: string;
   bgNumber: string;
   issueDate: string;
   expiryDate: string;
@@ -21,6 +24,9 @@ export interface BgEntryRecord {
   poReference: string;
   amount: number;
   marginAmount: number;
+  bankFdNote: string;
+  bankCommission: number;
+  sfms: string;
   status: BgStatus;
   notes: string;
   bgImage: string;
@@ -31,6 +37,8 @@ export interface BgEntryRecord {
 }
 
 export interface CreateBgInput {
+  bgCode?: string;
+  firmName?: string;
   bgNumber: string;
   issueDate: string;
   expiryDate: string;
@@ -41,6 +49,9 @@ export interface CreateBgInput {
   poReference?: string;
   amount: number;
   marginAmount?: number;
+  bankFdNote?: string;
+  bankCommission?: number;
+  sfms?: string;
   status?: BgStatus;
   notes?: string;
   bgImage?: string;
@@ -49,6 +60,8 @@ export interface CreateBgInput {
 }
 
 export interface UpdateBgInput {
+  bgCode?: string;
+  firmName?: string;
   bgNumber?: string;
   issueDate?: string;
   expiryDate?: string;
@@ -59,12 +72,17 @@ export interface UpdateBgInput {
   poReference?: string;
   amount?: number;
   marginAmount?: number;
+  bankFdNote?: string;
+  bankCommission?: number;
+  sfms?: string;
   status?: BgStatus;
   notes?: string;
   bgImage?: string;
   bgImageName?: string;
   bgImageType?: string;
 }
+
+export const BG_FIRM_NAMES: readonly string[] = ['Purab', 'Pmmpl', 'Rkl'];
 
 export const BG_TYPES: readonly BgType[] = [
   'Performance BG',
@@ -81,6 +99,7 @@ export const BG_STATUSES: readonly BgStatus[] = [
 ];
 
 export const BG_ENTRIES_STORAGE_KEY = 'rashmiSupplyBgEntriesV1';
+const BG_SEED_APPLIED_KEY = 'rashmiSupplyBgSeedV1_36';
 
 function normalizeBgKey(raw: string): string {
   return raw.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -88,6 +107,25 @@ function normalizeBgKey(raw: string): string {
 
 function isIsoDate(raw: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw.trim());
+}
+
+/** Parses trailing numeric serial from a BG code (e.g., "BG-36" -> 36). */
+export function parseBgCodeIndex(bgCode: string): number {
+  const m = bgCode.trim().match(/(\d+)\s*$/);
+  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+/** Generates the next sequential BG code (e.g., BG-37). */
+export function getNextBgCode(existing: readonly BgEntryRecord[]): string {
+  let maxNum = existing.length;
+  for (const item of existing) {
+    const m = (item.bgCode || '').trim().match(/^bg[- ]?(\d+)$/i);
+    if (m) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n > maxNum) maxNum = n;
+    }
+  }
+  return `BG-${String(maxNum + 1).padStart(2, '0')}`;
 }
 
 /** Computes calendar days remaining until BG expiry relative to todayIso (negative = past expiry). */
@@ -127,13 +165,18 @@ export function createBgEntry(
   input: CreateBgInput,
 ): { ok: true; entries: BgEntryRecord[]; created: BgEntryRecord } | { ok: false; error: string } {
   const bgNumber = input.bgNumber.trim().replace(/\s+/g, ' ');
-  if (bgNumber.length < 2) {
+  const bgCode = (input.bgCode ?? '').trim().replace(/\s+/g, ' ') || getNextBgCode(existing);
+  const firmName = (input.firmName ?? '').trim().replace(/\s+/g, ' ');
+
+  if (bgNumber.length < 2 && !(input.bgCode && bgCode.length >= 2)) {
     return { ok: false, error: 'BG No must be at least 2 characters.' };
   }
 
-  const key = normalizeBgKey(bgNumber);
-  if (existing.some((b) => normalizeBgKey(b.bgNumber) === key)) {
-    return { ok: false, error: `BG No "${bgNumber}" already exists.` };
+  if (bgNumber) {
+    const key = normalizeBgKey(bgNumber);
+    if (existing.some((b) => b.bgNumber && normalizeBgKey(b.bgNumber) === key)) {
+      return { ok: false, error: `BG No "${bgNumber}" already exists.` };
+    }
   }
 
   const issueDate = input.issueDate.trim();
@@ -153,7 +196,7 @@ export function createBgEntry(
     return { ok: false, error: 'Please enter a valid Claim Expiry Date.' };
   }
 
-  const partyName = input.partyName.trim().replace(/\s+/g, ' ');
+  const partyName = input.partyName.trim().replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
   if (partyName.length < 2) {
     return { ok: false, error: 'Please select or enter a Beneficiary / Party Name.' };
   }
@@ -172,11 +215,17 @@ export function createBgEntry(
   const marginAmount =
     Number.isFinite(marginRaw) && marginRaw >= 0 ? Number(marginRaw.toFixed(2)) : 0;
 
+  const commRaw = Number(input.bankCommission ?? 0);
+  const bankCommission =
+    Number.isFinite(commRaw) && commRaw >= 0 ? Number(commRaw.toFixed(2)) : 0;
+
   const companyIndex = ensureCompanyIndex(partyName);
   const now = new Date().toISOString().slice(0, 10);
 
   const created: BgEntryRecord = {
     id: `bg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    bgCode,
+    firmName,
     bgNumber,
     issueDate,
     expiryDate,
@@ -188,6 +237,9 @@ export function createBgEntry(
     poReference: (input.poReference ?? '').trim(),
     amount: Number(amount.toFixed(2)),
     marginAmount,
+    bankFdNote: (input.bankFdNote ?? '').trim(),
+    bankCommission,
+    sfms: (input.sfms ?? '').trim(),
     status: input.status && BG_STATUSES.includes(input.status) ? input.status : 'Active',
     notes: (input.notes ?? '').trim(),
     bgImage: (input.bgImage ?? '').trim(),
@@ -214,17 +266,28 @@ export function updateBgEntry(
     return { ok: false, error: 'Bank Guarantee entry not found.' };
   }
 
+  const bgCode =
+    patch.bgCode !== undefined
+      ? patch.bgCode.trim().replace(/\s+/g, ' ')
+      : current.bgCode;
+  const firmName =
+    patch.firmName !== undefined
+      ? patch.firmName.trim().replace(/\s+/g, ' ')
+      : current.firmName;
+
   const bgNumber =
     patch.bgNumber !== undefined
       ? patch.bgNumber.trim().replace(/\s+/g, ' ')
       : current.bgNumber;
-  if (bgNumber.length < 2) {
+  if (bgNumber.length < 2 && bgCode.length < 2) {
     return { ok: false, error: 'BG No must be at least 2 characters.' };
   }
 
-  const key = normalizeBgKey(bgNumber);
-  if (existing.some((b) => b.id !== targetId && normalizeBgKey(b.bgNumber) === key)) {
-    return { ok: false, error: `BG No "${bgNumber}" already exists.` };
+  if (bgNumber) {
+    const key = normalizeBgKey(bgNumber);
+    if (existing.some((b) => b.id !== targetId && b.bgNumber && normalizeBgKey(b.bgNumber) === key)) {
+      return { ok: false, error: `BG No "${bgNumber}" already exists.` };
+    }
   }
 
   const issueDate =
@@ -234,7 +297,10 @@ export function updateBgEntry(
   if (!isIsoDate(issueDate) || !isIsoDate(expiryDate)) {
     return { ok: false, error: 'Please select valid Issue and Expiry Dates.' };
   }
-  if (expiryDate < issueDate) {
+  if (
+    (patch.issueDate !== undefined || patch.expiryDate !== undefined) &&
+    expiryDate < issueDate
+  ) {
     return { ok: false, error: 'Expiry Date cannot be earlier than Issue Date.' };
   }
 
@@ -246,7 +312,7 @@ export function updateBgEntry(
 
   const partyName =
     patch.partyName !== undefined
-      ? patch.partyName.trim().replace(/\s+/g, ' ')
+      ? patch.partyName.trim().replace(/\u00a0/g, ' ').replace(/\s+/g, ' ')
       : current.partyName;
   if (partyName.length < 2) {
     return { ok: false, error: 'Beneficiary / Party Name cannot be empty.' };
@@ -261,8 +327,12 @@ export function updateBgEntry(
   }
 
   const amount = patch.amount !== undefined ? Number(patch.amount) : current.amount;
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return { ok: false, error: 'BG Amount must be greater than 0.' };
+  if (
+    !Number.isFinite(amount) ||
+    amount < 0 ||
+    (patch.amount !== undefined && current.amount > 0 && amount <= 0)
+  ) {
+    return { ok: false, error: 'BG Amount must be a valid non-negative number.' };
   }
 
   const marginRaw =
@@ -270,8 +340,15 @@ export function updateBgEntry(
   const marginAmount =
     Number.isFinite(marginRaw) && marginRaw >= 0 ? Number(marginRaw.toFixed(2)) : 0;
 
+  const commRaw =
+    patch.bankCommission !== undefined ? Number(patch.bankCommission) : current.bankCommission;
+  const bankCommission =
+    Number.isFinite(commRaw) && commRaw >= 0 ? Number(commRaw.toFixed(2)) : 0;
+
   const updated: BgEntryRecord = {
     ...current,
+    bgCode,
+    firmName,
     bgNumber,
     issueDate,
     expiryDate,
@@ -284,6 +361,10 @@ export function updateBgEntry(
       patch.poReference !== undefined ? patch.poReference.trim() : current.poReference,
     amount: Number(amount.toFixed(2)),
     marginAmount,
+    bankFdNote:
+      patch.bankFdNote !== undefined ? patch.bankFdNote.trim() : current.bankFdNote,
+    bankCommission,
+    sfms: patch.sfms !== undefined ? patch.sfms.trim() : current.sfms,
     status: patch.status && BG_STATUSES.includes(patch.status) ? patch.status : current.status,
     notes: patch.notes !== undefined ? patch.notes.trim() : current.notes,
     bgImage: patch.bgImage !== undefined ? patch.bgImage.trim() : current.bgImage,
@@ -316,10 +397,14 @@ function normalizeLoadedBgEntries(raw: unknown): BgEntryRecord[] {
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
     const obj = item as Partial<BgEntryRecord>;
+    const bgCode =
+      typeof obj.bgCode === 'string' ? obj.bgCode.trim().replace(/\s+/g, ' ') : '';
     const bgNumber =
       typeof obj.bgNumber === 'string' ? obj.bgNumber.trim().replace(/\s+/g, ' ') : '';
     const partyName =
-      typeof obj.partyName === 'string' ? obj.partyName.trim().replace(/\s+/g, ' ') : '';
+      typeof obj.partyName === 'string'
+        ? obj.partyName.trim().replace(/\u00a0/g, ' ').replace(/\s+/g, ' ')
+        : '';
     const bankName =
       typeof obj.bankName === 'string' ? obj.bankName.trim().replace(/\s+/g, ' ') : '';
     const issueDate = typeof obj.issueDate === 'string' ? obj.issueDate.trim() : '';
@@ -327,24 +412,29 @@ function normalizeLoadedBgEntries(raw: unknown): BgEntryRecord[] {
     const amount = Number(obj.amount);
 
     if (
-      !bgNumber ||
+      (!bgNumber && !bgCode) ||
       !partyName ||
       !bankName ||
       !isIsoDate(issueDate) ||
       !isIsoDate(expiryDate) ||
       !Number.isFinite(amount) ||
-      amount <= 0
+      amount < 0
     ) {
       continue;
     }
 
-    const key = normalizeBgKey(bgNumber);
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const dedupKey = normalizeBgKey(bgNumber || bgCode);
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
 
     const companyIndex = ensureCompanyIndex(partyName);
     out.push({
-      id: typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `bg-${companyIndex}-${out.length}`,
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id.trim()
+          : `bg-${companyIndex}-${out.length}`,
+      bgCode: bgCode || `BG-${String(out.length + 1).padStart(2, '0')}`,
+      firmName: typeof obj.firmName === 'string' ? obj.firmName.trim() : '',
       bgNumber,
       issueDate,
       expiryDate,
@@ -359,6 +449,12 @@ function normalizeLoadedBgEntries(raw: unknown): BgEntryRecord[] {
         typeof obj.marginAmount === 'number' && Number.isFinite(obj.marginAmount)
           ? Math.max(0, Number(obj.marginAmount.toFixed(2)))
           : 0,
+      bankFdNote: typeof obj.bankFdNote === 'string' ? obj.bankFdNote.trim() : '',
+      bankCommission:
+        typeof obj.bankCommission === 'number' && Number.isFinite(obj.bankCommission)
+          ? Math.max(0, Number(obj.bankCommission.toFixed(2)))
+          : 0,
+      sfms: typeof obj.sfms === 'string' ? obj.sfms.trim() : '',
       status: obj.status && BG_STATUSES.includes(obj.status) ? obj.status : 'Active',
       notes: typeof obj.notes === 'string' ? obj.notes.trim() : '',
       bgImage: typeof obj.bgImage === 'string' ? obj.bgImage.trim() : '',
@@ -377,13 +473,49 @@ function normalizeLoadedBgEntries(raw: unknown): BgEntryRecord[] {
   return out;
 }
 
+/** Merges any missing master BG entries from INITIAL_BG_ENTRIES into existing entries. */
+export function mergeSeedBgEntries(
+  existing: readonly BgEntryRecord[],
+  seedRows: readonly BgEntryRecord[] = INITIAL_BG_ENTRIES,
+): BgEntryRecord[] {
+  const existingKeys = new Set(
+    existing.map((b) => normalizeBgKey(b.bgNumber || b.bgCode)),
+  );
+  const existingCodes = new Set(
+    existing.map((b) => normalizeBgKey(b.bgCode)).filter(Boolean),
+  );
+
+  const combined = [...existing];
+  for (const row of seedRows) {
+    const key = normalizeBgKey(row.bgNumber || row.bgCode);
+    const codeKey = normalizeBgKey(row.bgCode);
+    if (existingKeys.has(key) || (codeKey && existingCodes.has(codeKey))) {
+      continue;
+    }
+    combined.push({
+      ...row,
+      companyIndex: ensureCompanyIndex(row.partyName),
+    });
+  }
+  return combined;
+}
+
 export function loadBgEntries(): BgEntryRecord[] {
+  if (typeof window === 'undefined') {
+    return mergeSeedBgEntries([]);
+  }
   try {
     const raw = window.localStorage.getItem(BG_ENTRIES_STORAGE_KEY);
-    if (!raw) return [];
-    return normalizeLoadedBgEntries(JSON.parse(raw));
+    const existing = raw ? normalizeLoadedBgEntries(JSON.parse(raw)) : [];
+    if (!window.localStorage.getItem(BG_SEED_APPLIED_KEY)) {
+      const merged = mergeSeedBgEntries(existing);
+      saveBgEntries(merged);
+      window.localStorage.setItem(BG_SEED_APPLIED_KEY, '1');
+      return merged;
+    }
+    return existing;
   } catch {
-    return [];
+    return mergeSeedBgEntries([]);
   }
 }
 
@@ -393,4 +525,59 @@ export function saveBgEntries(entries: readonly BgEntryRecord[]): void {
   } catch {
     throw new Error('Browser storage quota exceeded. Try a smaller BG copy image.');
   }
+}
+
+function escapeCsvCell(val: string | number): string {
+  const s = String(val ?? '');
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+/** Exports BG register rows as CSV matching all 15 columns (sheet columns + Status). */
+export function bgEntriesToCsv(
+  entries: readonly BgEntryRecord[],
+  todayIso: string = new Date().toISOString().slice(0, 10),
+): string {
+  const header = [
+    'BG-Number',
+    'Firm Name',
+    'Po Number',
+    'Bg Number',
+    'Party Name',
+    'Bank Name',
+    'Claim Date',
+    'Issue Date',
+    'Expiry Date',
+    'Amount',
+    'Bank FD',
+    'Bank Commission',
+    'SFMS',
+    'Status',
+    'Remark',
+  ];
+  const lines = [header.map(escapeCsvCell).join(',')];
+  for (const bg of entries) {
+    lines.push(
+      [
+        bg.bgCode,
+        bg.firmName,
+        bg.poReference,
+        bg.bgNumber,
+        bg.partyName,
+        bg.bankName,
+        bg.claimDate,
+        bg.issueDate,
+        bg.expiryDate,
+        bg.amount,
+        bg.bankFdNote || bg.marginAmount,
+        bg.bankCommission,
+        bg.sfms,
+        getEffectiveBgStatus(bg, todayIso),
+        bg.notes,
+      ]
+        .map(escapeCsvCell)
+        .join(','),
+    );
+  }
+  return lines.join('\r\n');
 }

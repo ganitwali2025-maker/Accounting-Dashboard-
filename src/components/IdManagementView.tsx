@@ -285,9 +285,9 @@ export function IdManagementView({
       }
     >
       {/* Header Banner */}
-      <section className="shrink-0 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <section className="shrink-0 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-start gap-3 min-w-0">
-          <span className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+          <span className="w-10 h-10 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
             <UserCog className="w-5 h-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -316,7 +316,7 @@ export function IdManagementView({
           <button
             type="button"
             onClick={() => onSwitchToLogin()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
             Switch / Login Screen
@@ -324,7 +324,7 @@ export function IdManagementView({
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer"
           >
             <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
             Create User ID
@@ -335,7 +335,7 @@ export function IdManagementView({
       {banner && (
         <div
           role="status"
-          className={`px-4 py-2.5 rounded-xl text-[12px] font-semibold border ${banner.tone === 'err'
+          className={`px-4 py-2.5 rounded-[4px] text-[12px] font-semibold border ${banner.tone === 'err'
             ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
             : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
             }`}
@@ -346,7 +346,7 @@ export function IdManagementView({
 
       {/* Summary Metric Cards */}
       <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-blue-bg)] text-[var(--pastel-blue-fg)] border-b border-[var(--bd)]/70">
             Total User IDs
           </div>
@@ -360,7 +360,7 @@ export function IdManagementView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border-b border-[var(--bd)]/70">
             Active IDs
           </div>
@@ -374,7 +374,7 @@ export function IdManagementView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] border-b border-[var(--bd)]/70">
             Full Admin IDs
           </div>
@@ -388,7 +388,7 @@ export function IdManagementView({
           </div>
         </div>
 
-        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden shadow-xs flex flex-col">
+        <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden shadow-xs flex flex-col">
           <div className="px-4 py-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)] border-b border-[var(--bd)]/70">
             Custom Access IDs
           </div>
@@ -406,7 +406,7 @@ export function IdManagementView({
       {/* Directory Sheet */}
       <section
         aria-label="User IDs and page permissions"
-        className={`bg-[var(--panel)] border border-[var(--bd)] rounded-2xl shadow-xs overflow-hidden flex flex-col ${
+        className={`bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] shadow-xs overflow-hidden flex flex-col ${
           !embedded ? 'lg:flex-1 lg:min-h-[240px]' : ''
         }`}
       >
@@ -427,7 +427,7 @@ export function IdManagementView({
                   key={pill.id}
                   type="button"
                   onClick={() => setFilter(pill.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${isSelected
+                  className={`px-3 py-1.5 rounded-[4px] text-[11px] font-semibold border transition-colors cursor-pointer ${isSelected
                     ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent-soft-fg)] font-bold'
                     : 'bg-[var(--in)] border-[var(--bd)] text-[var(--mut)] hover:text-[var(--ink)] hover:bg-[var(--hov)]'
                     }`}
@@ -448,7 +448,7 @@ export function IdManagementView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search User ID, name, page..."
-              className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-8 pr-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
+              className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] pl-8 pr-3 py-1.5 text-[12px] text-[var(--ink)] placeholder:text-[var(--mut)]"
             />
           </div>
         </div>
@@ -489,7 +489,7 @@ export function IdManagementView({
                     >
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--in)] border border-[var(--bd)] font-mono font-bold text-[11.5px] text-[var(--ink)]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] font-mono font-bold text-[11.5px] text-[var(--ink)]">
                             {u.userId}
                           </span>
                           {isSelf && (
@@ -576,7 +576,7 @@ export function IdManagementView({
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3 h-3" aria-hidden="true" />
                             Edit / Access
@@ -587,7 +587,7 @@ export function IdManagementView({
                               type="button"
                               onClick={() => onSwitchToLogin(u.userId)}
                               title={`Sign out and login as ${u.userId}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-soft-fg)] text-[11px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-soft-fg)] text-[11px] font-semibold text-[var(--ink2)] transition-colors cursor-pointer"
                             >
                               <LogIn className="w-3 h-3" aria-hidden="true" />
                               Login
@@ -599,7 +599,7 @@ export function IdManagementView({
                               type="button"
                               onClick={() => setConfirmDeleteUser(u)}
                               aria-label={`Delete user ${u.userId}`}
-                              className="p-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-[4px] border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -628,11 +628,11 @@ export function IdManagementView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[92vh] overflow-y-auto sheet-scroll rounded-2xl bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
+              className="w-full max-w-2xl max-h-[92vh] overflow-y-auto sheet-scroll rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
             >
               <div className="sticky top-0 z-10 bg-[var(--panel)] px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+                  <span className="w-8 h-8 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
                     {editor.mode === 'create' ? (
                       <Plus className="w-4 h-4" aria-hidden="true" />
                     ) : (
@@ -655,7 +655,7 @@ export function IdManagementView({
                   type="button"
                   onClick={() => setEditor(null)}
                   aria-label="Close modal"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -665,7 +665,7 @@ export function IdManagementView({
                 {formError && (
                   <div
                     role="alert"
-                    className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
+                    className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[12px] font-semibold"
                   >
                     {formError}
                   </div>
@@ -688,7 +688,7 @@ export function IdManagementView({
                       }
                       placeholder="e.g. RAHUL01 or STAFF_AC"
                       autoFocus
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] font-mono font-semibold text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] font-mono font-semibold text-[var(--ink)]"
                     />
                   </div>
 
@@ -707,7 +707,7 @@ export function IdManagementView({
                         setEditor((prev) => (prev ? { ...prev, name: e.target.value } : prev))
                       }
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                     />
                   </div>
 
@@ -728,7 +728,7 @@ export function IdManagementView({
                         )
                       }
                       placeholder="e.g. Billing Operator"
-                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl px-3 py-2 text-[12.5px] text-[var(--ink)]"
+                      className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[12.5px] text-[var(--ink)]"
                     />
                   </div>
 
@@ -754,7 +754,7 @@ export function IdManagementView({
                         placeholder={
                           editor.mode === 'create' ? 'Enter password' : 'Unchanged if blank'
                         }
-                        className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-xl pl-3 pr-9 py-2 text-[12.5px] text-[var(--ink)]"
+                        className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] pl-3 pr-9 py-2 text-[12.5px] text-[var(--ink)]"
                       />
                       <button
                         type="button"
@@ -778,13 +778,13 @@ export function IdManagementView({
                     <div className="text-[11.5px] font-semibold text-[var(--ink2)] mb-1.5">
                       Access Level
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--in)] border border-[var(--bd)]">
+                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]">
                       <button
                         type="button"
                         onClick={() =>
                           setEditor((prev) => (prev ? { ...prev, role: 'user' } : prev))
                         }
-                        className={`py-1.5 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${editor.role === 'user'
+                        className={`py-1.5 px-2.5 rounded-[4px] text-[11.5px] font-semibold transition-colors cursor-pointer ${editor.role === 'user'
                           ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold shadow-2xs'
                           : 'text-[var(--mut)] hover:text-[var(--ink)]'
                           }`}
@@ -800,7 +800,7 @@ export function IdManagementView({
                               : prev,
                           )
                         }
-                        className={`py-1.5 px-2.5 rounded-lg text-[11.5px] font-semibold transition-colors cursor-pointer ${editor.role === 'admin'
+                        className={`py-1.5 px-2.5 rounded-[4px] text-[11.5px] font-semibold transition-colors cursor-pointer ${editor.role === 'admin'
                           ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-bold shadow-2xs'
                           : 'text-[var(--mut)] hover:text-[var(--ink)]'
                           }`}
@@ -814,7 +814,7 @@ export function IdManagementView({
                     <div className="text-[11.5px] font-semibold text-[var(--ink2)] mb-1.5">
                       ID Status
                     </div>
-                    <label className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[var(--in)] border border-[var(--bd)] cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] cursor-pointer">
                       <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)]">
                         <UserCheck className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
                         {editor.active ? 'Active (Login Enabled)' : 'Disabled (Blocked)'}
@@ -856,7 +856,7 @@ export function IdManagementView({
                               prev ? { ...prev, allowedTabs: [...ALL_PAGE_TABS] } : prev,
                             )
                           }
-                          className="px-2.5 py-1 rounded-lg bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink)] cursor-pointer"
+                          className="px-2.5 py-1 rounded-[4px] bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink)] cursor-pointer"
                         >
                           Select All
                         </button>
@@ -867,7 +867,7 @@ export function IdManagementView({
                               prev ? { ...prev, allowedTabs: [] } : prev,
                             )
                           }
-                          className="px-2.5 py-1 rounded-lg bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                          className="px-2.5 py-1 rounded-[4px] bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                         >
                           Clear
                         </button>
@@ -910,14 +910,14 @@ export function IdManagementView({
                           disabled={disabled}
                           onClick={() => toggleEditorTab(page.id)}
                           aria-pressed={checked}
-                          className={`text-left rounded-xl p-3 border flex items-start gap-2.5 transition-all ${disabled ? 'cursor-default opacity-85' : 'cursor-pointer'
+                          className={`text-left rounded-[4px] p-3 border flex items-start gap-2.5 transition-all ${disabled ? 'cursor-default opacity-85' : 'cursor-pointer'
                             } ${checked
                               ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] shadow-2xs'
                               : 'bg-[var(--in)] border-[var(--bd)] hover:bg-[var(--hov)]'
                             }`}
                         >
                           <span
-                            className={`w-7 h-7 rounded-lg grid place-items-center shrink-0 ${checked
+                            className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 ${checked
                               ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                               : 'bg-[var(--panel)] border border-[var(--bd)] text-[var(--mut)]'
                               }`}
@@ -956,13 +956,13 @@ export function IdManagementView({
                   <button
                     type="button"
                     onClick={() => setEditor(null)}
-                    className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                    className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold shadow-xs cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     {editor.mode === 'create' ? 'Create User ID' : 'Save Access Changes'}
@@ -987,7 +987,7 @@ export function IdManagementView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
+              className="w-full max-w-sm rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-2xl animate-panel-in"
             >
               <h2 id="delete-uid-title" className="text-[15px] font-bold text-[var(--ink)]">
                 Delete User ID &ldquo;{confirmDeleteUser.userId}&rdquo;?
@@ -1000,14 +1000,14 @@ export function IdManagementView({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteUser(null)}
-                  className="px-3.5 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmDelete}
-                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer"
+                  className="px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-bold cursor-pointer"
                 >
                   Delete ID
                 </button>

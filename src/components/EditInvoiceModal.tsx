@@ -381,12 +381,12 @@ export function EditInvoiceModal({
     >
       {confirmDraft ? (
         <div
-          className="w-full max-w-[460px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden animate-panel-in"
+          className="w-full max-w-[460px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl overflow-hidden animate-panel-in"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 grid place-items-center shrink-0">
+              <span className="w-9 h-9 rounded-[4px] bg-amber-500/15 text-amber-600 dark:text-amber-300 grid place-items-center shrink-0">
                 <CheckCircle2 className="w-4.5 h-4.5" aria-hidden="true" />
               </span>
               <div>
@@ -402,14 +402,14 @@ export function EditInvoiceModal({
               type="button"
               onClick={onClose}
               aria-label="Close confirmation"
-              className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+              className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
           <div className="p-5 space-y-3.5">
-            <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-1.5 text-[12px]">
+            <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-1.5 text-[12px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold font-num text-[var(--ink)]">
                   {formatInvoiceNo(confirmDraft.invoiceNo)}
@@ -438,7 +438,7 @@ export function EditInvoiceModal({
             </div>
 
             {changeSummary.length > 0 ? (
-              <div className="max-h-44 overflow-y-auto rounded-xl border border-[var(--bd)] divide-y divide-[var(--bd)] text-[11.5px]">
+              <div className="max-h-44 overflow-y-auto rounded-[4px] border border-[var(--bd)] divide-y divide-[var(--bd)] text-[11.5px]">
                 {changeSummary.map((item) => (
                   <div
                     key={item.label}
@@ -459,7 +459,7 @@ export function EditInvoiceModal({
                 ))}
               </div>
             ) : (
-              <div className="px-3.5 py-2.5 rounded-xl bg-[var(--in)] border border-[var(--bd)] text-[12px] text-[var(--mut)]">
+              <div className="px-3.5 py-2.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12px] text-[var(--mut)]">
                 No field values changed. Click Confirm to keep current bill details.
               </div>
             )}
@@ -468,7 +468,7 @@ export function EditInvoiceModal({
               <button
                 type="button"
                 onClick={() => setConfirmDraft(null)}
-                className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
               >
                 Back to Edit
               </button>
@@ -479,7 +479,7 @@ export function EditInvoiceModal({
                   setConfirmDraft(null);
                   onClose();
                 }}
-                className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer shadow-xs"
+                className="px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer shadow-xs"
               >
                 Confirm &amp; Save
               </button>
@@ -488,12 +488,12 @@ export function EditInvoiceModal({
         </div>
       ) : (
         <div
-          className="w-full max-w-[660px] max-h-[90vh] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-panel-in"
+          className="w-full max-w-[660px] max-h-[90vh] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl flex flex-col overflow-hidden animate-panel-in"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
+              <span className="w-9 h-9 rounded-[4px] bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] grid place-items-center shrink-0">
                 <Pencil className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
@@ -512,7 +512,7 @@ export function EditInvoiceModal({
               type="button"
               onClick={onClose}
               aria-label="Close edit bill modal"
-              className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+              className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -522,7 +522,7 @@ export function EditInvoiceModal({
             {error && (
               <div
                 role="alert"
-                className="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
+                className="px-3.5 py-2.5 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[12px] font-medium"
               >
                 {error}
               </div>
@@ -542,7 +542,7 @@ export function EditInvoiceModal({
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -558,7 +558,7 @@ export function EditInvoiceModal({
                   required
                   value={invoiceNo}
                   onChange={(e) => setInvoiceNo(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -572,7 +572,7 @@ export function EditInvoiceModal({
                   id="edit-inv-company"
                   value={companyIndex}
                   onChange={(e) => setCompanyIndex(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
                 >
                   {COMPANIES.map((c, idx) => (
                     <option key={`${c}-${idx}`} value={idx}>
@@ -597,7 +597,7 @@ export function EditInvoiceModal({
                   required
                   value={poNumber}
                   onChange={(e) => setPoNumber(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -612,7 +612,7 @@ export function EditInvoiceModal({
                   type="date"
                   value={poDate}
                   onChange={(e) => setPoDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -630,12 +630,12 @@ export function EditInvoiceModal({
                   placeholder="Optional"
                   value={qtyStr}
                   onChange={(e) => setQtyStr(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-3">
+            <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="inline-flex items-center gap-2 text-[11.5px] font-semibold text-[var(--ink2)] cursor-pointer select-none">
                   <input
@@ -659,7 +659,7 @@ export function EditInvoiceModal({
                 <button
                   type="button"
                   onClick={() => applyTaxRecalc(basicValueStr, taxMode)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-[var(--bd)] bg-[var(--panel)] hover:bg-[var(--hov)] text-[11px] font-semibold text-[var(--ink)] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   Recalculate
@@ -685,7 +685,7 @@ export function EditInvoiceModal({
                       setBasicValueStr(val);
                       if (autoCalcTax) applyTaxRecalc(val, taxMode);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-semibold text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-semibold text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -703,7 +703,7 @@ export function EditInvoiceModal({
                       setTaxMode(nextMode);
                       if (autoCalcTax) applyTaxRecalc(basicValueStr, nextMode);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] text-[var(--ink)]"
                   >
                     <option value="cgst_sgst">CGST + SGST</option>
                     <option value="igst">IGST ({igstRate}%)</option>
@@ -726,7 +726,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setCgstStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -746,7 +746,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setSgstStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -766,7 +766,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setIgstStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -786,7 +786,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setTdsStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -806,7 +806,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setGrossValueStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-bold text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-bold text-[var(--ink)]"
                   />
                 </div>
                 <div>
@@ -826,7 +826,7 @@ export function EditInvoiceModal({
                       setAutoCalcTax(false);
                       setPaymentDueStr(e.target.value);
                     }}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-bold text-[var(--ink)]"
+                    className="w-full px-2.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-num font-bold text-[var(--ink)]"
                   />
                 </div>
               </div>
@@ -857,7 +857,7 @@ export function EditInvoiceModal({
                       if (!paymentReceivedDate) setPaymentReceivedDate(getTodayLocalIso());
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -872,7 +872,7 @@ export function EditInvoiceModal({
                   type="date"
                   value={paymentReceivedDate}
                   onChange={(e) => setPaymentReceivedDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] font-num text-[var(--ink)]"
                 />
               </div>
               <div>
@@ -900,7 +900,7 @@ export function EditInvoiceModal({
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
+                  className="w-full px-3 py-2 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[12.5px] text-[var(--ink)]"
                 >
                   <option value="Due">Due</option>
                   <option value="Unpaid">Not Due</option>
@@ -910,7 +910,7 @@ export function EditInvoiceModal({
             </div>
 
             {previewRecord && (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--in)] border border-[var(--bd)] text-[11.5px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[11.5px]">
                 <span className="text-[var(--mut)]">
                   Payment Diff:{' '}
                   <strong className="font-num text-[var(--ink)]">
@@ -941,13 +941,13 @@ export function EditInvoiceModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
+                className="px-4 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer shadow-xs"
+                className="px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold cursor-pointer shadow-xs"
               >
                 Save Changes
               </button>

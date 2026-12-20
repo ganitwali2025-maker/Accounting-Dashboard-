@@ -94,10 +94,10 @@ function ReceivedKpiCard({
   iconTone: string;
 }) {
   return (
-    <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-xs">
+    <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col justify-between gap-3 shadow-xs">
       <div className="flex items-start gap-3">
         <span
-          className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${iconTone}`}
+          className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 ${iconTone}`}
         >
           <Icon className="w-4.5 h-4.5" aria-hidden="true" />
         </span>
@@ -209,7 +209,7 @@ function ReceiptsOverviewCard({
   return (
     <section
       aria-label="Income overview"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 sm:p-5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 sm:p-5 shadow-xs"
     >
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_215px] gap-5">
         <div className="flex flex-col min-w-0">
@@ -233,7 +233,7 @@ function ReceiptsOverviewCard({
 
             <div className="flex flex-col items-end gap-2">
               <div className="flex items-center gap-1.5">
-                <div className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-lg p-0.5 text-[11px] font-semibold">
+                <div className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-[4px] p-0.5 text-[11px] font-semibold">
                   {(['monthly', 'yearly'] as const).map((mode) => (
                     <button
                       key={mode}
@@ -253,7 +253,7 @@ function ReceiptsOverviewCard({
                   ))}
                 </div>
 
-                <div className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-lg p-0.5">
+                <div className="inline-flex bg-[var(--in)] border border-[var(--bd)] rounded-[4px] p-0.5">
                   <button
                     type="button"
                     onClick={() => setChartType('bar')}
@@ -319,7 +319,7 @@ function ReceiptsOverviewCard({
             <div className="relative flex-1 flex flex-col min-w-0">
               {hoveredPeriod && (
                 <div
-                  className={`pointer-events-none absolute ${tooltipAlignClass} top-0.5 z-20 rounded-xl bg-[var(--panel)] border border-[var(--bd)] shadow-md px-3 py-2 text-[11px] min-w-[165px]`}
+                  className={`pointer-events-none absolute ${tooltipAlignClass} top-0.5 z-20 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-md px-3 py-2 text-[11px] min-w-[165px]`}
                 >
                   <div className="font-bold text-[var(--ink)] mb-1 flex items-center justify-between gap-2">
                     <span>{hoveredPeriod.fullLabel}</span>
@@ -616,7 +616,7 @@ function ReceiptsOverviewCard({
 
         {/* Right 3 Income Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:border-l lg:border-[var(--bd)] lg:pl-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-[var(--bd)]">
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex flex-col justify-between">
+          <div className="rounded-[4px] bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
                 Net Income (A/C)
@@ -633,7 +633,7 @@ function ReceiptsOverviewCard({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex flex-col justify-between">
+          <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex flex-col justify-between">
             <div className="text-[11px] font-semibold text-[var(--mut)]">
               Gross Billed
             </div>
@@ -645,7 +645,7 @@ function ReceiptsOverviewCard({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex flex-col justify-between">
+          <div className="rounded-[4px] bg-[var(--in)] border border-[var(--bd)] px-3.5 py-2.5 flex flex-col justify-between">
             <div className="text-[11px] font-semibold text-[var(--mut)]">
               GST &amp; TDS Deducted
             </div>
@@ -707,7 +707,7 @@ function CollectionHealthGaugeCard({
   return (
     <section
       aria-label="Account receipt health gauge"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex-1 flex flex-col justify-between gap-3 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex-1 flex flex-col justify-between gap-3 shadow-xs"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -716,7 +716,7 @@ function CollectionHealthGaugeCard({
           </h2>
           <p className="text-[11px] text-[var(--mut)]">Settlement efficiency</p>
         </div>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink2)]">
+        <span className="px-2.5 py-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink2)]">
           {formatFYShort(selectedFY)}
         </span>
       </div>
@@ -770,7 +770,7 @@ function ReceivedBillWiseCard({
   return (
     <section
       aria-label={`${groupCode} payment received bill-wise`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
     >
       <div className="px-4 py-2.5 bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
         <h3 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -783,7 +783,7 @@ function ReceivedBillWiseCard({
 
       <div className="p-4 flex-1 flex flex-col gap-3">
         {rows.length === 0 ? (
-          <div className="flex-1 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[145px]">
+          <div className="flex-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[145px]">
             <Wallet className="w-6 h-6 text-[var(--mut)]" aria-hidden="true" />
             <div className="text-[12.5px] font-semibold text-[var(--ink)]">
               No payments received yet in {groupCode}
@@ -847,7 +847,7 @@ function ReceivedByPoCard({
   return (
     <section
       aria-label={`${groupCode} payment received PO-wise`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
     >
       <div className="px-4 py-2.5 bg-[var(--pastel-blue-bg)] text-[var(--pastel-blue-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
         <h3 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -860,7 +860,7 @@ function ReceivedByPoCard({
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         {poGroups.length === 0 ? (
-          <div className="flex-1 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[145px]">
+          <div className="flex-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[145px]">
             <Receipt className="w-6 h-6 text-[var(--mut)]" aria-hidden="true" />
             <div className="text-[12.5px] font-semibold text-[var(--ink)]">
               No PO receipts in {groupCode}
@@ -942,13 +942,13 @@ function ReceivedGroupCardBlock({
   return (
     <section
       aria-label={`${group.code} payment received group`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col gap-3.5 shadow-xs"
     >
       {/* Group Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--bd)]">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--navy)] text-white text-[11px] font-bold tracking-wide">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--navy)] text-white text-[11px] font-bold tracking-wide">
               <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
               {group.code}
             </span>
@@ -966,7 +966,7 @@ function ReceivedGroupCardBlock({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="px-3 py-1.5 rounded-xl bg-[var(--pastel-sage-bg)] border border-emerald-500/20 text-right">
+          <div className="px-3 py-1.5 rounded-[4px] bg-[var(--pastel-sage-bg)] border border-emerald-500/20 text-right">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--pastel-sage-fg)]">
               Total Received
             </div>
@@ -975,7 +975,7 @@ function ReceivedGroupCardBlock({
             </div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-[var(--in)] border border-[var(--bd)] text-right">
+          <div className="px-3 py-1.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-right">
             <div className="text-[10px] font-medium text-[var(--mut)] uppercase tracking-wider">
               Settled
             </div>
@@ -987,7 +987,7 @@ function ReceivedGroupCardBlock({
           <button
             type="button"
             onClick={onOpenAddPayment}
-            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold shadow-xs cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[11.5px] font-bold shadow-xs cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Add Payment</span>
@@ -1135,7 +1135,7 @@ export function PaymentReceivedView({
         <button
           type="button"
           onClick={() => setAddPaymentOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Add Payment</span>
@@ -1195,7 +1195,7 @@ export function PaymentReceivedView({
 
           <section
             aria-label="Receipt tax breakdown"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex-1 flex flex-col justify-between gap-3.5 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex-1 flex flex-col justify-between gap-3.5 shadow-xs"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -1206,7 +1206,7 @@ export function PaymentReceivedView({
                   Basic, GST &amp; pending balance distribution ({activeScopeLabel})
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink2)]">
+              <span className="px-2.5 py-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink2)]">
                 {formatFYShort(selectedFY)}
               </span>
             </div>
@@ -1215,7 +1215,7 @@ export function PaymentReceivedView({
               <div className="text-[22px] font-bold font-num text-[var(--ink)] leading-tight">
                 {formatINR(kpis.totalReceived)}
               </div>
-              <div className="mt-2.5 h-5 rounded-lg overflow-hidden flex gap-1 bg-[var(--in)] p-0.5 border border-[var(--bd)]">
+              <div className="mt-2.5 h-5 rounded-[4px] overflow-hidden flex gap-1 bg-[var(--in)] p-0.5 border border-[var(--bd)]">
                 {breakdownTotals.segments.map((seg) => (
                   <span
                     key={seg.label}
@@ -1234,7 +1234,7 @@ export function PaymentReceivedView({
               {breakdownTotals.segments.map((seg) => (
                 <div
                   key={seg.label}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--in)] border border-[var(--bd)]"
+                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)]"
                 >
                   <span className="inline-flex items-center gap-1.5 text-[var(--ink2)] truncate">
                     <span
@@ -1255,7 +1255,7 @@ export function PaymentReceivedView({
         <div className="xl:col-span-4 flex flex-col gap-4 min-w-0">
           <section
             aria-label="Collection account summary"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 shadow-xs"
+            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col gap-3.5 shadow-xs"
           >
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -1267,14 +1267,14 @@ export function PaymentReceivedView({
               <button
                 type="button"
                 onClick={() => setAddPaymentOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] hover:bg-[var(--accent)] text-[var(--accent-soft-fg)] hover:text-[var(--accent-fg)] border border-[var(--accent-border)] text-[11px] font-bold transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-[4px] bg-[var(--accent-soft)] hover:bg-[var(--accent)] text-[var(--accent-soft-fg)] hover:text-[var(--accent-fg)] border border-[var(--accent-border)] text-[11px] font-bold transition-colors cursor-pointer"
               >
                 + Add Payment
               </button>
             </div>
 
             <div className="grid grid-cols-[1.55fr_1fr] gap-2.5">
-              <div className="rounded-2xl p-3.5 hero-banner text-[#1d2140] flex flex-col justify-between min-h-[132px] shadow-xs">
+              <div className="rounded-[4px] p-3.5 hero-banner text-[#1d2140] flex flex-col justify-between min-h-[132px] shadow-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[10.5px] font-semibold opacity-85">
                     Collection A/C
@@ -1305,7 +1305,7 @@ export function PaymentReceivedView({
               <button
                 type="button"
                 onClick={() => onNavigate?.('payments')}
-                className="text-left rounded-2xl p-3.5 bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)] flex flex-col justify-between min-h-[132px] transition-all cursor-pointer"
+                className="text-left rounded-[4px] p-3.5 bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)] flex flex-col justify-between min-h-[132px] transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10.5px] font-semibold text-[var(--mut)]">
@@ -1338,7 +1338,7 @@ export function PaymentReceivedView({
       {/* Party Group-wise Received Summary Table (matching Pending view structure) */}
       <section
         aria-label="Party group-wise payment received summary"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+        className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
       >
         <div className="px-4 py-2.5 bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
           <h2 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -1492,7 +1492,7 @@ export function PaymentReceivedView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[540px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden animate-panel-in"
+              className="w-full max-w-[540px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl overflow-hidden animate-panel-in"
             >
               <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -1517,14 +1517,14 @@ export function PaymentReceivedView({
                   type="button"
                   onClick={() => setInspectedPoModal(null)}
                   aria-label="Close PO receipts breakdown"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="p-4 space-y-3">
-                <div className="divide-y divide-[var(--bd)] max-h-[55vh] overflow-y-auto sheet-scroll rounded-xl border border-[var(--bd)]">
+                <div className="divide-y divide-[var(--bd)] max-h-[55vh] overflow-y-auto sheet-scroll rounded-[4px] border border-[var(--bd)]">
                   {inspectedPoModal.poGroup.invoices.map((inv) => (
                     <button
                       key={inv.id}
@@ -1553,7 +1553,7 @@ export function PaymentReceivedView({
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] text-[12px] font-bold">
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-[4px] bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)] text-[12px] font-bold">
                   <span>PO Total Received</span>
                   <span className="font-num">
                     +{formatExactINR(inspectedPoModal.poGroup.totalReceived)}

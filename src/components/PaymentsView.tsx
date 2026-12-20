@@ -68,9 +68,9 @@ function BalanceCard({
   return (
     <section
       aria-label="Collected balance ICICI Bank ledger card"
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col justify-between gap-3.5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col justify-between gap-3.5 shadow-xs"
     >
-      <div className="relative overflow-hidden rounded-2xl p-4 bank-card-surface text-white flex flex-col justify-between gap-3.5 border border-white/15 shadow-md">
+      <div className="relative overflow-hidden rounded-[4px] p-4 bank-card-surface text-white flex flex-col justify-between gap-3.5 border border-white/15 shadow-md">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full bg-amber-300/15 blur-xl"
@@ -82,7 +82,7 @@ function BalanceCard({
 
         <div className="relative z-10 flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg bg-white text-[#9b2213] font-extrabold text-[15px] italic grid place-items-center shadow-xs">
+            <span className="w-7 h-7 rounded-[4px] bg-white text-[#9b2213] font-extrabold text-[15px] italic grid place-items-center shadow-xs">
               i
             </span>
             <div className="leading-tight">
@@ -221,7 +221,7 @@ function PendingQueueCard({
   return (
     <section
       aria-label={`${groupCode} pending due bill-wise 30 plus days`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
     >
       <div className="px-4 py-2.5 bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
         <h3 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -234,7 +234,7 @@ function PendingQueueCard({
 
       <div className="p-4 flex-1 flex flex-col gap-3">
         {rows30Plus.length === 0 ? (
-          <div className="flex-1 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[150px]">
+          <div className="flex-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[150px]">
             <CheckCircle2 className="w-6 h-6 text-[var(--pastel-sage-fg)]" aria-hidden="true" />
             <div className="text-[12.5px] font-semibold text-[var(--ink)]">
               No 30+ day pending bills in {groupCode}
@@ -306,7 +306,7 @@ function PendingByPoCard({
   return (
     <section
       aria-label={`${groupCode} pending due PO-wise 30 plus days`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
     >
       <div className="px-4 py-2.5 bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
         <h3 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -319,7 +319,7 @@ function PendingByPoCard({
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         {poGroups.length === 0 ? (
-          <div className="flex-1 rounded-xl bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[150px]">
+          <div className="flex-1 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[150px]">
             <CheckCircle2 className="w-6 h-6 text-[var(--pastel-sage-fg)]" aria-hidden="true" />
             <div className="text-[12.5px] font-semibold text-[var(--ink)]">
               No 30+ day pending POs in {groupCode}
@@ -397,13 +397,13 @@ function PartyGroupCardBlock({
   return (
     <section
       aria-label={`${group.code} party group receivables`}
-      className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-4 flex flex-col gap-3.5 shadow-xs"
+      className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col gap-3.5 shadow-xs"
     >
       {/* Group Header */}
       <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--bd)]">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--navy)] text-white text-[11px] font-bold tracking-wide">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--navy)] text-white text-[11px] font-bold tracking-wide">
               <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
               {group.code}
             </span>
@@ -421,7 +421,7 @@ function PartyGroupCardBlock({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="px-3 py-1.5 rounded-xl bg-[var(--in)] border border-[var(--bd)] text-right">
+          <div className="px-3 py-1.5 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] text-right">
             <div className="text-[10px] font-medium text-[var(--mut)] uppercase tracking-wider">
               Collected
             </div>
@@ -430,7 +430,7 @@ function PartyGroupCardBlock({
             </div>
           </div>
           <div
-            className={`px-3 py-1.5 rounded-xl border text-right ${
+            className={`px-3 py-1.5 rounded-[4px] border text-right ${
               has30Plus
                 ? 'bg-[var(--pastel-rose-bg)] border-rose-500/25'
                 : 'bg-[var(--pastel-sage-bg)] border-emerald-500/20'
@@ -589,7 +589,7 @@ export function PaymentsView({
 
         <section
           aria-label="Sundry Debtors group summary"
-          className="xl:col-span-8 bg-[var(--panel)] border border-[var(--bd)] rounded-2xl overflow-hidden flex flex-col shadow-xs"
+          className="xl:col-span-8 bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] overflow-hidden flex flex-col shadow-xs"
         >
           <div className="px-4 py-2.5 bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
             <h2 className="text-[11.5px] font-bold uppercase tracking-wider truncate">
@@ -720,7 +720,7 @@ export function PaymentsView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[540px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-2xl shadow-2xl overflow-hidden animate-panel-in"
+              className="w-full max-w-[540px] bg-[var(--panel)] text-[var(--ink)] border border-[var(--bd)] rounded-[4px] shadow-2xl overflow-hidden animate-panel-in"
             >
               <div className="px-5 py-4 border-b border-[var(--bd)] flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -745,14 +745,14 @@ export function PaymentsView({
                   type="button"
                   onClick={() => setInspectedPoModal(null)}
                   aria-label="Close PO bills breakdown"
-                  className="p-1.5 rounded-lg hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
+                  className="p-1.5 rounded-[4px] hover:bg-[var(--hov)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="p-4 space-y-3">
-                <div className="divide-y divide-[var(--bd)] max-h-[55vh] overflow-y-auto sheet-scroll rounded-xl border border-[var(--bd)]">
+                <div className="divide-y divide-[var(--bd)] max-h-[55vh] overflow-y-auto sheet-scroll rounded-[4px] border border-[var(--bd)]">
                   {inspectedPoModal.poGroup.invoices.map((inv) => {
                     const status = getInvoiceStatus(inv);
                     const dueDays = getLiveDueDays(inv);
@@ -787,7 +787,7 @@ export function PaymentsView({
                   })}
                 </div>
 
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] text-[12px] font-bold">
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-[4px] bg-[var(--pastel-honey-bg)] text-[var(--pastel-honey-fg)] text-[12px] font-bold">
                   <span>PO Total Due (30+ Days)</span>
                   <span className="font-num">
                     {formatExactINR(inspectedPoModal.poGroup.totalDue)}
