@@ -18,7 +18,6 @@ import {
   FileWarning,
   Gem,
   HandCoins,
-  Info,
   Landmark,
   LayoutDashboard,
   Lock,
@@ -290,7 +289,7 @@ const THEME_CYCLE: Array<{
   icon: typeof Sparkles;
   iconClass: string;
 }> = [
-    { id: 'violet', label: 'Royal Violet', icon: Sparkles, iconClass: 'text-[#5539b0]' },
+    { id: 'violet', label: 'Royal Violet', icon: Sparkles, iconClass: 'text-[#2e1573]' },
     { id: 'sage', label: 'Sage Planner', icon: FileSpreadsheet, iconClass: 'text-[#45603e]' },
     { id: 'ocean', label: 'Midnight Sapphire', icon: Compass, iconClass: 'text-[#1d4d8f]' },
     { id: 'rosewood', label: 'Plum & Champagne', icon: Gem, iconClass: 'text-[#733550]' },
@@ -1237,10 +1236,18 @@ export default function App() {
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className="flex-1 flex flex-col px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6 lg:overflow-y-auto min-h-0"
+          className={`flex-1 flex flex-col min-h-0 ${
+            effectiveTab === 'dashboard'
+              ? 'px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-4 lg:overflow-hidden'
+              : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6 lg:overflow-y-auto'
+          }`}
         >
           {/* Wefha-Style Top Header Inside Inner Frame */}
-          <header className="shrink-0 flex flex-wrap items-center justify-between gap-3 mb-5 text-[var(--ink)]">
+          <header
+            className={`shrink-0 flex flex-wrap items-center justify-between gap-3 text-[var(--ink)] ${
+              effectiveTab === 'dashboard' ? 'mb-3' : 'mb-5'
+            }`}
+          >
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -1406,6 +1413,7 @@ export default function App() {
               invoices={invoices}
               selectedFY={selectedFY}
               searchQuery={searchQuery}
+              customClients={customClients}
               ownerName={sidebarDisplayName}
               onNavigate={navigateToTab}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}

@@ -40,6 +40,7 @@ import {
 } from '../utils/partyGroups.ts';
 import { AddPaymentModal } from './AddPaymentModal.tsx';
 import type { NavTab } from './DashboardView.tsx';
+import { PartyGroupSlider } from './SegmentedPillTabs.tsx';
 
 interface PaymentReceivedViewProps {
   invoices: InvoiceRecord[];
@@ -959,15 +960,8 @@ function ReceivedGroupCardBlock({
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {parties.map((party) => (
-              <span
-                key={party}
-                className="px-2 py-0.5 rounded-md bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-medium text-[var(--ink2)]"
-              >
-                {party}
-              </span>
-            ))}
+          <div className="text-[11px] font-medium text-[var(--mut)] leading-relaxed">
+            {parties.join(' · ')}
           </div>
         </div>
 
@@ -1129,73 +1123,24 @@ export function PaymentReceivedView({
 
   return (
     <div className="animate-panel-in flex flex-col gap-4 pb-2">
-      {/* Compact Group Selector Pills + Add Payment Button (no template header banner) */}
-      <section
-        aria-label="Filter receipts by party group and add payment"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs"
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveGroup('ALL')}
-            aria-pressed={activeGroup === 'ALL'}
-            className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-              activeGroup === 'ALL'
-                ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                : 'bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink2)]'
-            }`}
-          >
-            <span>All Groups ({groupSummaries.length})</span>
-          </button>
-
-          {groupSummaries.map((g) => {
-            const active = activeGroup === g.group.id;
-            return (
-              <button
-                key={g.group.id}
-                type="button"
-                onClick={() => setActiveGroup(g.group.id)}
-                aria-pressed={active}
-                className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                  active
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                    : 'bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink2)]'
-                }`}
-              >
-                <span>{g.group.code}</span>
-                {g.totalReceived > 0 ? (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-num ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-fg)]'
-                    }`}
-                  >
-                    {formatINR(g.totalReceived)}
-                  </span>
-                ) : (
-                  <span
-                    className={`text-[10px] font-num ${
-                      active ? 'text-white/80' : 'text-[var(--mut)]'
-                    }`}
-                  >
-                    · {g.parties.length}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      {/* Sliding Party Group Switcher Pills + Add Payment Button */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <PartyGroupSlider
+          value={activeGroup}
+          onChange={setActiveGroup}
+          groupSummaries={groupSummaries}
+          metricKind="received"
+        />
 
         <button
           type="button"
           onClick={() => setAddPaymentOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Add Payment</span>
         </button>
-      </section>
+      </div>
 
       {/* Top 4 KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -1434,11 +1379,11 @@ export function PaymentReceivedView({
                     }`}
                   >
                     <td className="py-2 px-3.5 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--in)] border border-[var(--bd)] font-bold text-[10.5px] text-[var(--ink)] min-w-[78px] text-center">
+                      <span className="inline-flex items-center gap-2.5">
+                        <span className="font-bold text-[11.5px] text-[var(--ink)] min-w-[78px]">
                           {g.group.code}
                         </span>
-                        <span className="font-semibold text-[var(--ink)]">
+                        <span className="font-medium text-[var(--ink2)]">
                           {g.group.title}
                         </span>
                       </span>

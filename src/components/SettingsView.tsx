@@ -68,8 +68,8 @@ const THEME_CARDS: Array<{
     {
       id: 'violet',
       label: 'Royal Violet',
-      desc: 'Royal purple frame & iris ledger',
-      swatches: ['#4f38a3', '#f5f4fa', '#f2c744'],
+      desc: 'Deep dark royal purple frame & crisp white ledger',
+      swatches: ['#27125c', '#f4f6fa', '#f5c443'],
     },
     {
       id: 'sage',

@@ -29,6 +29,7 @@ import {
   type PartyGroupSummary,
 } from '../utils/partyGroups.ts';
 import type { NavTab } from './DashboardView.tsx';
+import { PartyGroupSlider } from './SegmentedPillTabs.tsx';
 import type { FxRateMap, TaxRates } from '../utils/appSettings.ts';
 
 interface PaymentsViewProps {
@@ -414,15 +415,8 @@ function PartyGroupCardBlock({
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {parties.map((party) => (
-              <span
-                key={party}
-                className="px-2 py-0.5 rounded-md bg-[var(--in)] border border-[var(--bd)] text-[10.5px] font-medium text-[var(--ink2)]"
-              >
-                {party}
-              </span>
-            ))}
+          <div className="text-[11px] font-medium text-[var(--mut)] leading-relaxed">
+            {parties.join(' · ')}
           </div>
         </div>
 
@@ -570,64 +564,15 @@ export function PaymentsView({
 
   return (
     <div className="animate-panel-in flex flex-col gap-4 pb-2">
-      {/* Party Group Switcher Pills */}
-      <section
-        aria-label="Filter by party group"
-        className="bg-[var(--panel)] border border-[var(--bd)] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-xs"
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveGroup('ALL')}
-            aria-pressed={activeGroup === 'ALL'}
-            className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-              activeGroup === 'ALL'
-                ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                : 'bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink2)]'
-            }`}
-          >
-            <span>All Groups ({groupSummaries.length})</span>
-          </button>
-
-          {groupSummaries.map((g) => {
-            const active = activeGroup === g.group.id;
-            return (
-              <button
-                key={g.group.id}
-                type="button"
-                onClick={() => setActiveGroup(g.group.id)}
-                aria-pressed={active}
-                className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                  active
-                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
-                    : 'bg-[var(--in)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink2)]'
-                }`}
-              >
-                <span>{g.group.code}</span>
-                {g.totalPending30PlusDue > 0 ? (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-num ${
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[var(--pastel-rose-bg)] text-[var(--pastel-rose-fg)]'
-                    }`}
-                  >
-                    {formatINR(g.totalPending30PlusDue)}
-                  </span>
-                ) : (
-                  <span
-                    className={`text-[10px] font-num ${
-                      active ? 'text-white/80' : 'text-[var(--mut)]'
-                    }`}
-                  >
-                    · {g.parties.length}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {/* Sliding Party Group Switcher Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <PartyGroupSlider
+          value={activeGroup}
+          onChange={setActiveGroup}
+          groupSummaries={groupSummaries}
+          metricKind="due"
+        />
+      </div>
 
       {/* Top Bento Row: ICICI Bank Card + Group-wise Summary Table */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
@@ -684,11 +629,11 @@ export function PaymentsView({
                       }`}
                     >
                       <td className="py-2 px-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--in)] border border-[var(--bd)] font-bold text-[10.5px] text-[var(--ink)] min-w-[78px] text-center">
+                        <span className="inline-flex items-center gap-2.5">
+                          <span className="font-bold text-[11.5px] text-[var(--ink)] min-w-[78px]">
                             {g.group.code}
                           </span>
-                          <span className="font-semibold text-[var(--ink)]">
+                          <span className="font-medium text-[var(--ink2)]">
                             {g.group.title}
                           </span>
                         </span>
