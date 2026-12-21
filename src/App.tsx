@@ -125,7 +125,6 @@ import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
 import { PoEntryView } from './components/PoEntryView.tsx';
 import { SettingsView, type ThemeMode } from './components/SettingsView.tsx';
-import dataOrbitLogo from './assets/dataorbit-logo.png';
 
 const THEME_STORAGE_KEY = 'zpTheme_v2';
 const INVOICES_STORAGE_KEY = 'rashmiSupplyInvoicesV1';
@@ -395,26 +394,63 @@ function SplitSidebarContent({
       )}
 
       <div className="relative z-10 flex flex-col h-full py-4 text-white">
-        {/* Top App Logo Brand Header on Outer Frame */}
+        {/* Top Crisp Vector Brand Header (Left-Aligned, Clean HD) */}
         <button
           type="button"
           onClick={() => onSelectTab(firstAccessibleTab)}
           aria-label="DataOrbit Home — Complete Data Solutions"
-          className={`w-full px-4 pt-1 pb-3 flex items-center justify-center cursor-pointer group ${
+          className={`w-full px-1.5 pt-1 pb-4 flex items-center justify-start gap-2.5 text-left cursor-pointer group ${
             onCloseMobile ? 'pr-9' : ''
           }`}
         >
-          <img
-            src={dataOrbitLogo}
-            alt="DataOrbit — Complete Data Solutions"
-            className="h-[90px] w-auto max-w-full object-contain select-none drop-shadow-[0_6px_16px_rgba(0,0,0,0.35)] group-hover:scale-[1.03] transition-transform"
-          />
+          <svg
+            viewBox="0 0 48 48"
+            className="w-[42px] h-[42px] shrink-0 transition-transform group-hover:scale-[1.03]"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="2"
+              y="2"
+              width="44"
+              height="44"
+              rx="10"
+              stroke="rgba(255,255,255,0.28)"
+              strokeWidth="1.4"
+            />
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M12.5 11H23.5C31.8 11 36.2 16 36.2 24C36.2 32 31.8 37 23.5 37H12.5V11ZM17.6 15.6V32.4H23.1C28.3 32.4 31.1 29.1 31.1 24C31.1 18.9 28.3 15.6 23.1 15.6H17.6Z"
+              fill="#FFFFFF"
+            />
+            <rect x="16" y="25.5" width="3.1" height="5.8" rx="0.7" fill="#0284C7" />
+            <rect x="20.1" y="23" width="3.1" height="8.3" rx="0.7" fill="#0EA5E9" />
+            <rect x="24.2" y="20" width="3.1" height="11.3" rx="0.7" fill="#38BDF8" />
+            <rect x="28.3" y="16.5" width="3.1" height="14.8" rx="0.7" fill="#7DD3FC" />
+            <path
+              d="M11.8 25.5C9.2 34.8 22.8 37.8 36.4 17.5L39.2 19.6L40.4 11.4L32.4 14.3L34.7 16.1C22.4 33.2 13 31 13.6 24.4L11.8 25.5Z"
+              fill="#F2C744"
+            />
+          </svg>
+
+          <span className="w-[1.5px] h-9 bg-white/80 shrink-0" aria-hidden="true" />
+
+          <div className="min-w-0 flex flex-col justify-center">
+            <div className="text-[20.5px] font-extrabold tracking-[-0.03em] leading-none whitespace-nowrap">
+              <span className="text-white">Data</span>
+              <span className="text-[#f2c744]">Orbit</span>
+            </div>
+            <div className="text-[10px] font-medium text-white/85 leading-tight mt-1 whitespace-nowrap">
+              Complete Data Solutions
+            </div>
+          </div>
         </button>
 
         {/* Clean Accordion Navigation Directly on Purple Sidebar */}
         <nav
           aria-label="Main navigation"
-          className="flex-1 px-2.5 pt-1 pb-4 overflow-y-auto overflow-x-hidden sheet-scroll"
+          className="flex-1 px-1.5 pt-1 pb-4 overflow-y-auto overflow-x-hidden sheet-scroll"
         >
           <div className="flex flex-col gap-1.5">
             {showDashboard && (
@@ -545,7 +581,7 @@ function SplitSidebarContent({
         </nav>
 
         {/* Bottom App Developer Info Card + Sign Out */}
-        <div className="mt-auto px-3 pt-2 flex flex-col gap-2">
+        <div className="mt-auto px-1.5 pt-2 flex flex-col gap-2">
           <div className="rounded-[4px] bg-black/18 border border-white/10 p-3.5 flex flex-col gap-1.5">
             <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#f2c744] leading-none">
               App Developer
