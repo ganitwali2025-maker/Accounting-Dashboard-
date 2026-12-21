@@ -125,11 +125,11 @@ import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
 import { PoEntryView } from './components/PoEntryView.tsx';
 import { SettingsView, type ThemeMode } from './components/SettingsView.tsx';
+import dataOrbitLogo from './assets/dataorbit-logo.png';
 
 const THEME_STORAGE_KEY = 'zpTheme_v2';
 const INVOICES_STORAGE_KEY = 'rashmiSupplyInvoicesV1';
 const PENDING_SHEET_SYNC_KEY = 'rashmiSupplySheetDirtyV1';
-const LAST_SHEET_SYNC_KEY = 'rashmiSupplySheetLastSyncV1';
 
 function loadPendingSheetSync(): boolean {
   try {
@@ -146,22 +146,6 @@ function savePendingSheetSync(dirty: boolean) {
     } else {
       window.localStorage.removeItem(PENDING_SHEET_SYNC_KEY);
     }
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function loadLastSheetSync(): string | null {
-  try {
-    return window.localStorage.getItem(LAST_SHEET_SYNC_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function saveLastSheetSync(iso: string) {
-  try {
-    window.localStorage.setItem(LAST_SHEET_SYNC_KEY, iso);
   } catch {
     // ignore storage errors
   }
@@ -368,10 +352,6 @@ function loadInitialInvoices(): { records: InvoiceRecord[]; customized: boolean 
 }
 
 function SplitSidebarContent({
-  initials,
-  role,
-  name,
-  orgName,
   showDashboard,
   sections,
   openSectionId,
@@ -383,10 +363,6 @@ function SplitSidebarContent({
   onLogout,
   onCloseMobile,
 }: {
-  initials: string;
-  role: string;
-  name: string;
-  orgName: string;
   showDashboard: boolean;
   sections: NavSectionMeta[];
   openSectionId: NavSectionId | null;
@@ -419,25 +395,20 @@ function SplitSidebarContent({
       )}
 
       <div className="relative z-10 flex flex-col h-full py-4 text-white">
-        {/* Top Wefha-Style Brand Header on Deep Purple Rail */}
+        {/* Top App Logo Brand Header on Outer Frame */}
         <button
           type="button"
           onClick={() => onSelectTab(firstAccessibleTab)}
-          className={`w-full px-4 pt-1 pb-5 flex items-center gap-3 text-left cursor-pointer group ${
+          aria-label="DataOrbit Home — Complete Data Solutions"
+          className={`w-full px-4 pt-1 pb-3 flex items-center justify-center cursor-pointer group ${
             onCloseMobile ? 'pr-9' : ''
           }`}
         >
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f9d776] to-[#e9a949] text-[#281b59] font-extrabold text-[13px] grid place-items-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
-            {initials}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="font-bold text-[15px] tracking-[-0.015em] text-white leading-tight truncate">
-              {name}
-            </div>
-            <div className="text-[11px] font-medium text-white/65 truncate mt-0.5">
-              {role}
-            </div>
-          </div>
+          <img
+            src={dataOrbitLogo}
+            alt="DataOrbit — Complete Data Solutions"
+            className="h-[90px] w-auto max-w-full object-contain select-none drop-shadow-[0_6px_16px_rgba(0,0,0,0.35)] group-hover:scale-[1.03] transition-transform"
+          />
         </button>
 
         {/* Clean Accordion Navigation Directly on Purple Sidebar */}
@@ -573,23 +544,30 @@ function SplitSidebarContent({
           </div>
         </nav>
 
-        {/* Bottom ERP Info Card + Sign Out */}
+        {/* Bottom App Developer Info Card + Sign Out */}
         <div className="mt-auto px-3 pt-2 flex flex-col gap-2">
-          <div className="rounded-[4px] bg-black/18 border border-white/10 p-3.5 flex flex-col gap-2">
-            <div className="text-[12.5px] font-bold text-white leading-tight truncate">
-              {orgName}
+          <div className="rounded-[4px] bg-black/18 border border-white/10 p-3.5 flex flex-col gap-1.5">
+            <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#f2c744] leading-none">
+              App Developer
+            </div>
+            <div className="text-[13px] font-bold text-white leading-tight truncate">
+              Lokesh Rajak
             </div>
             <div className="text-[10.5px] text-white/75 leading-snug">
-              Accounting Ledger · v1.0.1
+              Accounting &amp; ERP Ledger · v1.0.1
             </div>
-            {canOpenSettings && (
+            {canOpenSettings ? (
               <button
                 type="button"
                 onClick={() => onSelectTab('settings')}
-                className="self-start mt-0.5 px-3 py-1 rounded-[4px] bg-[#f2c744] hover:bg-[#eab322] text-[#1d173d] text-[11px] font-bold transition-colors cursor-pointer"
+                className="self-start mt-1 px-3 py-1 rounded-[4px] bg-[#f2c744] hover:bg-[#eab322] text-[#1d173d] text-[11px] font-bold transition-colors cursor-pointer"
               >
-                Settings
+                Accountant
               </button>
+            ) : (
+              <span className="self-start mt-1 px-3 py-1 rounded-[4px] bg-[#f2c744] text-[#1d173d] text-[11px] font-bold">
+                Accountant
+              </span>
             )}
           </div>
 
@@ -648,14 +626,6 @@ export default function App() {
     tone: 'ok' | 'err';
     text: string;
   } | null>(null);
-  const [sheetConfigured, setSheetConfigured] = useState<boolean>(false);
-  const [sheetSyncPending, setSheetSyncPending] = useState<boolean>(() =>
-    loadPendingSheetSync(),
-  );
-  const [isSyncingSheet, setIsSyncingSheet] = useState<boolean>(false);
-  const [sheetLastSyncedAt, setSheetLastSyncedAt] = useState<string | null>(() =>
-    loadLastSheetSync(),
-  );
 
   const mainRef = useRef<HTMLElement>(null);
   const fyMenuRef = useRef<HTMLDivElement>(null);
@@ -721,22 +691,30 @@ export default function App() {
   useEffect(() => {
     let active = true;
     checkBackendSheetStatus().then((ok) => {
-      if (!active) return;
-      setSheetConfigured(ok);
-      if (ok && !loadPendingSheetSync()) {
-        pullFromGoogleSheet()
-          .then((res) => {
-            if (!active || res.records.length === 0) return;
-            saveInvoicesCache(res.records);
-            invoicesRef.current = res.records;
-            setInvoices(res.records);
-            setIsCustomized(true);
-            markSheetClean(res.syncedAt);
+      if (!active || !ok) return;
+      if (loadPendingSheetSync()) {
+        pushAllToGoogleSheet(invoicesRef.current)
+          .then(() => {
+            if (!active) return;
+            markSheetClean();
           })
           .catch(() => {
-            // keep local cached dataset if Sheet is temporarily unreachable
+            // keep dirty flag; will retry automatically next startup or change
           });
+        return;
       }
+      pullFromGoogleSheet()
+        .then((res) => {
+          if (!active || res.records.length === 0) return;
+          saveInvoicesCache(res.records);
+          invoicesRef.current = res.records;
+          setInvoices(res.records);
+          setIsCustomized(true);
+          markSheetClean();
+        })
+        .catch(() => {
+          // keep local cached dataset if Sheet is temporarily unreachable
+        });
     });
     return () => {
       active = false;
@@ -850,14 +828,10 @@ export default function App() {
 
   function markSheetDirty() {
     savePendingSheetSync(true);
-    setSheetSyncPending(true);
   }
 
-  function markSheetClean(syncedIso: string = new Date().toISOString()) {
+  function markSheetClean() {
     savePendingSheetSync(false);
-    setSheetSyncPending(false);
-    saveLastSheetSync(syncedIso);
-    setSheetLastSyncedAt(syncedIso);
   }
 
   function attachSheetRowNumber(invoiceId: string, rowNumber?: number) {
@@ -1057,59 +1031,6 @@ export default function App() {
       });
   }
 
-  async function handleManualPullSheet() {
-    if (isSyncingSheet) return;
-    setIsSyncingSheet(true);
-    try {
-      const res = await pullFromGoogleSheet();
-      saveInvoicesCache(res.records);
-      invoicesRef.current = res.records;
-      setInvoices(res.records);
-      setIsCustomized(true);
-      markSheetClean(res.syncedAt);
-      showSheetToast(
-        'ok',
-        `Pulled ${res.records.length} rows from Google Sheet (${res.sheetName}).`,
-      );
-    } catch (err) {
-      showSheetToast(
-        'err',
-        err instanceof Error ? err.message : 'Failed to pull from Google Sheet.',
-      );
-    } finally {
-      setIsSyncingSheet(false);
-    }
-  }
-
-  async function handleManualPushSheet() {
-    if (isSyncingSheet) return;
-    setIsSyncingSheet(true);
-    try {
-      const res = await pushAllToGoogleSheet(invoicesRef.current);
-      markSheetClean();
-      showSheetToast(
-        'ok',
-        `Synced ${res.written} invoices to Google Sheet (${res.sheetName}).`,
-      );
-    } catch (err) {
-      markSheetDirty();
-      showSheetToast(
-        'err',
-        err instanceof Error ? err.message : 'Failed to push to Google Sheet.',
-      );
-    } finally {
-      setIsSyncingSheet(false);
-    }
-  }
-
-  function handleSmartSyncSheet() {
-    if (sheetSyncPending) {
-      void handleManualPushSheet();
-    } else {
-      void handleManualPullSheet();
-    }
-  }
-
   function handleResetData() {
     try {
       window.localStorage.removeItem(INVOICES_STORAGE_KEY);
@@ -1121,7 +1042,6 @@ export default function App() {
     invoicesRef.current = fresh;
     setInvoices(fresh);
     setIsCustomized(false);
-    setSheetSyncPending(false);
     setSelectedInvoiceId(null);
   }
 
@@ -1168,11 +1088,6 @@ export default function App() {
   const sidebarDisplayName = currentUser?.isPrimary
     ? settings.ownerName
     : currentUser?.name ?? settings.ownerName;
-  const sidebarRoleLabel = currentUser?.isPrimary
-    ? settings.ledgerSubtitle
-    : currentUser
-      ? `${currentUser.designation} · ${currentUser.userId}`
-      : settings.ledgerSubtitle;
 
   const todayLabel = useMemo(() => formatTodayBanner(), []);
   const ownerInitials = useMemo(
@@ -1362,10 +1277,6 @@ export default function App() {
         className="hidden lg:flex flex-col relative overflow-hidden select-none min-h-0"
       >
         <SplitSidebarContent
-          initials={ownerInitials}
-          role={sidebarRoleLabel}
-          name={sidebarDisplayName}
-          orgName={settings.organizationName}
           showDashboard={showDashboardNav}
           sections={visibleSections}
           openSectionId={openSectionId}
@@ -1392,10 +1303,6 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <SplitSidebarContent
-              initials={ownerInitials}
-              role={sidebarRoleLabel}
-              name={sidebarDisplayName}
-              orgName={settings.organizationName}
               showDashboard={showDashboardNav}
               sections={visibleSections}
               openSectionId={openSectionId}
@@ -1617,10 +1524,6 @@ export default function App() {
               taxRates={settings}
               isCustomized={isCustomized}
               onResetData={handleResetData}
-              sheetConfigured={sheetConfigured}
-              sheetSyncPending={sheetSyncPending}
-              isSyncingSheet={isSyncingSheet}
-              onSyncSheet={handleSmartSyncSheet}
             />
           )}
 
@@ -1721,12 +1624,6 @@ export default function App() {
               isCustomized={isCustomized}
               onResetInvoices={handleResetData}
               onImportInvoices={persistInvoices}
-              sheetConfigured={sheetConfigured}
-              sheetSyncPending={sheetSyncPending}
-              lastSyncedAt={sheetLastSyncedAt}
-              isSyncingSheet={isSyncingSheet}
-              onPullSheet={handleManualPullSheet}
-              onPushSheet={handleManualPushSheet}
               canManageIds={canAccessTab(currentUser, 'users')}
               onOpenIdManagement={() => navigateToTab('users')}
               idManagement={

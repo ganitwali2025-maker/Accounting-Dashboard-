@@ -210,4 +210,15 @@ describe('googleSheetsSync and backend config helpers', () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it('strips /api/sheets prefix when mounted in serverless handlers like Vercel', async () => {
+    const middleware = createSheetsMiddleware(() => ({
+      scriptUrl: 'https://script.google.com/macros/s/test-deployment/exec',
+      token: '',
+    }));
+    const res = await invokeMiddleware(middleware, 'GET', '/api/sheets/status');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.json.ok, true);
+    assert.equal(res.json.configured, true);
+  });
 });

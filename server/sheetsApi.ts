@@ -52,6 +52,15 @@ async function readJsonBody(
   if (req.body && typeof req.body === 'object') {
     return req.body as Record<string, unknown>;
   }
+  if (typeof req.body === 'string') {
+    const trimmed = req.body.trim();
+    if (!trimmed) return {};
+    try {
+      return JSON.parse(trimmed) as Record<string, unknown>;
+    } catch {
+      throw new Error('Invalid JSON request payload.');
+    }
+  }
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of req) {
@@ -140,7 +149,7 @@ export function createSheetsMiddleware(
     res: ServerResponse,
     next?: () => void,
   ): Promise<void> {
-    const rawUrl = (req.url || '/').split('?')[0];
+    const rawUrl = (req.url || '/').split('?')[0].replace(/^\/api\/sheets\b/i, '');
     const route = rawUrl.replace(/\/+$/, '') || '/';
     const method = (req.method || 'GET').toUpperCase();
 

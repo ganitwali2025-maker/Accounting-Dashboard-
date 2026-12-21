@@ -2,12 +2,10 @@ import { useRef, useState } from 'react';
 import {
   Building2,
   Check,
-  Cloud,
   Download,
   Globe,
   Palette,
   Percent,
-  RefreshCw,
   RotateCcw,
   Save,
   Upload,
@@ -59,12 +57,6 @@ interface SettingsViewProps {
   canManageIds?: boolean;
   onOpenIdManagement?: () => void;
   idManagement?: SettingsIdManagementProps;
-  sheetConfigured?: boolean;
-  sheetSyncPending?: boolean;
-  lastSyncedAt?: string | null;
-  isSyncingSheet?: boolean;
-  onPullSheet?: () => void;
-  onPushSheet?: () => void;
 }
 
 const THEME_CARDS: Array<{
@@ -112,12 +104,6 @@ export function SettingsView({
   canManageIds = false,
   onOpenIdManagement,
   idManagement,
-  sheetConfigured = false,
-  sheetSyncPending = false,
-  lastSyncedAt = null,
-  isSyncingSheet = false,
-  onPullSheet,
-  onPushSheet,
 }: SettingsViewProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [savedMsg, setSavedMsg] = useState('');
@@ -606,162 +592,80 @@ export function SettingsView({
           </section>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Google Sheet Connector Status & Sync */}
-          <section
-            aria-label="Google Sheet auto-save and sync"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col justify-between gap-3.5 shadow-xs"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-[4px] bg-[var(--in)] border border-[var(--bd)] grid place-items-center text-[var(--ink)]">
-                  <Cloud className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                    Google Sheet Auto-Save (Sale A/C)
-                  </h2>
-                  <p className="text-[11px] text-[var(--mut)]">
-                    Every new invoice, edit, delete &amp; payment syncs automatically via backend .env
-                  </p>
-                </div>
-              </div>
+        {/* Backup, Export & Reset */}
+        <section
+          aria-label="Data backup and reset"
+          className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col gap-3.5 shadow-xs"
+        >
+          <div>
+            <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
+              Data Backup, Import &amp; Reset
+            </h2>
+            <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
+              Currently managing{' '}
+              <strong className="font-num text-[var(--ink)]">
+                {formatNumberIN(invoices.length)}
+              </strong>{' '}
+              invoices ({isCustomized ? 'customized locally in browser' : 'default bundled ledger'})
+            </p>
+          </div>
 
-              <span
-                className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold shrink-0 ${
-                  !sheetConfigured
-                    ? 'bg-[var(--in)] text-[var(--mut)] border border-[var(--bd)]'
-                    : sheetSyncPending
-                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                }`}
-              >
-                {!sheetConfigured
-                  ? 'Not Configured'
-                  : sheetSyncPending
-                    ? 'Sync Pending'
-                    : 'Connected'}
-              </span>
+          {backupError && (
+            <div className="px-3 py-2 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
+              {backupError}
             </div>
+          )}
 
-            <div className="text-[11.5px] text-[var(--mut)] space-y-1">
-              <div>
-                Connector script:{' '}
-                <code className="px-1.5 py-0.5 rounded bg-[var(--in)] border border-[var(--bd)] text-[var(--ink)]">
-                  google-apps-script/Code.gs
-                </code>
-              </div>
-              {lastSyncedAt && (
-                <div>
-                  Last synced:{' '}
-                  <strong className="font-num text-[var(--ink)]">
-                    {new Date(lastSyncedAt).toLocaleString()}
-                  </strong>
-                </div>
-              )}
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export All CSV
+            </button>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export JSON Backup
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportJson}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              Import JSON Backup
+            </button>
+
+            {isCustomized && (
               <button
                 type="button"
-                disabled={!sheetConfigured || isSyncingSheet}
-                onClick={() => onPullSheet?.()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => {
+                  onResetInvoices();
+                  showNotice('Invoice ledger restored to bundled dataset.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
               >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${isSyncingSheet ? 'animate-spin' : ''}`}
-                  aria-hidden="true"
-                />
-                Pull Latest from Sheet
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                Reset Custom Invoices
               </button>
-
-              <button
-                type="button"
-                disabled={!sheetConfigured || isSyncingSheet}
-                onClick={() => onPushSheet?.()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                Push All ({formatNumberIN(invoices.length)}) to Sheet
-              </button>
-            </div>
-          </section>
-
-          {/* Backup, Export & Reset */}
-          <section
-            aria-label="Data backup and reset"
-            className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-5 flex flex-col justify-between gap-3.5 shadow-xs"
-          >
-            <div>
-              <h2 className="text-[14.5px] font-bold text-[var(--ink)]">
-                Data Backup, Import &amp; Reset
-              </h2>
-              <p className="text-[11.5px] text-[var(--mut)] mt-0.5">
-                Currently managing{' '}
-                <strong className="font-num text-[var(--ink)]">
-                  {formatNumberIN(invoices.length)}
-                </strong>{' '}
-                invoices ({isCustomized ? 'customized locally in browser' : 'default bundled ledger'})
-              </p>
-            </div>
-
-            {backupError && (
-              <div className="px-3 py-2 rounded-[4px] bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[12px] font-semibold">
-                {backupError}
-              </div>
             )}
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Export All CSV
-              </button>
-
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Export JSON Backup
-              </button>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={handleImportJson}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[var(--bd)] bg-[var(--in)] hover:bg-[var(--hov)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                Import JSON Backup
-              </button>
-
-              {isCustomized && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onResetInvoices();
-                    showNotice('Invoice ledger restored to bundled dataset.');
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-rose-600 hover:bg-rose-700 text-white text-[12px] font-semibold transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  Reset Custom Invoices
-                </button>
-              )}
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </form>
     </div>
   );
