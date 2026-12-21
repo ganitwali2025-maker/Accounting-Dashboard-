@@ -68,7 +68,13 @@ export function AddInvoiceModal({
       setError('');
     } else {
       setSelectedPoId('');
+      setInvoiceNo('');
+      setPoNumber('');
       setPoDate(currentDay);
+      setTaxMode('cgst_sgst');
+      setQty('10');
+      setBasicValueStr('500000');
+      setError('');
     }
   }, [open, initialPoDraft]);
 
@@ -155,7 +161,7 @@ export function AddInvoiceModal({
       id: `inv-custom-${Date.now()}`,
       date,
       companyIndex,
-      companyName: COMPANIES[companyIndex],
+      companyName: COMPANIES[companyIndex] ?? '',
       poNumber: trimmedPo,
       poDate: poDate || null,
       qty: parsedQty,

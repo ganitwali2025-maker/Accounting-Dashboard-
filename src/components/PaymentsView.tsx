@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Plus,
   X,
 } from 'lucide-react';
 import type { InvoiceRecord } from '../data/invoicesData.ts';
@@ -28,6 +29,7 @@ import {
   type PartyGroupId,
   type PartyGroupSummary,
 } from '../utils/partyGroups.ts';
+import { AddPaymentModal } from './AddPaymentModal.tsx';
 import type { NavTab } from './DashboardView.tsx';
 import { PartyGroupSlider } from './SegmentedPillTabs.tsx';
 import type { FxRateMap, TaxRates } from '../utils/appSettings.ts';
@@ -41,6 +43,12 @@ interface PaymentsViewProps {
   taxRates?: TaxRates;
   onSelectInvoice: (inv: InvoiceRecord) => void;
   onMarkPaid: (invoiceId: string) => void;
+  onRecordPayment?: (
+    invoiceId: string,
+    receivedAmount: number,
+    receivedDate: string,
+  ) => void;
+  onAddInvoice?: (invoice: InvoiceRecord) => void;
   onNavigate?: (tab: NavTab) => void;
   onOpenAddModal?: () => void;
   onOpenCompanyInvoices?: (companyIndex: number) => void;
@@ -479,9 +487,13 @@ export function PaymentsView({
   selectedFY,
   searchQuery,
   customClients = [],
+  taxRates,
   onSelectInvoice,
+  onRecordPayment,
+  onAddInvoice,
 }: PaymentsViewProps) {
   const [activeGroup, setActiveGroup] = useState<GroupFilter>('ALL');
+  const [addPaymentOpen, setAddPaymentOpen] = useState(false);
   const [inspectedPoModal, setInspectedPoModal] = useState<{
     groupCode: string;
     poGroup: PendingPoGroup;
@@ -564,7 +576,7 @@ export function PaymentsView({
 
   return (
     <div className="animate-panel-in flex flex-col gap-4 pb-2">
-      {/* Sliding Party Group Switcher Pills */}
+      {/* Sliding Party Group Switcher Pills + Add Payment Button */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <PartyGroupSlider
           value={activeGroup}
@@ -572,6 +584,15 @@ export function PaymentsView({
           groupSummaries={groupSummaries}
           metricKind="due"
         />
+
+        <button
+          type="button"
+          onClick={() => setAddPaymentOpen(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-[12px] font-bold transition-colors shadow-xs cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>Add Payment</span>
+        </button>
       </div>
 
       {/* Top Bento Row: ICICI Bank Card + Group-wise Summary Table */}
@@ -798,6 +819,20 @@ export function PaymentsView({
           </div>,
           document.body,
         )}
+
+      {/* Add Payment Modal */}
+      <AddPaymentModal
+        open={addPaymentOpen}
+        invoices={invoices}
+        taxRates={taxRates}
+        onClose={() => setAddPaymentOpen(false)}
+        onRecordPayment={(invoiceId, amount, date) => {
+          onRecordPayment?.(invoiceId, amount, date);
+        }}
+        onAddInvoice={(record) => {
+          onAddInvoice?.(record);
+        }}
+      />
     </div>
   );
 }

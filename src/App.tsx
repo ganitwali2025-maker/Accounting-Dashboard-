@@ -81,6 +81,7 @@ import {
   checkBackendSheetStatus,
   deleteInvoiceFromGoogleSheet,
   pullFromGoogleSheet,
+  pushAllToGoogleSheet,
   updateInvoiceInGoogleSheet,
   updateInvoiceStatusInGoogleSheet,
 } from './utils/googleSheetsSync.ts';
@@ -127,6 +128,44 @@ import { SettingsView, type ThemeMode } from './components/SettingsView.tsx';
 
 const THEME_STORAGE_KEY = 'zpTheme_v2';
 const INVOICES_STORAGE_KEY = 'rashmiSupplyInvoicesV1';
+const PENDING_SHEET_SYNC_KEY = 'rashmiSupplySheetDirtyV1';
+const LAST_SHEET_SYNC_KEY = 'rashmiSupplySheetLastSyncV1';
+
+function loadPendingSheetSync(): boolean {
+  try {
+    return window.localStorage.getItem(PENDING_SHEET_SYNC_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function savePendingSheetSync(dirty: boolean) {
+  try {
+    if (dirty) {
+      window.localStorage.setItem(PENDING_SHEET_SYNC_KEY, '1');
+    } else {
+      window.localStorage.removeItem(PENDING_SHEET_SYNC_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadLastSheetSync(): string | null {
+  try {
+    return window.localStorage.getItem(LAST_SHEET_SYNC_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveLastSheetSync(iso: string) {
+  try {
+    window.localStorage.setItem(LAST_SHEET_SYNC_KEY, iso);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 type NavSectionId =
   | 'sec_master'
@@ -609,9 +648,21 @@ export default function App() {
     tone: 'ok' | 'err';
     text: string;
   } | null>(null);
+  const [sheetConfigured, setSheetConfigured] = useState<boolean>(false);
+  const [sheetSyncPending, setSheetSyncPending] = useState<boolean>(() =>
+    loadPendingSheetSync(),
+  );
+  const [isSyncingSheet, setIsSyncingSheet] = useState<boolean>(false);
+  const [sheetLastSyncedAt, setSheetLastSyncedAt] = useState<string | null>(() =>
+    loadLastSheetSync(),
+  );
 
   const mainRef = useRef<HTMLElement>(null);
   const fyMenuRef = useRef<HTMLDivElement>(null);
+  const invoicesRef = useRef<InvoiceRecord[]>(invoices);
+  useEffect(() => {
+    invoicesRef.current = invoices;
+  }, [invoices]);
 
   const [openSectionId, setOpenSectionId] = useState<NavSectionId | null>(() =>
     getSectionIdForTab(parseTabFromHash()),
@@ -671,22 +722,26 @@ export default function App() {
     let active = true;
     checkBackendSheetStatus().then((ok) => {
       if (!active) return;
-      if (ok && !initialData.customized) {
+      setSheetConfigured(ok);
+      if (ok && !loadPendingSheetSync()) {
         pullFromGoogleSheet()
           .then((res) => {
-            if (active && res.records.length > 0) {
-              persistInvoices(res.records);
-            }
+            if (!active || res.records.length === 0) return;
+            saveInvoicesCache(res.records);
+            invoicesRef.current = res.records;
+            setInvoices(res.records);
+            setIsCustomized(true);
+            markSheetClean(res.syncedAt);
           })
           .catch(() => {
-            // keep local dataset if offline
+            // keep local cached dataset if Sheet is temporarily unreachable
           });
       }
     });
     return () => {
       active = false;
     };
-  }, [initialData.customized]);
+  }, []);
 
   useEffect(() => {
     function onHashChange() {
@@ -778,9 +833,7 @@ export default function App() {
     };
   }, [fyMenuOpen]);
 
-  function persistInvoices(next: InvoiceRecord[]) {
-    setInvoices(next);
-    setIsCustomized(true);
+  function saveInvoicesCache(next: InvoiceRecord[]) {
     try {
       window.localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -788,39 +841,74 @@ export default function App() {
     }
   }
 
+  function persistInvoices(next: InvoiceRecord[]) {
+    invoicesRef.current = next;
+    setInvoices(next);
+    setIsCustomized(true);
+    saveInvoicesCache(next);
+  }
+
+  function markSheetDirty() {
+    savePendingSheetSync(true);
+    setSheetSyncPending(true);
+  }
+
+  function markSheetClean(syncedIso: string = new Date().toISOString()) {
+    savePendingSheetSync(false);
+    setSheetSyncPending(false);
+    saveLastSheetSync(syncedIso);
+    setSheetLastSyncedAt(syncedIso);
+  }
+
+  function attachSheetRowNumber(invoiceId: string, rowNumber?: number) {
+    if (!rowNumber || rowNumber < 2) return;
+    setInvoices((prev) => {
+      const updated = prev.map((inv) =>
+        inv.id === invoiceId ? { ...inv, sheetRowNumber: rowNumber } : inv,
+      );
+      invoicesRef.current = updated;
+      saveInvoicesCache(updated);
+      return updated;
+    });
+  }
+
   function showSheetToast(tone: 'ok' | 'err', text: string) {
     setSheetToast({ tone, text });
     window.setTimeout(() => {
       setSheetToast((prev) => (prev?.text === text ? null : prev));
-    }, 3000);
+    }, 3500);
   }
 
   function persistAndSyncInvoiceUpdate(
     next: InvoiceRecord[],
     updatedRecord: InvoiceRecord | null,
+    successMessage = 'Payment update saved to Google Sheet.',
   ) {
     persistInvoices(next);
-    if (updatedRecord) {
-      updateInvoiceStatusInGoogleSheet(updatedRecord)
-        .then((res) => {
-          if (!res.skipped) {
-            showSheetToast('ok', 'Payment update saved to Google Sheet.');
-          }
-        })
-        .catch((err) => {
-          showSheetToast(
-            'err',
-            err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
-          );
-        });
-    }
+    if (!updatedRecord) return;
+    updateInvoiceStatusInGoogleSheet(updatedRecord, next)
+      .then((res) => {
+        if (!res.skipped) {
+          attachSheetRowNumber(updatedRecord.id, res.updatedRow);
+          markSheetClean();
+          showSheetToast('ok', successMessage);
+        }
+      })
+      .catch((err) => {
+        markSheetDirty();
+        showSheetToast(
+          'err',
+          err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
+        );
+      });
   }
 
   function handleMarkPaid(invoiceId: string) {
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     let updatedRecord: InvoiceRecord | null = null;
-    const next = invoices.map((inv) => {
+    const base = invoicesRef.current;
+    const next = base.map((inv) => {
       if (inv.id !== invoiceId) return inv;
       updatedRecord = {
         ...inv,
@@ -831,7 +919,13 @@ export default function App() {
       };
       return updatedRecord;
     });
-    persistAndSyncInvoiceUpdate(next, updatedRecord);
+    persistAndSyncInvoiceUpdate(
+      next,
+      updatedRecord,
+      updatedRecord
+        ? `Payment for ${(updatedRecord as InvoiceRecord).invoiceNo} saved to Google Sheet.`
+        : 'Payment update saved to Google Sheet.',
+    );
   }
 
   function handleRecordPayment(
@@ -839,8 +933,10 @@ export default function App() {
     receivedAmount: number,
     receivedDate: string,
   ) {
+    if (!Number.isFinite(receivedAmount) || receivedAmount <= 0) return;
     let updatedRecord: InvoiceRecord | null = null;
-    const next = invoices.map((inv) => {
+    const base = invoicesRef.current;
+    const next = base.map((inv) => {
       if (inv.id !== invoiceId) return inv;
       const nextTotalReceived = Number(
         ((inv.paymentReceived ?? 0) + receivedAmount).toFixed(2),
@@ -855,12 +951,19 @@ export default function App() {
       };
       return updatedRecord;
     });
-    persistAndSyncInvoiceUpdate(next, updatedRecord);
+    persistAndSyncInvoiceUpdate(
+      next,
+      updatedRecord,
+      updatedRecord
+        ? `Payment for ${formatInvoiceNo((updatedRecord as InvoiceRecord).invoiceNo)} saved to Google Sheet.`
+        : 'Payment update saved to Google Sheet.',
+    );
   }
 
   function handleMarkDue(invoiceId: string) {
     let updatedRecord: InvoiceRecord | null = null;
-    const next = invoices.map((inv) => {
+    const base = invoicesRef.current;
+    const next = base.map((inv) => {
       if (inv.id !== invoiceId) return inv;
       updatedRecord = {
         ...inv,
@@ -871,18 +974,29 @@ export default function App() {
       };
       return updatedRecord;
     });
-    persistAndSyncInvoiceUpdate(next, updatedRecord);
+    persistAndSyncInvoiceUpdate(
+      next,
+      updatedRecord,
+      'Invoice status updated to Due in Google Sheet.',
+    );
   }
 
   function handleAddInvoice(record: InvoiceRecord) {
-    persistInvoices([record, ...invoices]);
+    const next = [record, ...invoicesRef.current];
+    persistInvoices(next);
     appendInvoiceToGoogleSheet(record)
       .then((res) => {
         if (!res.skipped) {
-          showSheetToast('ok', 'New invoice saved automatically to Google Sheet.');
+          attachSheetRowNumber(record.id, res.rowNumber);
+          markSheetClean();
+          showSheetToast(
+            'ok',
+            `${formatInvoiceNo(record.invoiceNo)} saved automatically to Google Sheet.`,
+          );
         }
       })
       .catch((err) => {
+        markSheetDirty();
         showSheetToast(
           'err',
           err instanceof Error ? err.message : 'Google Sheet auto-save failed.',
@@ -894,11 +1008,15 @@ export default function App() {
     previous: InvoiceRecord,
     updated: InvoiceRecord,
   ) {
-    const next = invoices.map((inv) => (inv.id === updated.id ? updated : inv));
+    const next = invoicesRef.current.map((inv) =>
+      inv.id === updated.id ? updated : inv,
+    );
     persistInvoices(next);
     updateInvoiceInGoogleSheet(previous, updated, next)
       .then((res) => {
         if (!res.skipped) {
+          attachSheetRowNumber(updated.id, res.updatedRow);
+          markSheetClean();
           showSheetToast(
             'ok',
             `Bill ${formatInvoiceNo(updated.invoiceNo)} updated in Google Sheet.`,
@@ -906,6 +1024,7 @@ export default function App() {
         }
       })
       .catch((err) => {
+        markSheetDirty();
         showSheetToast(
           'err',
           err instanceof Error ? err.message : 'Google Sheet bill update failed.',
@@ -914,7 +1033,7 @@ export default function App() {
   }
 
   function handleDeleteInvoice(target: InvoiceRecord) {
-    const next = invoices.filter((inv) => inv.id !== target.id);
+    const next = invoicesRef.current.filter((inv) => inv.id !== target.id);
     persistInvoices(next);
     if (selectedInvoiceId === target.id) {
       setSelectedInvoiceId(null);
@@ -922,6 +1041,7 @@ export default function App() {
     deleteInvoiceFromGoogleSheet(target, next)
       .then((res) => {
         if (!res.skipped) {
+          markSheetClean();
           showSheetToast(
             'ok',
             `Bill ${formatInvoiceNo(target.invoiceNo)} deleted from Google Sheet.`,
@@ -929,6 +1049,7 @@ export default function App() {
         }
       })
       .catch((err) => {
+        markSheetDirty();
         showSheetToast(
           'err',
           err instanceof Error ? err.message : 'Google Sheet bill delete failed.',
@@ -936,14 +1057,71 @@ export default function App() {
       });
   }
 
+  async function handleManualPullSheet() {
+    if (isSyncingSheet) return;
+    setIsSyncingSheet(true);
+    try {
+      const res = await pullFromGoogleSheet();
+      saveInvoicesCache(res.records);
+      invoicesRef.current = res.records;
+      setInvoices(res.records);
+      setIsCustomized(true);
+      markSheetClean(res.syncedAt);
+      showSheetToast(
+        'ok',
+        `Pulled ${res.records.length} rows from Google Sheet (${res.sheetName}).`,
+      );
+    } catch (err) {
+      showSheetToast(
+        'err',
+        err instanceof Error ? err.message : 'Failed to pull from Google Sheet.',
+      );
+    } finally {
+      setIsSyncingSheet(false);
+    }
+  }
+
+  async function handleManualPushSheet() {
+    if (isSyncingSheet) return;
+    setIsSyncingSheet(true);
+    try {
+      const res = await pushAllToGoogleSheet(invoicesRef.current);
+      markSheetClean();
+      showSheetToast(
+        'ok',
+        `Synced ${res.written} invoices to Google Sheet (${res.sheetName}).`,
+      );
+    } catch (err) {
+      markSheetDirty();
+      showSheetToast(
+        'err',
+        err instanceof Error ? err.message : 'Failed to push to Google Sheet.',
+      );
+    } finally {
+      setIsSyncingSheet(false);
+    }
+  }
+
+  function handleSmartSyncSheet() {
+    if (sheetSyncPending) {
+      void handleManualPushSheet();
+    } else {
+      void handleManualPullSheet();
+    }
+  }
+
   function handleResetData() {
     try {
       window.localStorage.removeItem(INVOICES_STORAGE_KEY);
+      window.localStorage.removeItem(PENDING_SHEET_SYNC_KEY);
     } catch {
       // ignore
     }
-    setInvoices(buildInitialInvoices());
+    const fresh = buildInitialInvoices();
+    invoicesRef.current = fresh;
+    setInvoices(fresh);
     setIsCustomized(false);
+    setSheetSyncPending(false);
     setSelectedInvoiceId(null);
   }
 
@@ -1439,6 +1617,10 @@ export default function App() {
               taxRates={settings}
               isCustomized={isCustomized}
               onResetData={handleResetData}
+              sheetConfigured={sheetConfigured}
+              sheetSyncPending={sheetSyncPending}
+              isSyncingSheet={isSyncingSheet}
+              onSyncSheet={handleSmartSyncSheet}
             />
           )}
 
@@ -1493,6 +1675,8 @@ export default function App() {
               taxRates={settings}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
               onMarkPaid={handleMarkPaid}
+              onRecordPayment={handleRecordPayment}
+              onAddInvoice={handleAddInvoice}
               onNavigate={navigateToTab}
               onOpenAddModal={() => setAddModalOpen(true)}
               onOpenCompanyInvoices={handleOpenCompanyInvoices}
@@ -1537,6 +1721,12 @@ export default function App() {
               isCustomized={isCustomized}
               onResetInvoices={handleResetData}
               onImportInvoices={persistInvoices}
+              sheetConfigured={sheetConfigured}
+              sheetSyncPending={sheetSyncPending}
+              lastSyncedAt={sheetLastSyncedAt}
+              isSyncingSheet={isSyncingSheet}
+              onPullSheet={handleManualPullSheet}
+              onPushSheet={handleManualPushSheet}
               canManageIds={canAccessTab(currentUser, 'users')}
               onOpenIdManagement={() => navigateToTab('users')}
               idManagement={

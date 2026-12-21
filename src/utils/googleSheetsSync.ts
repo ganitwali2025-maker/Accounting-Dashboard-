@@ -109,6 +109,23 @@ function parseDueFlag(rawDue: unknown, paymentDue: number, paymentReceived: numb
   return paymentReceived === null && paymentDue > 0;
 }
 
+function cleanPoNumber(inv: InvoiceRecord): string {
+  const po = splitPoReference(inv.poNumber, inv.poDate);
+  return po.poNumber === '—' ? '' : po.poNumber;
+}
+
+/** Sorts records chronologically (oldest to newest, preserving existing sheetRowNumber order). */
+export function sortInvoicesForSheet(invoices: readonly InvoiceRecord[]): InvoiceRecord[] {
+  return [...invoices].sort((a, b) => {
+    const dateCmp = (a.date || '').localeCompare(b.date || '');
+    if (dateCmp !== 0) return dateCmp;
+    const rowA = a.sheetRowNumber ?? Number.MAX_SAFE_INTEGER;
+    const rowB = b.sheetRowNumber ?? Number.MAX_SAFE_INTEGER;
+    if (rowA !== rowB) return rowA - rowB;
+    return a.id.localeCompare(b.id);
+  });
+}
+
 /** Converts an app InvoiceRecord into the 17-column payload expected by the backend Sheets API. */
 export function serializeInvoiceForSheet(inv: InvoiceRecord): GoogleSheetRowPayload {
   const po = splitPoReference(inv.poNumber, inv.poDate);
@@ -152,9 +169,13 @@ export function parseSheetRowsToInvoices(rows: unknown[]): InvoiceRecord[] {
     const paymentReceived = toNumberOrNull(r.paymentReceived);
     const isDue = parseDueFlag(r.dueOrNotDue, paymentDue, paymentReceived);
     const dateIso = toIsoDate(r.date) || new Date().toISOString().slice(0, 10);
+    const parsedRowNo = toNumberOrNull(r.rowNumber);
+    const sheetRowNumber =
+      parsedRowNo !== null && parsedRowNo >= 2 ? Math.round(parsedRowNo) : undefined;
 
     out.push({
       id: `gs-${idx + 1}-${String(r.invoiceNo ?? dateIso).replace(/\s+/g, '')}`,
+      sheetRowNumber,
       date: dateIso,
       companyIndex,
       companyName,
@@ -189,9 +210,19 @@ export async function checkBackendSheetStatus(): Promise<boolean> {
   }
 }
 
+async function readJsonSafe(res: Response, fallbackMsg: string): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  if (!text.trim()) return {};
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new Error(`${fallbackMsg} (HTTP ${res.status}).`);
+  }
+}
+
 export async function pullFromGoogleSheet(): Promise<PullSheetResult> {
   const res = await fetch('/api/sheets/pull', { method: 'GET' });
-  const data = (await res.json()) as {
+  const data = (await readJsonSafe(res, 'Google Sheet backend endpoint unavailable')) as {
     ok?: boolean;
     error?: string;
     sheetName?: string;
@@ -217,7 +248,7 @@ async function postBackendSheet(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  const data = (await res.json()) as Record<string, unknown>;
+  const data = await readJsonSafe(res, 'Backend Sheets API endpoint unavailable');
   if (!res.ok || !data.ok) {
     throw new Error(String(data.error || `Backend Sheets API error (${res.status}).`));
   }
@@ -227,7 +258,7 @@ async function postBackendSheet(
 export async function pushAllToGoogleSheet(
   invoices: readonly InvoiceRecord[],
 ): Promise<{ written: number; sheetName: string }> {
-  const rows = invoices.map(serializeInvoiceForSheet);
+  const rows = sortInvoicesForSheet(invoices).map(serializeInvoiceForSheet);
   const res = await postBackendSheet('/api/sheets/push', { rows });
   return {
     written: Number(res.written ?? rows.length),
@@ -237,40 +268,65 @@ export async function pushAllToGoogleSheet(
 
 export async function appendInvoiceToGoogleSheet(
   invoice: InvoiceRecord,
-): Promise<{ skipped?: boolean }> {
+): Promise<{ skipped?: boolean; rowNumber?: number }> {
   const res = await postBackendSheet('/api/sheets/append', {
     row: serializeInvoiceForSheet(invoice),
   });
-  return { skipped: Boolean(res.skipped) };
+  const rowNo = toNumberOrNull(res.rowNumber);
+  return {
+    skipped: Boolean(res.skipped),
+    rowNumber: rowNo !== null && rowNo >= 2 ? Math.round(rowNo) : undefined,
+  };
 }
 
 export async function updateInvoiceStatusInGoogleSheet(
   invoice: InvoiceRecord,
-): Promise<{ skipped?: boolean }> {
+  allNextInvoices?: readonly InvoiceRecord[],
+): Promise<{ skipped?: boolean; updatedRow?: number }> {
   const status = getInvoiceStatus(invoice);
   const res = await postBackendSheet('/api/sheets/update-status', {
+    rowNumber: invoice.sheetRowNumber,
     invoiceNo: formatInvoiceNo(invoice.invoiceNo),
+    rawInvoiceNo: invoice.invoiceNo,
     date: invoice.date,
+    poNumber: cleanPoNumber(invoice),
+    grossValue: invoice.grossValue,
     paymentReceived: invoice.paymentReceived,
     paymentReceivedDate: invoice.paymentReceivedDate ?? '',
     dueOrNotDue: status === 'Due' ? 'Due' : status === 'Paid' ? 'Paid' : 'Not Due',
     dueDays: isInvoicePaymentComplete(invoice) ? 'Complete' : getLiveDueDays(invoice),
+    row: serializeInvoiceForSheet(invoice),
+    fallbackRows: allNextInvoices
+      ? sortInvoicesForSheet(allNextInvoices).map(serializeInvoiceForSheet)
+      : undefined,
   });
-  return { skipped: Boolean(res.skipped) };
+  const updatedRow = toNumberOrNull(res.updatedRow ?? res.rowNumber);
+  return {
+    skipped: Boolean(res.skipped),
+    updatedRow: updatedRow !== null && updatedRow >= 2 ? Math.round(updatedRow) : undefined,
+  };
 }
 
 export async function updateInvoiceInGoogleSheet(
   previous: InvoiceRecord,
   updated: InvoiceRecord,
   allNextInvoices: readonly InvoiceRecord[],
-): Promise<{ skipped?: boolean }> {
+): Promise<{ skipped?: boolean; updatedRow?: number }> {
   const res = await postBackendSheet('/api/sheets/update-invoice', {
+    rowNumber: previous.sheetRowNumber,
     oldInvoiceNo: formatInvoiceNo(previous.invoiceNo),
+    oldRawInvoiceNo: previous.invoiceNo,
     oldDate: previous.date,
+    oldPoNumber: cleanPoNumber(previous),
+    oldGrossValue: previous.grossValue,
     row: serializeInvoiceForSheet(updated),
-    fallbackRows: allNextInvoices.map(serializeInvoiceForSheet),
+    fallbackRows: sortInvoicesForSheet(allNextInvoices).map(serializeInvoiceForSheet),
   });
-  return { skipped: Boolean(res.skipped) };
+  const updatedRow = toNumberOrNull(res.updatedRow);
+  return {
+    skipped: Boolean(res.skipped),
+    updatedRow: updatedRow !== null && updatedRow >= 2 ? Math.round(updatedRow) : undefined,
+  };
 }
 
 export async function deleteInvoiceFromGoogleSheet(
@@ -278,9 +334,13 @@ export async function deleteInvoiceFromGoogleSheet(
   allNextInvoices: readonly InvoiceRecord[],
 ): Promise<{ skipped?: boolean }> {
   const res = await postBackendSheet('/api/sheets/delete-invoice', {
+    rowNumber: target.sheetRowNumber,
     invoiceNo: formatInvoiceNo(target.invoiceNo),
+    rawInvoiceNo: target.invoiceNo,
     date: target.date,
-    fallbackRows: allNextInvoices.map(serializeInvoiceForSheet),
+    poNumber: cleanPoNumber(target),
+    grossValue: target.grossValue,
+    fallbackRows: sortInvoicesForSheet(allNextInvoices).map(serializeInvoiceForSheet),
   });
   return { skipped: Boolean(res.skipped) };
 }

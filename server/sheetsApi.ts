@@ -64,7 +64,22 @@ async function readJsonBody(
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
-  return JSON.parse(raw) as Record<string, unknown>;
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    throw new Error('Invalid JSON request payload.');
+  }
+}
+
+async function parseUpstreamJson(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new Error(
+      'Google Apps Script did not return valid JSON. Check Web App access ("Execute as: Me", "Who has access: Anyone").',
+    );
+  }
 }
 
 async function forwardPost(
@@ -82,11 +97,19 @@ async function forwardPost(
   if (!res.ok) {
     throw new Error(`Google Apps Script returned HTTP ${res.status} ${res.statusText}.`);
   }
-  const data = (await res.json()) as Record<string, unknown>;
+  const data = await parseUpstreamJson(res);
   if (!data.ok) {
     throw new Error(String(data.error || 'Apps Script rejected the sync request.'));
   }
   return data;
+}
+
+function shouldFallbackToFullSync(msg: string): boolean {
+  return (
+    msg.includes('Unknown action') ||
+    msg.includes('Matching invoice row not found') ||
+    msg.includes('no data rows')
+  );
 }
 
 async function forwardWithSyncFallback(
@@ -98,7 +121,7 @@ async function forwardWithSyncFallback(
     return await forwardPost(cfg, primaryPayload);
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('Unknown action') && Array.isArray(fallbackRows)) {
+    if (shouldFallbackToFullSync(msg) && Array.isArray(fallbackRows) && fallbackRows.length > 0) {
       return forwardPost(cfg, {
         action: 'syncAll',
         rows: fallbackRows,
@@ -109,7 +132,9 @@ async function forwardWithSyncFallback(
 }
 
 /** Connect/Express compatible middleware mounted at /api/sheets */
-export function createSheetsMiddleware() {
+export function createSheetsMiddleware(
+  getConfig: () => BackendSheetsConfig = getBackendSheetsConfig,
+) {
   return async function sheetsMiddleware(
     req: IncomingMessage & { body?: unknown },
     res: ServerResponse,
@@ -121,7 +146,7 @@ export function createSheetsMiddleware() {
 
     try {
       if (method === 'GET' && route === '/status') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         sendJson(res, 200, {
           ok: true,
           configured: isValidScriptUrl(cfg.scriptUrl),
@@ -130,7 +155,7 @@ export function createSheetsMiddleware() {
       }
 
       if (method === 'GET' && route === '/pull') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 400, {
             ok: false,
@@ -146,7 +171,7 @@ export function createSheetsMiddleware() {
         if (!upstream.ok) {
           throw new Error(`Google Apps Script returned HTTP ${upstream.status}.`);
         }
-        const data = (await upstream.json()) as Record<string, unknown>;
+        const data = await parseUpstreamJson(upstream);
         if (!data.ok) {
           throw new Error(String(data.error || 'Apps Script returned an error.'));
         }
@@ -155,7 +180,7 @@ export function createSheetsMiddleware() {
       }
 
       if (method === 'POST' && route === '/push') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 400, {
             ok: false,
@@ -171,7 +196,7 @@ export function createSheetsMiddleware() {
       }
 
       if (method === 'POST' && route === '/append') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 200, { ok: true, skipped: true });
           return;
@@ -186,27 +211,72 @@ export function createSheetsMiddleware() {
       }
 
       if (method === 'POST' && route === '/update-status') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 200, { ok: true, skipped: true });
           return;
         }
         const body = await readJsonBody(req);
-        const data = await forwardPost(cfg, {
+        const primaryPayload: Record<string, unknown> = {
           action: 'updateStatus',
+          rowNumber: body.rowNumber,
           invoiceNo: body.invoiceNo ?? '',
+          rawInvoiceNo: body.rawInvoiceNo ?? '',
           date: body.date ?? '',
+          poNumber: body.poNumber ?? '',
+          grossValue: body.grossValue,
           paymentReceived: body.paymentReceived ?? null,
           paymentReceivedDate: body.paymentReceivedDate ?? '',
           dueOrNotDue: body.dueOrNotDue ?? '',
           dueDays: body.dueDays ?? 0,
-        });
-        sendJson(res, 200, data);
-        return;
+          row: body.row,
+        };
+        try {
+          const data = await forwardPost(cfg, primaryPayload);
+          sendJson(res, 200, data);
+          return;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          if (
+            shouldFallbackToFullSync(msg) &&
+            body.rawInvoiceNo &&
+            body.rawInvoiceNo !== body.invoiceNo
+          ) {
+            try {
+              const retryRaw = await forwardPost(cfg, {
+                ...primaryPayload,
+                invoiceNo: body.rawInvoiceNo,
+              });
+              sendJson(res, 200, retryRaw);
+              return;
+            } catch {
+              // continue to full sync or append upsert fallback
+            }
+          }
+          if (shouldFallbackToFullSync(msg)) {
+            if (Array.isArray(body.fallbackRows) && body.fallbackRows.length > 0) {
+              const synced = await forwardPost(cfg, {
+                action: 'syncAll',
+                rows: body.fallbackRows,
+              });
+              sendJson(res, 200, synced);
+              return;
+            }
+            if (body.row && typeof body.row === 'object') {
+              const appended = await forwardPost(cfg, {
+                action: 'appendInvoice',
+                row: body.row,
+              });
+              sendJson(res, 200, { ...appended, upserted: true });
+              return;
+            }
+          }
+          throw err;
+        }
       }
 
       if (method === 'POST' && route === '/update-invoice') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 200, { ok: true, skipped: true });
           return;
@@ -216,8 +286,12 @@ export function createSheetsMiddleware() {
           cfg,
           {
             action: 'updateInvoice',
+            rowNumber: body.rowNumber,
             oldInvoiceNo: body.oldInvoiceNo ?? '',
+            oldRawInvoiceNo: body.oldRawInvoiceNo ?? '',
             oldDate: body.oldDate ?? '',
+            oldPoNumber: body.oldPoNumber ?? '',
+            oldGrossValue: body.oldGrossValue,
             row: body.row ?? {},
           },
           body.fallbackRows,
@@ -227,7 +301,7 @@ export function createSheetsMiddleware() {
       }
 
       if (method === 'POST' && route === '/delete-invoice') {
-        const cfg = getBackendSheetsConfig();
+        const cfg = getConfig();
         if (!isValidScriptUrl(cfg.scriptUrl)) {
           sendJson(res, 200, { ok: true, skipped: true });
           return;
@@ -237,8 +311,12 @@ export function createSheetsMiddleware() {
           cfg,
           {
             action: 'deleteInvoice',
+            rowNumber: body.rowNumber,
             invoiceNo: body.invoiceNo ?? '',
+            rawInvoiceNo: body.rawInvoiceNo ?? '',
             date: body.date ?? '',
+            poNumber: body.poNumber ?? '',
+            grossValue: body.grossValue,
           },
           body.fallbackRows,
         );

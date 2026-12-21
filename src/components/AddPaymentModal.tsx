@@ -27,6 +27,13 @@ interface AddPaymentModalProps {
 type PaymentMode = 'settle' | 'direct';
 type DirectTaxMode = 'direct' | 'cgst_sgst' | 'igst';
 
+function getTodayLocalIso(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 /** Centered dialog to record receipts against pending bills or log new direct payments. */
 export function AddPaymentModal({
   open,
@@ -36,7 +43,7 @@ export function AddPaymentModal({
   onRecordPayment,
   onAddInvoice,
 }: AddPaymentModalProps) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getTodayLocalIso();
 
   const pendingInvoices = useMemo(
     () =>
@@ -80,7 +87,7 @@ export function AddPaymentModal({
     const opening = open && !prevOpenRef.current;
     prevOpenRef.current = open;
     if (!opening) return;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getTodayLocalIso();
     const firstPending = pendingInvoices[0];
     setMode(firstPending ? 'settle' : 'direct');
     setSelectedId(firstPending?.id ?? '');
@@ -90,7 +97,13 @@ export function AddPaymentModal({
         : '',
     );
     setReceivedDate(today);
+    setDirectInvoiceNo('');
+    setDirectCompanyIdx(0);
+    setDirectPoNumber('');
     setDirectPoDate(today);
+    setDirectQty('');
+    setDirectTaxMode('direct');
+    setDirectAmountStr('');
     setError('');
   }, [open, pendingInvoices]);
 
@@ -201,6 +214,7 @@ export function AddPaymentModal({
       id: `pay-custom-${Date.now()}`,
       date: receivedDate,
       companyIndex: directCompanyIdx,
+      companyName: getCompanyName(directCompanyIdx),
       poNumber: directPoNumber.trim() || 'Direct Receipt',
       poDate: directPoDate || null,
       qty: parsedQty,

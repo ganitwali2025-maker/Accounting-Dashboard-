@@ -10,14 +10,14 @@
  * Setup steps:
  * 1. Open your Google Sheet -> Extensions -> Apps Script.
  * 2. Paste this entire file into Code.gs and Save.
- * 3. Click Deploy -> New deployment -> Web app:
+ * 3. Click Deploy -> Manage deployments -> Edit (or New deployment) -> Web app:
  *    - Execute as: Me
  *    - Who has access: Anyone
- * 4. Copy the Web App URL (ending in /exec) into Dashboard -> Settings -> Google Sheet.
+ * 4. Copy the Web App URL (ending in /exec) into .env (GOOGLE_SCRIPT_URL).
  */
 
 const SHEET_NAME = 'Sale A/C';
-// Optional secret token. If non-empty, enter the same token in Dashboard Settings.
+// Optional secret token. If non-empty, set matching GOOGLE_SCRIPT_TOKEN in .env.
 const API_TOKEN = '';
 
 const HEADERS = [
@@ -40,6 +40,21 @@ const HEADERS = [
   'DUE DAYS',
 ];
 
+const SHORT_MONTHS_ = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Payment Dashboard')
@@ -49,7 +64,11 @@ function onOpen() {
 
 function getTargetSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  return ss.getSheetByName(SHEET_NAME) || ss.getActiveSheet();
+  return (
+    ss.getSheetByName(SHEET_NAME) ||
+    ss.getSheetByName('Sheet1') ||
+    ss.getActiveSheet()
+  );
 }
 
 function setupSheetHeaders() {
@@ -86,12 +105,50 @@ function normalizeHeader_(name) {
     .replace(/\s+/g, ' ');
 }
 
+function findCol_(headers, aliases) {
+  for (let i = 0; i < aliases.length; i++) {
+    const idx = headers.indexOf(aliases[i]);
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+function pad2_(n) {
+  return n < 10 ? '0' + n : String(n);
+}
+
 function formatDateValue_(val, tz) {
   if (val === null || val === undefined || val === '') return '';
   if (val instanceof Date && !isNaN(val.getTime())) {
     return Utilities.formatDate(val, tz, 'yyyy-MM-dd');
   }
-  return String(val).trim();
+  const str = String(val).trim();
+  if (!str || str === '-' || str === '—') return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+
+  const monMatch = str.match(/^(\d{1,2})[\s-/]+([A-Za-z]{3})[\s-/]+(\d{2,4})$/);
+  if (monMatch) {
+    const d = Number(monMatch[1]);
+    const m = SHORT_MONTHS_[monMatch[2].toLowerCase()];
+    let y = Number(monMatch[3]);
+    if (y < 100) y += 2000;
+    if (d && m && y) {
+      return y + '-' + pad2_(m) + '-' + pad2_(d);
+    }
+  }
+
+  const slashMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+  if (slashMatch) {
+    const d = Number(slashMatch[1]);
+    const m = Number(slashMatch[2]);
+    let y = Number(slashMatch[3]);
+    if (y < 100) y += 2000;
+    if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
+      return y + '-' + pad2_(m) + '-' + pad2_(d);
+    }
+  }
+
+  return str;
 }
 
 function cleanNumber_(val) {
@@ -101,6 +158,14 @@ function cleanNumber_(val) {
   if (!cleaned || cleaned === '-' || cleaned === '—') return null;
   const num = Number(cleaned);
   return isFinite(num) ? num : null;
+}
+
+function normalizeInvKey_(val) {
+  const txt = String(val || '').trim().toLowerCase();
+  if (!txt || txt === 'nan' || txt === 'pending ref') {
+    return '__pending__';
+  }
+  return txt;
 }
 
 function doGet(e) {
@@ -157,6 +222,9 @@ function doGet(e) {
       const gross = cleanNumber_(pick(row, ['GROSS VALUE', 'GROSS', 'TOTAL']));
       if (!dateStr && !company && !invoiceNo && gross === null) continue;
 
+      const rawDueDays = pick(row, ['DUE DAYS', 'AGING']);
+      const dueDaysNum = cleanNumber_(rawDueDays);
+
       rows.push({
         rowNumber: r + 1,
         date: dateStr,
@@ -180,7 +248,7 @@ function doGet(e) {
         dueOrNotDue: String(
           pick(row, ['DUE OR NOT DUE', 'DUE/NOT DUE', 'STATUS']) || '',
         ).trim(),
-        dueDays: cleanNumber_(pick(row, ['DUE DAYS', 'AGING'])) || 0,
+        dueDays: dueDaysNum !== null ? dueDaysNum : 0,
       });
     }
 
@@ -218,6 +286,99 @@ function rowObjectToArray_(obj) {
   ];
 }
 
+function findInvoiceRow_(sheet, headers, tz, criteria) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return { rowNum: -1, error: 'Sheet has no data rows.' };
+
+  const invCol = findCol_(headers, ['INVOICE NO', 'INVOICE NUMBER', 'INV NO']);
+  if (invCol === -1) {
+    return { rowNum: -1, error: 'INVOICE NO column not found in sheet.' };
+  }
+  const dateCol = findCol_(headers, ['DATE', 'INVOICE DATE']);
+  const poCol = findCol_(headers, ['PO NUMBERS', 'PO NUMBER', 'PO NO']);
+  const grossCol = findCol_(headers, ['GROSS VALUE', 'GROSS', 'TOTAL']);
+
+  const targetInvKeys = [];
+  if (criteria.invoiceNo !== undefined && criteria.invoiceNo !== null) {
+    targetInvKeys.push(normalizeInvKey_(criteria.invoiceNo));
+  }
+  if (criteria.rawInvoiceNo !== undefined && criteria.rawInvoiceNo !== null) {
+    const rawKey = normalizeInvKey_(criteria.rawInvoiceNo);
+    if (targetInvKeys.indexOf(rawKey) === -1) targetInvKeys.push(rawKey);
+  }
+
+  const targetDate = formatDateValue_(criteria.date || '', tz);
+  const targetPo = String(criteria.poNumber || '').trim().toLowerCase();
+  const targetGross = cleanNumber_(criteria.grossValue);
+
+  const lastCol = headers.length;
+  const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+
+  function rowMatchesInv(row) {
+    const cellInv = normalizeInvKey_(row[invCol]);
+    return targetInvKeys.indexOf(cellInv) !== -1;
+  }
+
+  // 1. Direct O(1) verified rowNumber lookup when provided
+  const hintRow = Number(criteria.rowNumber);
+  if (hintRow >= 2 && hintRow <= lastRow) {
+    const hintData = data[hintRow - 2];
+    if (rowMatchesInv(hintData)) {
+      const hintDate = dateCol !== -1 ? formatDateValue_(hintData[dateCol], tz) : '';
+      if (!targetDate || !hintDate || hintDate === targetDate) {
+        return { rowNum: hintRow };
+      }
+    }
+  }
+
+  // 2. Scored scan with tie-breaking for Pending Ref / same-date rows
+  let bestExactDateRow = -1;
+  let uniqueInvMatchRow = -1;
+  let uniqueInvMatchCount = 0;
+
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+    if (!rowMatchesInv(row)) continue;
+
+    const rowNum = i + 2;
+    const cellDate = dateCol !== -1 ? formatDateValue_(row[dateCol], tz) : '';
+    const dateMatches = !targetDate || !cellDate || cellDate === targetDate;
+
+    if (dateMatches) {
+      const cellPo = poCol !== -1 ? String(row[poCol] || '').trim().toLowerCase() : '';
+      const cellGross = grossCol !== -1 ? cleanNumber_(row[grossCol]) : null;
+      const poMatches = targetPo && cellPo && cellPo === targetPo;
+      const grossMatches =
+        targetGross !== null && cellGross !== null && Math.abs(cellGross - targetGross) <= 0.5;
+
+      if (poMatches && grossMatches) {
+        return { rowNum: rowNum };
+      }
+      if ((poMatches || grossMatches) && bestExactDateRow === -1) {
+        bestExactDateRow = rowNum;
+      } else if (bestExactDateRow === -1) {
+        bestExactDateRow = rowNum;
+      }
+    }
+
+    uniqueInvMatchRow = rowNum;
+    uniqueInvMatchCount += 1;
+  }
+
+  if (bestExactDateRow !== -1) {
+    return { rowNum: bestExactDateRow };
+  }
+
+  const hasNonPendingKey = targetInvKeys.some(function (k) {
+    return k !== '__pending__' && k !== '';
+  });
+  if (hasNonPendingKey && uniqueInvMatchCount === 1) {
+    return { rowNum: uniqueInvMatchRow };
+  }
+
+  return { rowNum: -1, error: 'Matching invoice row not found in Google Sheet.' };
+}
+
 function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
@@ -229,6 +390,7 @@ function doPost(e) {
 
     const sheet = getTargetSheet_();
     const action = body.action || 'appendInvoice';
+    const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
 
     if (action === 'syncAll') {
       const incoming = Array.isArray(body.rows) ? body.rows : [];
@@ -260,105 +422,117 @@ function doPost(e) {
     }
 
     if (action === 'updateStatus') {
-      const targetInvNo = String(body.invoiceNo || '').trim().toLowerCase();
-      const targetDate = String(body.date || '').trim();
       const lastRow = sheet.getLastRow();
       const lastCol = Math.max(HEADERS.length, sheet.getLastColumn());
       if (lastRow < 2) {
+        if (body.row) {
+          if (lastRow === 0) setupSheetHeaders();
+          sheet.appendRow(rowObjectToArray_(body.row));
+          return jsonOut_({
+            ok: true,
+            action: 'updateStatus',
+            upserted: true,
+            updatedRow: sheet.getLastRow(),
+          });
+        }
         return jsonOut_({ ok: false, error: 'Sheet has no data rows to update.' });
       }
 
       const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(normalizeHeader_);
-      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
-      const invCol = headers.indexOf('INVOICE NO');
-      const dateCol = headers.indexOf('DATE');
-      const recCol = headers.indexOf('PAYMENT RECEIVED');
-      const recDateCol = headers.indexOf('PAYMENT RECEIVED DATE');
-      const dueCol = headers.indexOf('DUE OR NOT DUE');
-      const daysCol = headers.indexOf('DUE DAYS');
+      const found = findInvoiceRow_(sheet, headers, tz, {
+        rowNumber: body.rowNumber,
+        invoiceNo: body.invoiceNo,
+        rawInvoiceNo: body.rawInvoiceNo,
+        date: body.date,
+        poNumber: body.poNumber,
+        grossValue: body.grossValue,
+      });
 
-      if (invCol === -1) {
-        return jsonOut_({ ok: false, error: 'INVOICE NO column not found in sheet.' });
-      }
-
-      const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
-      for (let i = 0; i < data.length; i++) {
-        const cellInv = String(data[i][invCol] || '').trim().toLowerCase();
-        const cellDate = dateCol !== -1 ? formatDateValue_(data[i][dateCol], tz) : '';
-        if (cellInv === targetInvNo && (!targetDate || !cellDate || cellDate === targetDate)) {
-          const rowNum = i + 2;
-          if (recCol !== -1) {
-            sheet
-              .getRange(rowNum, recCol + 1)
-              .setValue(body.paymentReceived === null || body.paymentReceived === undefined ? '' : body.paymentReceived);
-          }
-          if (recDateCol !== -1) {
-            sheet.getRange(rowNum, recDateCol + 1).setValue(body.paymentReceivedDate || '');
-          }
-          if (dueCol !== -1) {
-            sheet.getRange(rowNum, dueCol + 1).setValue(body.dueOrNotDue || '');
-          }
-          if (daysCol !== -1 && body.dueDays !== undefined) {
-            sheet.getRange(rowNum, daysCol + 1).setValue(body.dueDays);
-          }
+      if (found.rowNum === -1) {
+        if (body.row) {
+          sheet.appendRow(rowObjectToArray_(body.row));
           return jsonOut_({
             ok: true,
             action: 'updateStatus',
-            updatedRow: rowNum,
+            upserted: true,
+            updatedRow: sheet.getLastRow(),
           });
         }
+        return jsonOut_({ ok: false, error: found.error });
       }
 
+      const recCol = findCol_(headers, ['PAYMENT RECEIVED', 'RECEIVED']);
+      const recDateCol = findCol_(headers, ['PAYMENT RECEIVED DATE', 'RECEIVED DATE']);
+      const dueCol = findCol_(headers, ['DUE OR NOT DUE', 'DUE/NOT DUE', 'STATUS']);
+      const daysCol = findCol_(headers, ['DUE DAYS', 'AGING']);
+      const rowNum = found.rowNum;
+
+      if (recCol !== -1) {
+        sheet
+          .getRange(rowNum, recCol + 1)
+          .setValue(body.paymentReceived === null || body.paymentReceived === undefined ? '' : body.paymentReceived);
+      }
+      if (recDateCol !== -1) {
+        sheet.getRange(rowNum, recDateCol + 1).setValue(body.paymentReceivedDate || '');
+      }
+      if (dueCol !== -1) {
+        sheet.getRange(rowNum, dueCol + 1).setValue(body.dueOrNotDue || '');
+      }
+      if (daysCol !== -1 && body.dueDays !== undefined) {
+        sheet.getRange(rowNum, daysCol + 1).setValue(body.dueDays);
+      }
       return jsonOut_({
-        ok: false,
-        error: 'Matching invoice row not found in Google Sheet.',
+        ok: true,
+        action: 'updateStatus',
+        updatedRow: rowNum,
       });
     }
 
     if (action === 'updateInvoice') {
-      const targetInvNo = String(body.oldInvoiceNo || (body.row && body.row.invoiceNo) || '')
-        .trim()
-        .toLowerCase();
-      const targetDate = String(body.oldDate || (body.row && body.row.date) || '').trim();
       const lastRow = sheet.getLastRow();
       const lastCol = Math.max(HEADERS.length, sheet.getLastColumn());
+      const rowPayload = body.row || {};
       if (lastRow < 2) {
-        return jsonOut_({ ok: false, error: 'Sheet has no data rows to update.' });
+        if (lastRow === 0) setupSheetHeaders();
+        sheet.appendRow(rowObjectToArray_(rowPayload));
+        return jsonOut_({
+          ok: true,
+          action: 'updateInvoice',
+          upserted: true,
+          updatedRow: sheet.getLastRow(),
+        });
       }
 
       const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(normalizeHeader_);
-      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
-      const invCol = headers.indexOf('INVOICE NO');
-      const dateCol = headers.indexOf('DATE');
-      if (invCol === -1) {
-        return jsonOut_({ ok: false, error: 'INVOICE NO column not found in sheet.' });
+      const found = findInvoiceRow_(sheet, headers, tz, {
+        rowNumber: body.rowNumber,
+        invoiceNo: body.oldInvoiceNo || rowPayload.invoiceNo,
+        rawInvoiceNo: body.oldRawInvoiceNo || rowPayload.invoiceNo,
+        date: body.oldDate || rowPayload.date,
+        poNumber: body.oldPoNumber || rowPayload.poNumber,
+        grossValue: body.oldGrossValue !== undefined ? body.oldGrossValue : rowPayload.grossValue,
+      });
+
+      if (found.rowNum === -1) {
+        sheet.appendRow(rowObjectToArray_(rowPayload));
+        return jsonOut_({
+          ok: true,
+          action: 'updateInvoice',
+          upserted: true,
+          updatedRow: sheet.getLastRow(),
+        });
       }
 
-      const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
-      for (let i = 0; i < data.length; i++) {
-        const cellInv = String(data[i][invCol] || '').trim().toLowerCase();
-        const cellDate = dateCol !== -1 ? formatDateValue_(data[i][dateCol], tz) : '';
-        if (cellInv === targetInvNo && (!targetDate || !cellDate || cellDate === targetDate)) {
-          const rowNum = i + 2;
-          const rowValues = rowObjectToArray_(body.row || {});
-          sheet.getRange(rowNum, 1, 1, HEADERS.length).setValues([rowValues]);
-          return jsonOut_({
-            ok: true,
-            action: 'updateInvoice',
-            updatedRow: rowNum,
-          });
-        }
-      }
-
+      const rowValues = rowObjectToArray_(rowPayload);
+      sheet.getRange(found.rowNum, 1, 1, HEADERS.length).setValues([rowValues]);
       return jsonOut_({
-        ok: false,
-        error: 'Matching invoice row not found in Google Sheet.',
+        ok: true,
+        action: 'updateInvoice',
+        updatedRow: found.rowNum,
       });
     }
 
     if (action === 'deleteInvoice') {
-      const targetInvNo = String(body.invoiceNo || '').trim().toLowerCase();
-      const targetDate = String(body.date || '').trim();
       const lastRow = sheet.getLastRow();
       const lastCol = Math.max(HEADERS.length, sheet.getLastColumn());
       if (lastRow < 2) {
@@ -366,31 +540,24 @@ function doPost(e) {
       }
 
       const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(normalizeHeader_);
-      const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || 'Asia/Kolkata';
-      const invCol = headers.indexOf('INVOICE NO');
-      const dateCol = headers.indexOf('DATE');
-      if (invCol === -1) {
-        return jsonOut_({ ok: false, error: 'INVOICE NO column not found in sheet.' });
+      const found = findInvoiceRow_(sheet, headers, tz, {
+        rowNumber: body.rowNumber,
+        invoiceNo: body.invoiceNo,
+        rawInvoiceNo: body.rawInvoiceNo,
+        date: body.date,
+        poNumber: body.poNumber,
+        grossValue: body.grossValue,
+      });
+
+      if (found.rowNum === -1) {
+        return jsonOut_({ ok: false, error: found.error });
       }
 
-      const data = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
-      for (let i = 0; i < data.length; i++) {
-        const cellInv = String(data[i][invCol] || '').trim().toLowerCase();
-        const cellDate = dateCol !== -1 ? formatDateValue_(data[i][dateCol], tz) : '';
-        if (cellInv === targetInvNo && (!targetDate || !cellDate || cellDate === targetDate)) {
-          const rowNum = i + 2;
-          sheet.deleteRow(rowNum);
-          return jsonOut_({
-            ok: true,
-            action: 'deleteInvoice',
-            deletedRow: rowNum,
-          });
-        }
-      }
-
+      sheet.deleteRow(found.rowNum);
       return jsonOut_({
-        ok: false,
-        error: 'Matching invoice row not found in Google Sheet.',
+        ok: true,
+        action: 'deleteInvoice',
+        deletedRow: found.rowNum,
       });
     }
 

@@ -1054,6 +1054,7 @@ const RAW_PART_5: RawInvoiceTuple[] = [
 
 export interface InvoiceRecord {
   id: string;
+  sheetRowNumber?: number;
   date: string;
   companyIndex: number;
   companyName?: string;

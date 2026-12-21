@@ -11,6 +11,7 @@ import {
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Trash2,
   TrendingUp,
@@ -53,6 +54,10 @@ interface InvoicesViewProps {
   taxRates?: TaxRates;
   isCustomized: boolean;
   onResetData: () => void;
+  sheetConfigured?: boolean;
+  sheetSyncPending?: boolean;
+  isSyncingSheet?: boolean;
+  onSyncSheet?: () => void;
 }
 
 interface ColumnDef {
@@ -147,6 +152,10 @@ export function InvoicesView({
   taxRates = DEFAULT_SETTINGS,
   isCustomized,
   onResetData,
+  sheetConfigured = false,
+  sheetSyncPending = false,
+  isSyncingSheet = false,
+  onSyncSheet,
 }: InvoicesViewProps) {
   const [sortKey, setSortKey] = useState<InvoiceSortKey>('date');
   const [sortDir, setSortDir] = useState<SortDirection>('desc');
@@ -359,6 +368,36 @@ export function InvoicesView({
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export CSV
             </button>
+
+            {sheetConfigured && onSyncSheet && (
+              <button
+                type="button"
+                disabled={isSyncingSheet}
+                onClick={onSyncSheet}
+                title={
+                  sheetSyncPending
+                    ? 'Pending local changes — click to push & sync with Google Sheet'
+                    : 'Pull latest rows from Google Sheet'
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                  sheetSyncPending
+                    ? 'border-amber-500/35 bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200'
+                    : 'border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${isSyncingSheet ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {isSyncingSheet
+                    ? 'Syncing...'
+                    : sheetSyncPending
+                      ? 'Retry Sheet Sync'
+                      : 'Sync Sheet'}
+                </span>
+              </button>
+            )}
 
             {isCustomized && (
               <button
