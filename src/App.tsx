@@ -1252,6 +1252,23 @@ export default function App() {
       setActiveTab(landing);
       window.location.hash = TAB_HASHES[landing];
       setIsLoggingIn(false);
+
+      // Refresh live Google Sheet data right after login on any system
+      checkBackendSheetStatus().then((ok) => {
+        if (!ok || loadPendingSheetSync()) return;
+        pullFromGoogleSheet()
+          .then((res) => {
+            if (res.records.length === 0) return;
+            saveInvoicesCache(res.records);
+            invoicesRef.current = res.records;
+            setInvoices(res.records);
+            setIsCustomized(true);
+            markSheetClean();
+          })
+          .catch(() => {
+            // keep cached dataset if Sheet is temporarily unreachable
+          });
+      });
     }, 1200);
   }
 
