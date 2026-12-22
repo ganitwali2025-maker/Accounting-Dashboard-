@@ -188,7 +188,7 @@ const NAV_SECTIONS: NavSectionMeta[] = [
     title: 'Customer Management',
     icon: Database,
     items: [
-      { id: 'clients', label: 'Vendor & Customer', icon: Users },
+      { id: 'clients', label: 'Vendor Account', icon: Users },
       { id: 'companies', label: 'Company Group', icon: Building2 },
     ],
   },
@@ -394,45 +394,19 @@ function SplitSidebarContent({
       )}
 
       <div className="relative z-10 flex flex-col h-full py-4 text-white">
-        {/* Top Crisp Vector Brand Header (Left-Aligned, Clean HD) */}
+        {/* Top Crisp Brand Header (Left-Aligned, Clean HD) */}
         <button
           type="button"
           onClick={() => onSelectTab(firstAccessibleTab)}
           aria-label="DataOrbit Home — Complete Data Solutions"
-          className={`w-full px-1.5 pt-1 pb-4 flex items-center justify-start gap-2.5 text-left cursor-pointer group ${
-            onCloseMobile ? 'pr-9' : ''
-          }`}
+          className={`w-full px-1.5 pt-1 pb-4 flex items-center justify-start gap-2.5 text-left cursor-pointer group ${onCloseMobile ? 'pr-9' : ''
+            }`}
         >
-          <svg
-            viewBox="0 0 48 48"
-            className="w-[42px] h-[42px] shrink-0 transition-transform group-hover:scale-[1.03]"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect
-              x="2"
-              y="2"
-              width="44"
-              height="44"
-              rx="10"
-              stroke="rgba(255,255,255,0.28)"
-              strokeWidth="1.4"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M12.5 11H23.5C31.8 11 36.2 16 36.2 24C36.2 32 31.8 37 23.5 37H12.5V11ZM17.6 15.6V32.4H23.1C28.3 32.4 31.1 29.1 31.1 24C31.1 18.9 28.3 15.6 23.1 15.6H17.6Z"
-              fill="#FFFFFF"
-            />
-            <rect x="16" y="25.5" width="3.1" height="5.8" rx="0.7" fill="#0284C7" />
-            <rect x="20.1" y="23" width="3.1" height="8.3" rx="0.7" fill="#0EA5E9" />
-            <rect x="24.2" y="20" width="3.1" height="11.3" rx="0.7" fill="#38BDF8" />
-            <rect x="28.3" y="16.5" width="3.1" height="14.8" rx="0.7" fill="#7DD3FC" />
-            <path
-              d="M11.8 25.5C9.2 34.8 22.8 37.8 36.4 17.5L39.2 19.6L40.4 11.4L32.4 14.3L34.7 16.1C22.4 33.2 13 31 13.6 24.4L11.8 25.5Z"
-              fill="#F2C744"
-            />
-          </svg>
+          <img
+            src="/dataorbit-logo.png?v=4"
+            alt="DataOrbit"
+            className="h-[68px] w-auto -my-2 object-contain shrink-0 transition-transform group-hover:scale-[1.03] select-none"
+          />
 
           <span className="w-[1.5px] h-9 bg-white/80 shrink-0" aria-hidden="true" />
 
@@ -458,19 +432,17 @@ function SplitSidebarContent({
                 type="button"
                 onClick={() => onSelectTab('dashboard')}
                 aria-current={isDashboardActive ? 'page' : undefined}
-                className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
-                  isDashboardActive
+                className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isDashboardActive
                     ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
                     : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
-                }`}
+                  }`}
               >
                 <DashboardIcon
                   strokeWidth={isDashboardActive ? 2.15 : 1.75}
-                  className={`w-4 h-4 shrink-0 ${
-                    isDashboardActive
+                  className={`w-4 h-4 shrink-0 ${isDashboardActive
                       ? 'text-[#1d173d]'
                       : 'text-white/70 group-hover:text-white'
-                  }`}
+                    }`}
                   aria-hidden="true"
                 />
                 <span className="truncate">{DASHBOARD_NAV_ITEM.label}</span>
@@ -493,24 +465,22 @@ function SplitSidebarContent({
                     onClick={() => onToggleSection(section.id)}
                     aria-expanded={isExpanded}
                     aria-controls={panelId}
-                    className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${
-                      isOuterYellowActive
+                    className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isOuterYellowActive
                         ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
                         : showHighlight
                           ? 'text-white font-bold'
                           : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
-                    }`}
+                      }`}
                   >
                     <span className="flex items-center gap-3 min-w-0 flex-1">
                       <SectionIcon
                         strokeWidth={showHighlight ? 2.1 : 1.75}
-                        className={`w-4 h-4 shrink-0 ${
-                          isOuterYellowActive
+                        className={`w-4 h-4 shrink-0 ${isOuterYellowActive
                             ? 'text-[#1d173d]'
                             : showHighlight
                               ? 'text-[#f2c744]'
                               : 'text-white/70 group-hover:text-white'
-                        }`}
+                          }`}
                         aria-hidden="true"
                       />
                       <span className="leading-[1.25] break-words">{section.title}</span>
@@ -528,11 +498,10 @@ function SplitSidebarContent({
                     role="region"
                     aria-label={`${section.title} submenu`}
                     aria-hidden={!isExpanded}
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isExpanded
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isExpanded
                         ? 'grid-rows-[1fr] opacity-100'
                         : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                    }`}
+                      }`}
                   >
                     <div className="overflow-hidden">
                       <div className="mx-1.5 mt-1 mb-1.5 p-1.5 rounded-[4px] bg-white shadow-sm flex flex-col gap-0.5">
@@ -545,20 +514,18 @@ function SplitSidebarContent({
                               tabIndex={isExpanded ? 0 : -1}
                               onClick={() => onSelectTab(id)}
                               aria-current={active ? 'page' : undefined}
-                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 text-[12px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${
-                                active
+                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 text-[12px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${active
                                   ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
                                   : 'text-[#334155] hover:text-[#2c1372] hover:bg-[#f3f0ff] font-medium'
-                              }`}
+                                }`}
                             >
                               <span className="flex items-center gap-2 min-w-0 flex-1">
                                 <SubIcon
                                   strokeWidth={active ? 2.1 : 1.8}
-                                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                                    active
+                                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${active
                                       ? 'text-[#1d173d]'
                                       : 'text-[#64748b] group-hover:text-[#361888]'
-                                  }`}
+                                    }`}
                                   aria-hidden="true"
                                 />
                                 <span className="leading-[1.25] text-left break-words">{label}</span>
@@ -577,12 +544,25 @@ function SplitSidebarContent({
                 </div>
               );
             })}
+
+            <button
+              type="button"
+              onClick={onLogout}
+              className="group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] text-white/75 font-medium hover:text-white hover:bg-black/12 transition-all duration-150 cursor-pointer"
+            >
+              <LogOut
+                strokeWidth={1.75}
+                className="w-4 h-4 text-white/70 group-hover:text-white shrink-0 transition-colors"
+                aria-hidden="true"
+              />
+              <span>Sign Out</span>
+            </button>
           </div>
         </nav>
 
-        {/* Bottom App Developer Info Card + Sign Out */}
-        <div className="mt-auto px-1.5 pt-2 flex flex-col gap-2">
-          <div className="rounded-[4px] bg-black/18 border border-white/10 p-3.5 flex flex-col gap-1.5">
+        {/* Bottom App Developer Info */}
+        <div className="mt-auto px-1.5 pt-2 flex flex-col items-start gap-2">
+          <div className="w-full py-1 flex flex-col items-start text-left gap-1.5">
             <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#f2c744] leading-none">
               App Developer
             </div>
@@ -606,18 +586,6 @@ function SplitSidebarContent({
               </span>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="group w-full px-3 py-2 flex items-center gap-3 rounded-[4px] text-[13px] font-medium text-white/80 hover:text-white hover:bg-black/15 transition-colors cursor-pointer"
-          >
-            <LogOut
-              className="w-4 h-4 text-white/70 group-hover:text-white shrink-0 transition-colors"
-              aria-hidden="true"
-            />
-            <span>Sign Out</span>
-          </button>
         </div>
       </div>
     </>
@@ -643,6 +611,8 @@ export default function App() {
   const [loginPassword, setLoginPassword] = useState<string>('');
   const [loginShowPassword, setLoginShowPassword] = useState<boolean>(false);
   const [loginError, setLoginError] = useState<string>('');
+  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
+  const loginTimerRef = useRef<number | null>(null);
   const [accessNotice, setAccessNotice] = useState<string>('');
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [activeTab, setActiveTab] = useState<NavTab>(() => parseTabFromHash());
@@ -658,6 +628,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [fyMenuOpen, setFyMenuOpen] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [activeLedgerParty, setActiveLedgerParty] = useState<string | null>(null);
   const [sheetToast, setSheetToast] = useState<{
     tone: 'ok' | 'err';
     text: string;
@@ -1256,30 +1227,111 @@ export default function App() {
 
   function handleSignInSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isLoggingIn) return;
     setLoginError('');
     const result = authenticateUser(users, loginUserId, loginPassword);
     if ('error' in result) {
       setLoginError(result.error);
       return;
     }
-    const updatedUsers = recordUserLogin(users, result.user.id);
-    persistUsers(updatedUsers);
-    const nextSession: AuthSession = {
-      status: 'authenticated',
-      id: result.user.id,
-    };
-    setAuthSession(nextSession);
-    saveAuthSession(nextSession);
-    setLoginPassword('');
-    const landing = getDefaultTabForUser(result.user);
-    setActiveTab(landing);
-    window.location.hash = TAB_HASHES[landing];
+    setIsLoggingIn(true);
+    if (loginTimerRef.current) {
+      window.clearTimeout(loginTimerRef.current);
+    }
+    loginTimerRef.current = window.setTimeout(() => {
+      const updatedUsers = recordUserLogin(users, result.user.id);
+      persistUsers(updatedUsers);
+      const nextSession: AuthSession = {
+        status: 'authenticated',
+        id: result.user.id,
+      };
+      setAuthSession(nextSession);
+      saveAuthSession(nextSession);
+      setLoginPassword('');
+      const landing = getDefaultTabForUser(result.user);
+      setActiveTab(landing);
+      window.location.hash = TAB_HASHES[landing];
+      setIsLoggingIn(false);
+    }, 1200);
   }
+
+  useEffect(() => {
+    return () => {
+      if (loginTimerRef.current) {
+        window.clearTimeout(loginTimerRef.current);
+      }
+    };
+  }, []);
 
   const showDefaultAdminHint = useMemo(
     () => isUsingDefaultAdminPassword(users),
     [users],
   );
+
+  if (isLoggingIn) {
+    return (
+      <div
+        className="min-h-screen w-full flex flex-col items-center justify-center p-6 text-white select-none relative overflow-hidden"
+        style={{
+          background:
+            'linear-gradient(150deg, #140536 0%, #2a0e68 55%, #1a0645 100%)',
+        }}
+      >
+        <style>{`
+          @keyframes dataorbitSpinCW {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+          @keyframes dataorbitSpinCCW {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+          }
+          @keyframes dataorbitLoadBar {
+            0% { width: 8%; }
+            60% { width: 78%; }
+            100% { width: 100%; }
+          }
+          .dataorbit-ring-cw {
+            animation: dataorbitSpinCW 1.4s linear infinite;
+          }
+          .dataorbit-ring-ccw {
+            animation: dataorbitSpinCCW 2s linear infinite;
+          }
+          .dataorbit-load-bar {
+            animation: dataorbitLoadBar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          }
+        `}</style>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute w-96 h-96 rounded-full bg-[#f5b82e]/15 blur-3xl"
+        />
+        <div className="relative flex items-center justify-center w-32 h-32">
+          <div className="dataorbit-ring-cw absolute inset-0 rounded-full border-[3px] border-transparent border-t-[#f5b82e] border-r-[#f5b82e]/40" />
+          <div className="dataorbit-ring-ccw absolute inset-2.5 rounded-full border-[2.5px] border-transparent border-b-[#c4b5fd] border-l-[#c4b5fd]/40" />
+          <div className="w-20 h-20 rounded-2xl bg-[#1b0747] border border-white/15 shadow-2xl flex items-center justify-center p-2.5">
+            <img
+              src="/dataorbit-logo.png?v=4"
+              alt="DataOrbit"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 text-center relative z-10">
+          <div className="text-[22px] font-extrabold tracking-tight text-white">
+            DataOrbit
+          </div>
+          <div className="mt-1 text-[13px] font-medium text-white/75">
+            Loading your workspace...
+          </div>
+        </div>
+
+        <div className="mt-5 w-56 h-1.5 rounded-full bg-white/15 overflow-hidden relative z-10">
+          <div className="dataorbit-load-bar h-full rounded-full bg-gradient-to-r from-[#f5b82e] to-[#fde047]" />
+        </div>
+      </div>
+    );
+  }
 
   if (!currentUser || authSession.status === 'signed_out') {
     return (
@@ -1359,17 +1411,15 @@ export default function App() {
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`flex-1 flex flex-col min-h-0 ${
-            effectiveTab === 'dashboard'
+          className={`flex-1 flex flex-col min-h-0 ${effectiveTab === 'dashboard'
               ? 'px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-4 lg:overflow-hidden'
               : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6 lg:overflow-y-auto'
-          }`}
+            }`}
         >
           {/* Wefha-Style Top Header Inside Inner Frame */}
           <header
-            className={`shrink-0 flex flex-wrap items-center justify-between gap-3 text-[var(--ink)] ${
-              effectiveTab === 'dashboard' ? 'mb-3' : 'mb-5'
-            }`}
+            className={`shrink-0 flex flex-wrap items-center justify-between gap-3 text-[var(--ink)] ${effectiveTab === 'dashboard' ? 'mb-3' : 'mb-5'
+              }`}
           >
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -1387,7 +1437,9 @@ export default function App() {
               </span>
 
               <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-[-0.02em] text-[var(--ink)] truncate">
-                {activeNavItem.label}
+                {effectiveTab === 'clients' && activeLedgerParty
+                  ? `${activeNavItem.label} - ${activeLedgerParty}`
+                  : activeNavItem.label}
               </h1>
             </div>
 
@@ -1520,11 +1572,10 @@ export default function App() {
           {sheetToast && (
             <div
               role="status"
-              className={`mb-4 px-4 py-2 rounded-[4px] border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${
-                sheetToast.tone === 'err'
+              className={`mb-4 px-4 py-2 rounded-[4px] border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${sheetToast.tone === 'err'
                   ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
                   : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              }`}
+                }`}
             >
               <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{sheetToast.text}</span>
@@ -1644,6 +1695,7 @@ export default function App() {
               onFYChange={setSelectedFY}
               onOpenClientInvoices={handleOpenCompanyInvoices}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+              onLedgerPartyChange={setActiveLedgerParty}
               customClients={customClients}
               onCreateClient={handleCreateClient}
             />
@@ -1665,13 +1717,13 @@ export default function App() {
               idManagement={
                 canAccessTab(currentUser, 'users')
                   ? {
-                      users,
-                      currentUser,
-                      onCreateUser: handleCreateUser,
-                      onUpdateUser: handleUpdateUser,
-                      onDeleteUser: handleDeleteUser,
-                      onSwitchToLogin: (prefillId) => handleLogout(prefillId),
-                    }
+                    users,
+                    currentUser,
+                    onCreateUser: handleCreateUser,
+                    onUpdateUser: handleUpdateUser,
+                    onDeleteUser: handleDeleteUser,
+                    onSwitchToLogin: (prefillId) => handleLogout(prefillId),
+                  }
                   : undefined
               }
             />

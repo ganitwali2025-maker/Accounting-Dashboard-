@@ -20,9 +20,9 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   },
   {
     id: 'clients',
-    label: 'Vendor & Customer',
+    label: 'Vendor Account',
     section: 'Customer Management',
-    description: 'Vendor & customer profiles, collections & directory',
+    description: 'Vendor account profiles, collections & directory',
     hash: '#/client',
   },
   {

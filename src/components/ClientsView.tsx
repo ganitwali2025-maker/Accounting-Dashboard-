@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Bookmark,
@@ -40,6 +40,7 @@ interface ClientsViewProps {
   onFYChange: (fy: string) => void;
   onOpenClientInvoices: (companyIndex: number) => void;
   onSelectInvoice?: (inv: InvoiceRecord) => void;
+  onLedgerPartyChange?: (partyName: string | null) => void;
   customClients?: ClientProfile[];
   onCreateClient?: (
     input: CreateClientInput,
@@ -273,6 +274,7 @@ export function ClientsView({
   onFYChange,
   onOpenClientInvoices,
   onSelectInvoice,
+  onLedgerPartyChange,
   customClients = [],
   onCreateClient,
 }: ClientsViewProps) {
@@ -310,6 +312,20 @@ export function ClientsView({
     }
     return map;
   }, [customClients]);
+
+  useEffect(() => {
+    if (!onLedgerPartyChange) return;
+    if (ledgerCompanyIdx === null) {
+      onLedgerPartyChange(null);
+      return;
+    }
+    const profile = profileByCompanyIdx.get(ledgerCompanyIdx);
+    const partyName = profile?.name || getCompanyName(ledgerCompanyIdx);
+    onLedgerPartyChange(partyName);
+    return () => {
+      onLedgerPartyChange(null);
+    };
+  }, [ledgerCompanyIdx, profileByCompanyIdx, onLedgerPartyChange]);
 
   const allClients = useMemo(
     () =>
