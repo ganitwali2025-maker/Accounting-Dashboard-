@@ -788,8 +788,8 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    document.title = settings.organizationName;
-  }, [settings.organizationName]);
+    document.title = 'DataOrbit – Complete Data Solutions';
+  }, []);
 
   // Close open drawers/menus on Escape or outside click
   useEffect(() => {
