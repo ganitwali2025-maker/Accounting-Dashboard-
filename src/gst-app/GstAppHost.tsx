@@ -1,4 +1,5 @@
 import './styles/gst-scoped.css';
+import './styles/gst-compact.css';
 import React, { Component, ErrorInfo, ReactNode, Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { useGstStore } from './hooks/useGstStore';
 import { initAutoSyncRetryListener } from './services/registerService';
@@ -203,7 +204,7 @@ export function GstAppHost({ activeTab }: GstAppHostProps) {
   }, [handleBackToGroup, refreshInvoices]);
 
   return (
-    <div>
+    <div className="gst-host-wrap">
       {/* Strictly Scoped GST APP Root */}
       <div className="gst-section-scope">
         <GstErrorBoundary>

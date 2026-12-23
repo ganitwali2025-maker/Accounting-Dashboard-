@@ -1811,14 +1811,19 @@ export default function App() {
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`flex-1 flex flex-col min-h-0 lg:overflow-y-auto ${effectiveTab === 'dashboard'
-            ? 'px-4 pt-3 pb-4 sm:px-6 sm:pt-4 sm:pb-6'
-            : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6'
+          className={`flex-1 flex flex-col min-h-0 ${isGstTab
+            ? 'gst-main-compact px-3 pt-2 pb-2 lg:overflow-hidden'
+            : `lg:overflow-y-auto ${effectiveTab === 'dashboard'
+              ? 'px-4 pt-3 pb-4 sm:px-6 sm:pt-4 sm:pb-6'
+              : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6'
+            }`
             }`}
         >
           {/* Wefha-Style Top Header Inside Inner Frame */}
           <header
-            className={`shrink-0 flex flex-wrap items-center justify-between gap-3 text-[var(--ink)] ${effectiveTab === 'dashboard' ? 'mb-3' : 'mb-5'
+            className={`shrink-0 flex flex-wrap items-center justify-between text-[var(--ink)] ${isGstTab
+              ? 'gst-header-compact gap-2 mb-2'
+              : `gap-3 ${effectiveTab === 'dashboard' ? 'mb-3' : 'mb-5'}`
               }`}
           >
             <div className="flex items-center gap-3 min-w-0">

@@ -3,6 +3,7 @@ import { fmtVal, dmySlash, inr, pp } from '../utils/gstFormat';
 import { updateQueryParams } from '../utils/router';
 import { syncModuleToSheets } from '../services/sheetSync';
 import { HeadingSearchBar } from './HeadingTemplate';
+import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 const ItcImportModal = lazy(() => import('./ItcImportModal'));
 import {
@@ -557,68 +558,12 @@ export default function ItcRegisterView({ showToast, fy, setFy, month, setMonth 
   return (
     <section id="v-g1">
       {/* 5 KPI Cards Grid */}
-      <div className="gstr1-kpis-grid">
-        <div className="gstr1-kpi-card">
-          <div className="gstr1-kpi-top">
-            <div className="gstr1-kpi-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-            </div>
-          </div>
-          <div className="gstr1-kpi-label">Total Basic</div>
-          <div className="gstr1-kpi-val">{inr(totalBasic / 100)}</div>
-        </div>
-
-        <div className="gstr1-kpi-card">
-          <div className="gstr1-kpi-top">
-            <div className="gstr1-kpi-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-              </svg>
-            </div>
-          </div>
-          <div className="gstr1-kpi-label">Total IGST</div>
-          <div className="gstr1-kpi-val">{inr(totalIgst / 100)}</div>
-        </div>
-
-        <div className="gstr1-kpi-card">
-          <div className="gstr1-kpi-top">
-            <div className="gstr1-kpi-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="3" y1="21" x2="21" y2="21"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-            </div>
-          </div>
-          <div className="gstr1-kpi-label">Total CGST</div>
-          <div className="gstr1-kpi-val">{inr(totalCgst / 100)}</div>
-        </div>
-
-        <div className="gstr1-kpi-card">
-          <div className="gstr1-kpi-top">
-            <div className="gstr1-kpi-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </div>
-          </div>
-          <div className="gstr1-kpi-label">Total SGST</div>
-          <div className="gstr1-kpi-val">{inr(totalSgst / 100)}</div>
-        </div>
-
-        <div className="gstr1-kpi-card">
-          <div className="gstr1-kpi-top">
-            <div className="gstr1-kpi-icon">
-              <span style={{ fontSize: '16px', fontWeight: 700 }}>₹</span>
-            </div>
-          </div>
-          <div className="gstr1-kpi-label">Total Tax</div>
-          <div className="gstr1-kpi-val">{inr(totalTax / 100)}</div>
-        </div>
+      <div className="po-kpi-grid po-kpi-grid-5">
+        <PoKpiCard tone="sage" title="Total Basic" value={inr(totalBasic / 100)} />
+        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} />
+        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} />
+        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} />
+        <PoKpiCard tone="blue" title="Total Tax" value={inr(totalTax / 100)} />
       </div>
 
       <div className="card gstr1-card">

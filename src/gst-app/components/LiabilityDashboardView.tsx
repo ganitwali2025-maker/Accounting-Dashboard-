@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { inr } from '../utils/gstFormat';
 import { MonthlyStats, ViewType } from '../types/gst';
+import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 interface LiabilityDashboardViewProps {
   month: string;
@@ -325,80 +326,33 @@ export default function LiabilityDashboardView({
       <div className="liab-bento-shell">
         {/* LEFT MAIN COLUMN */}
         <div className="liab-bento-main">
-          {/* 1. Four Compact KPI Cards */}
-          <div className="liab-bento-kpis">
-            <div className="card liab-mini-kpi">
-              <div className="liab-mini-head">
-                <span className="liab-mini-icon" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                  </svg>
-                </span>
-                <span className="liab-mini-title">Output Liability</span>
-              </div>
-              <b className="liab-mini-val">{inr(totalLiab)}</b>
-              <div className="liab-mini-foot">
-                <span className={`liab-delta-pill ${liabDelta.up ? 'is-up' : 'is-down'}`}>
-                  {liabDelta.up ? '▲' : '▼'} {liabDelta.label}
-                </span>
-                <span className="liab-mini-sub">vs last month</span>
-              </div>
-            </div>
-
-            <div className="card liab-mini-kpi">
-              <div className="liab-mini-head">
-                <span className="liab-mini-icon" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                    <polyline points="22 4 12 14.01 9 11.01" />
-                  </svg>
-                </span>
-                <span className="liab-mini-title">ITC Adjusted</span>
-              </div>
-              <b className="liab-mini-val">{inr(itcAdjusted)}</b>
-              <div className="liab-mini-foot">
-                <span className="liab-delta-pill is-up">▲ {itcCoverPct}%</span>
-                <span className="liab-mini-sub">covered by credit</span>
-              </div>
-            </div>
-
-            <div className="card liab-mini-kpi">
-              <div className="liab-mini-head">
-                <span className="liab-mini-icon" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <rect x="2" y="5" width="20" height="14" rx="2" />
-                    <line x1="2" y1="10" x2="22" y2="10" />
-                  </svg>
-                </span>
-                <span className="liab-mini-title">Cash Payable</span>
-              </div>
-              <b className="liab-mini-val">{inr(cashPayable)}</b>
-              <div className="liab-mini-foot">
-                <span className={`liab-delta-pill ${cashDelta.up ? 'is-up' : 'is-down'}`}>
-                  {cashPayable === 0 ? '▲ 0%' : `${cashDelta.up ? '▼' : '▲'} ${cashDelta.label}`}
-                </span>
-                <span className="liab-mini-sub">challan payable</span>
-              </div>
-            </div>
-
-            <div className="card liab-mini-kpi">
-              <div className="liab-mini-head">
-                <span className="liab-mini-icon" aria-hidden="true">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M3 3v18h18" />
-                    <path d="m19 9-5 5-4-4-3 3" />
-                  </svg>
-                </span>
-                <span className="liab-mini-title">Carry Forward</span>
-              </div>
-              <b className="liab-mini-val">{inr(itcCarryForward)}</b>
-              <div className="liab-mini-foot">
-                <span className={`liab-delta-pill ${itcCarryForward > 0 ? 'is-up' : 'is-down'}`}>
-                  {itcCarryForward > 0 ? '▲ Surplus' : '● Nil'}
-                </span>
-                <span className="liab-mini-sub">closing balance</span>
-              </div>
-            </div>
+          {/* 1. Four Compact PO-Style KPI Cards */}
+          <div className="po-kpi-grid po-kpi-grid-4">
+            <PoKpiCard
+              tone="sage"
+              title="Output Liability"
+              value={inr(totalLiab)}
+              sub={`${liabDelta.up ? '▲' : '▼'} ${liabDelta.label} · vs last month`}
+            />
+            <PoKpiCard
+              tone="blue"
+              title="ITC Adjusted"
+              value={inr(itcAdjusted)}
+              sub={`▲ ${itcCoverPct}% · covered by credit`}
+            />
+            <PoKpiCard
+              tone="rose"
+              valueTone={cashPayable > 0 ? 'rose' : 'ink'}
+              title="Cash Payable"
+              value={inr(cashPayable)}
+              sub={`${cashPayable === 0 ? '▲ 0%' : `${cashDelta.up ? '▼' : '▲'} ${cashDelta.label}`} · challan payable`}
+            />
+            <PoKpiCard
+              tone="honey"
+              title="Carry Forward"
+              value={inr(itcCarryForward)}
+              sub={`${itcCarryForward > 0 ? '▲ Surplus' : '● Nil'} · closing balance`}
+            />
           </div>
 
           {/* 2. Middle Two Charts: Liability Analytics + Coverage Target */}

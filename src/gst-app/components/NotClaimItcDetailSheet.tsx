@@ -8,6 +8,7 @@ import { cleanStr, cleanInv, useLiveReconciliation, round2 } from '../services/r
 import { isWorkingMonthLocked, GST_LOCK_CHANGED_EVENT } from '../services/lockService';
 import { saveRegisterRow, REGISTER_TABS } from '../services/registerService';
 import { getDefaultRegistersSync, ensureDefaultRegistersLoaded } from '../data/defaultRegistersLoader';
+import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 interface NotClaimItcDetailSheetProps {
   onBack: () => void;
@@ -518,123 +519,21 @@ export default function NotClaimItcDetailSheet({
 
   return (
     <section className="detail-sheet-page" style={{ padding: '4px 0 24px 0' }}>
-      {/* 1. Unified Single Header & Metrics Template */}
-      <div
-        style={{
-          background: 'var(--panel)',
-          border: '1.5px solid var(--border)',
-          padding: '12px 20px',
-          marginBottom: '14px',
-          borderRadius: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '20px',
-          flexWrap: 'wrap'
-        }}
-      >
-        {/* Left: Title & Working Month info */}
-        <div style={{ minWidth: '220px', borderRight: '1.5px solid #e2e8f0', paddingRight: '20px' }}>
-          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#241a3d', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
-            Not Claim / Not Match ITC – Follow up with Supplier
-          </h2>
-          <div style={{ fontSize: '12px', color: '#64748b', marginTop: '3px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-            {filteredItems.length} invoices | Working Month: {workingMonth}
-          </div>
-        </div>
-
-        {/* Right: 4 Metrics in single row */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flex: 1,
-            gap: '16px',
-            minWidth: '520px'
-          }}
-        >
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Invoices At Risk
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: 800, color: '#7F1D1D', marginTop: '3px' }}>
-              {syncResult.notClaimCount}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Taxable At Risk
-            </div>
-            <div style={{ fontSize: '19px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
-              ₹{formatInr(summaryValues.taxable)}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Total ITC At Risk
-            </div>
-            <div style={{ fontSize: '21px', fontWeight: 800, color: '#7F1D1D', marginTop: '3px' }}>
-              ₹{formatInr(syncResult.notClaimTotalItc)}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Suppliers At Risk
-            </div>
-            <div style={{ fontSize: '22px', fontWeight: 800, color: '#241a3d', marginTop: '3px' }}>
-              {syncResult.supplierRiskSummary.length}
-            </div>
-          </div>
-        </div>
+      {/* 1. 4 PO-Style Summary KPI Cards */}
+      <div className="po-kpi-grid po-kpi-grid-4">
+        <PoKpiCard tone="rose" valueTone="rose" title="Invoices At Risk" value={syncResult.notClaimCount} />
+        <PoKpiCard tone="sage" title="Taxable At Risk" value={`₹${formatInr(summaryValues.taxable)}`} />
+        <PoKpiCard tone="rose" valueTone="rose" title="Total ITC At Risk" value={`₹${formatInr(syncResult.notClaimTotalItc)}`} />
+        <PoKpiCard tone="blue" title="Suppliers At Risk" value={syncResult.supplierRiskSummary.length} />
       </div>
 
       {/* 3. 5 Summary Metric Boxes */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: '10px',
-          marginBottom: '16px'
-        }}
-      >
-        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>Taxable Value</div>
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
-            ₹{formatInr(summaryValues.taxable)}
-          </div>
-        </div>
-
-        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>IGST at Risk</div>
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
-            ₹{formatInr(summaryValues.igst)}
-          </div>
-        </div>
-
-        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>CGST at Risk</div>
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
-            ₹{formatInr(summaryValues.cgst)}
-          </div>
-        </div>
-
-        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>SGST at Risk</div>
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
-            ₹{formatInr(summaryValues.sgst)}
-          </div>
-        </div>
-
-        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
-          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>Total ITC at Risk</div>
-          <div style={{ fontSize: '16px', fontWeight: 800, color: '#7F1D1D', marginTop: '4px' }}>
-            ₹{formatInr(summaryValues.totalTax)}
-          </div>
-        </div>
+      <div className="po-kpi-grid po-kpi-grid-5">
+        <PoKpiCard tone="sage" title="Taxable Value" value={`₹${formatInr(summaryValues.taxable)}`} />
+        <PoKpiCard tone="blue" title="IGST at Risk" value={`₹${formatInr(summaryValues.igst)}`} />
+        <PoKpiCard tone="honey" title="CGST at Risk" value={`₹${formatInr(summaryValues.cgst)}`} />
+        <PoKpiCard tone="rose" title="SGST at Risk" value={`₹${formatInr(summaryValues.sgst)}`} />
+        <PoKpiCard tone="rose" valueTone="rose" title="Total ITC at Risk" value={`₹${formatInr(summaryValues.totalTax)}`} />
       </div>
 
       {/* 4. Main Not Claim Table Card Container with Controls & Table */}
