@@ -1,4 +1,5 @@
 import './styles/gst-scoped.css';
+import './styles/po-kpi-card.css';
 import React, { Component, ErrorInfo, ReactNode, Suspense, lazy, useCallback, useEffect, useMemo } from 'react';
 import { useGstStore } from './hooks/useGstStore';
 import { initAutoSyncRetryListener } from './services/registerService';

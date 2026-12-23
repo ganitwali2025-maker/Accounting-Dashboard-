@@ -29,6 +29,7 @@ import {
   getOutstandingForInvoice,
 } from '../utils/invoiceMetrics.ts';
 import { canAccessModule, type UserAccount } from '../utils/userAccess.ts';
+import { PoKpiCard, type PoKpiTone, type PoKpiValueTone } from './ui/PoKpiCard.tsx';
 
 interface DataOrbitHomeViewProps {
   currentUser: UserAccount;
@@ -525,62 +526,56 @@ export function DataOrbitHomeView({
           <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--mut)] px-0.5">
             PayTrack Summary
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Total Sales</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-[var(--ink)]">
-                {formatINR(paytrackMetrics.totalSales)}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">
-                {scopedInvoices.length} invoices
-              </div>
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <PoKpiCard
+              tone="sage"
+              title="Total Sales"
+              value={formatINR(paytrackMetrics.totalSales)}
+              sub={`${scopedInvoices.length} invoices`}
+            />
 
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Payment Received</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-emerald-700 dark:text-emerald-400">
-                {formatINR(paytrackMetrics.paymentReceived)}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">Collected</div>
-            </div>
+            <PoKpiCard
+              tone="blue"
+              valueTone="sage"
+              title="Payment Received"
+              value={formatINR(paytrackMetrics.paymentReceived)}
+              sub="Collected"
+            />
 
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Outstanding</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-[var(--accent)]">
-                {formatINR(paytrackMetrics.outstanding)}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">Pending receivable</div>
-            </div>
+            <PoKpiCard
+              tone="honey"
+              valueTone="blue"
+              title="Outstanding"
+              value={formatINR(paytrackMetrics.outstanding)}
+              sub="Pending receivable"
+            />
 
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Overdue</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-rose-600 dark:text-rose-400">
-                {formatINR(paytrackMetrics.overdue)}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">
-                {paytrackMetrics.overdueCount} due bills
-              </div>
-            </div>
+            <PoKpiCard
+              tone="rose"
+              valueTone="rose"
+              title="Overdue"
+              value={formatINR(paytrackMetrics.overdue)}
+              sub={`${paytrackMetrics.overdueCount} due bills`}
+            />
 
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Retention Pending</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-[var(--ink)]">
-                {formatINR(paytrackMetrics.retentionPending)}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">No retention entries</div>
-            </div>
+            <PoKpiCard
+              tone="sage"
+              title="Retention Pending"
+              value={formatINR(paytrackMetrics.retentionPending)}
+              sub="No retention entries"
+            />
 
-            <div className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-[var(--mut)]">BG/FD Expiring</div>
-              <div className="mt-1.5 text-[18px] font-num font-extrabold text-amber-700 dark:text-amber-400">
-                {paytrackMetrics.bgExpiringCount}
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--mut)]">
-                {paytrackMetrics.bgExpiringCount > 0
+            <PoKpiCard
+              tone="honey"
+              valueTone="honey"
+              title="BG/FD Expiring"
+              value={paytrackMetrics.bgExpiringCount}
+              sub={
+                paytrackMetrics.bgExpiringCount > 0
                   ? `${formatINR(paytrackMetrics.bgExpiringAmount)} (60d)`
-                  : 'None in 60 days'}
-              </div>
-            </div>
+                  : 'None in 60 days'
+              }
+            />
           </div>
         </section>
       )}
@@ -591,49 +586,56 @@ export function DataOrbitHomeView({
           <div className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--mut)] px-0.5">
             GST Summary
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-            {[
-              {
-                label: 'GSTR-1 Sales',
-                value: formatINR(gstSummary.g1Sales),
-                sub: `${gstSummary.g1Count} outward bills`,
-              },
-              {
-                label: 'GST Liability',
-                value: formatINR(gstSummary.outputTax),
-                sub: 'Output + RCM tax',
-              },
-              {
-                label: 'ITC as per Books',
-                value: formatINR(gstSummary.booksItc),
-                sub: `${gstSummary.itcCount} purchase bills`,
-              },
-              {
-                label: 'ITC as per GSTR-2B',
-                value: formatINR(gstSummary.g2bItc),
-                sub: `${gstSummary.g2bCount} 2B statements`,
-              },
-              {
-                label: 'ITC Difference',
-                value: formatINR(Math.abs(gstSummary.diffItc)),
-                sub: `${gstSummary.matchRate}% 2B match rate`,
-              },
-              {
-                label: 'Net GST Payable',
-                value: formatINR(gstSummary.netPayable),
-                sub: 'After ITC offset',
-              },
-            ].map((card) => (
-              <div
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {(
+              [
+                {
+                  label: 'GSTR-1 Sales',
+                  value: formatINR(gstSummary.g1Sales),
+                  sub: `${gstSummary.g1Count} outward bills`,
+                  tone: 'sage' as PoKpiTone,
+                },
+                {
+                  label: 'GST Liability',
+                  value: formatINR(gstSummary.outputTax),
+                  sub: 'Output + RCM tax',
+                  tone: 'blue' as PoKpiTone,
+                },
+                {
+                  label: 'ITC as per Books',
+                  value: formatINR(gstSummary.booksItc),
+                  sub: `${gstSummary.itcCount} purchase bills`,
+                  tone: 'honey' as PoKpiTone,
+                },
+                {
+                  label: 'ITC as per GSTR-2B',
+                  value: formatINR(gstSummary.g2bItc),
+                  sub: `${gstSummary.g2bCount} 2B statements`,
+                  tone: 'sage' as PoKpiTone,
+                },
+                {
+                  label: 'ITC Difference',
+                  value: formatINR(Math.abs(gstSummary.diffItc)),
+                  sub: `${gstSummary.matchRate}% 2B match rate`,
+                  tone: 'rose' as PoKpiTone,
+                  valueTone: (Math.abs(gstSummary.diffItc) > 0.5 ? 'rose' : 'ink') as PoKpiValueTone,
+                },
+                {
+                  label: 'Net GST Payable',
+                  value: formatINR(gstSummary.netPayable),
+                  sub: 'After ITC offset',
+                  tone: 'blue' as PoKpiTone,
+                },
+              ]
+            ).map((card) => (
+              <PoKpiCard
                 key={card.label}
-                className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-3.5 shadow-xs"
-              >
-                <div className="text-[11px] font-bold text-[var(--mut)]">{card.label}</div>
-                <div className="mt-1.5 text-[18px] font-num font-extrabold text-[var(--ink)]">
-                  {card.value}
-                </div>
-                <div className="mt-1 text-[11px] text-[var(--mut)]">{card.sub}</div>
-              </div>
+                tone={card.tone}
+                valueTone={card.valueTone}
+                title={card.label}
+                value={card.value}
+                sub={card.sub}
+              />
             ))}
           </div>
         </section>

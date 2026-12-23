@@ -1,0 +1,168 @@
+/* Shared PO Register KPI Card Styles inside .gst-section-scope (exact PoEntryView parity) */
+.gst-section-scope .po-kpi-grid {
+  display: grid !important;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+.gst-section-scope .po-kpi-grid-2,
+.gst-section-scope .po-kpi-grid-4,
+.gst-section-scope .po-kpi-grid-5,
+.gst-section-scope .po-kpi-grid-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .gst-section-scope .po-kpi-grid-5,
+  .gst-section-scope .po-kpi-grid-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .gst-section-scope .po-kpi-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .gst-section-scope .po-kpi-grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .gst-section-scope .po-kpi-grid-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+body .gst-section-scope .po-kpi-card,
+body .gst-section-scope button.po-kpi-card,
+body .gst-section-scope #v-overview button.po-kpi-card {
+  background: var(--po-panel, #f5f7fb) !important;
+  border: 1px solid var(--bd, #d4dce9) !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  width: 100%;
+  min-width: 0;
+  transform: none !important;
+  transition: border-color 0.15s ease !important;
+}
+
+body .gst-section-scope button.po-kpi-card:hover,
+body .gst-section-scope #v-overview button.po-kpi-card:hover {
+  border-color: var(--accent-border) !important;
+  transform: none !important;
+}
+
+.gst-section-scope .po-kpi-head {
+  padding: 6px 16px !important;
+  font-size: 10.5px !important;
+  line-height: 16px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--bd, #d4dce9) 70%, transparent) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.gst-section-scope .po-kpi-head.is-sage {
+  background: var(--po-pastel-sage-bg, #e0f2fe) !important;
+  color: var(--po-pastel-sage-fg, #0369a1) !important;
+}
+
+.gst-section-scope .po-kpi-head.is-blue {
+  background: var(--po-pastel-blue-bg, #ebe6fc) !important;
+  color: var(--po-pastel-blue-fg, #2c1372) !important;
+}
+
+.gst-section-scope .po-kpi-head.is-honey {
+  background: var(--po-pastel-honey-bg, #fef3c7) !important;
+  color: var(--po-pastel-honey-fg, #b45309) !important;
+}
+
+.gst-section-scope .po-kpi-head.is-rose {
+  background: var(--po-pastel-rose-bg, #ffe4e6) !important;
+  color: var(--po-pastel-rose-fg, #be123c) !important;
+}
+
+.gst-section-scope .po-kpi-body {
+  padding: 12px 16px 16px !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.gst-section-scope .po-kpi-val {
+  font-size: 22px !important;
+  line-height: 30px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--po-ink, #0f172a) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gst-section-scope .po-kpi-val.is-rose {
+  color: var(--po-pastel-rose-fg, #be123c) !important;
+}
+
+.gst-section-scope .po-kpi-val.is-sage {
+  color: var(--po-pastel-sage-fg, #0369a1) !important;
+}
+
+.gst-section-scope .po-kpi-val.is-blue {
+  color: var(--po-pastel-blue-fg, #2c1372) !important;
+}
+
+.gst-section-scope .po-kpi-val.is-honey {
+  color: var(--po-pastel-honey-fg, #b45309) !important;
+}
+
+.gst-section-scope .po-kpi-sub {
+  font-size: 10.5px !important;
+  line-height: 15px !important;
+  color: var(--mut, #606f85) !important;
+  margin-top: 2px !important;
+}
+
+.gst-section-scope .po-kpi-sub .itc-mini-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  margin-top: 0 !important;
+  width: 100%;
+  flex-wrap: nowrap !important;
+}
+
+.gst-section-scope .po-kpi-sub .itc-delta-text {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.gst-section-scope .po-kpi-sub .itc-details-link {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--mut, #606f85) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow: none !important;
+}
+
+.gst-section-scope .itc-bento-kpi-grid {
+  align-content: start !important;
+}

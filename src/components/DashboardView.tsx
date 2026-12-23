@@ -1,12 +1,6 @@
 import { useId, useMemo, useState } from 'react';
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  IndianRupee,
-  MoreHorizontal,
-} from 'lucide-react';
+import { ArrowUpRight, MoreHorizontal } from 'lucide-react';
+import { PoKpiCard, type PoKpiTone, type PoKpiValueTone } from './ui/PoKpiCard.tsx';
 import type { InvoiceRecord } from '../data/invoicesData.ts';
 import type { ClientProfile } from '../utils/clientDirectory.ts';
 import {
@@ -768,40 +762,37 @@ export function DashboardView({
     label: string;
     value: string;
     note: string;
-    noteTone: string;
-    icon: typeof IndianRupee;
+    tone: PoKpiTone;
+    valueTone?: PoKpiValueTone;
     onClick: () => void;
   }> = [
       {
         label: 'Gross Billed',
         value: formatINR(kpis.totalGross),
         note: `${formatFYShort(selectedFY)} Total`,
-        noteTone: 'text-emerald-600',
-        icon: IndianRupee,
+        tone: 'sage',
         onClick: () => onNavigate('invoices'),
       },
       {
         label: 'Total Collected',
         value: formatINR(kpis.totalReceived),
         note: `${kpis.collectionPct}% Settled`,
-        noteTone: 'text-emerald-600',
-        icon: CheckCircle2,
+        tone: 'blue',
         onClick: () => onNavigate('received'),
       },
       {
         label: 'Pending Due',
         value: formatINR(kpis.totalOutstanding),
         note: dueCount > 0 ? `${dueCount} Open Bills` : 'All Settled',
-        noteTone: dueCount > 0 ? 'text-rose-600' : 'text-emerald-600',
-        icon: Clock,
+        tone: 'rose',
+        valueTone: dueCount > 0 ? 'rose' : 'ink',
         onClick: () => onNavigate('payments'),
       },
       {
         label: 'Invoices Raised',
         value: formatNumberIN(kpis.invoiceCount),
         note: 'Sale A/C Ledger',
-        noteTone: 'text-[var(--mut)]',
-        icon: CreditCard,
+        tone: 'honey',
         onClick: () => onNavigate('invoices'),
       },
     ];
@@ -820,43 +811,30 @@ export function DashboardView({
 
       {/* Row 1: 2x2 Mini KPI Cards (Left) + Total Billing Overview (Center) + Collection Rate Gauge (Right) */}
       <div className="shrink-0 grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch min-w-0">
-        {/* Left 4 cols: 2x2 Crisp White KPI Cards */}
+        {/* Left 4 cols: 2x2 PO-Style KPI Cards */}
         <section
           aria-label="Key financial metrics"
           className="xl:col-span-4 grid grid-cols-2 gap-3 min-w-0"
         >
-          {miniCards.map((card) => {
-            const CardIcon = card.icon;
-            return (
-              <button
-                key={card.label}
-                type="button"
-                onClick={card.onClick}
-                className="group bg-[var(--panel)] border border-[var(--bd)] hover:border-[var(--accent-border)] rounded-[4px] p-3.5 sm:p-4 text-left flex flex-col justify-between gap-2 transition-all cursor-pointer"
-              >
-                <div className="flex items-start justify-between gap-2 min-w-0">
-                  <span className="text-[11.5px] font-semibold text-[var(--mut)] leading-snug">
-                    {card.label}
-                  </span>
-                  <span className="w-7 h-7 rounded-[4px] bg-[var(--surf)] border border-[var(--bd)] text-[var(--ink2)] grid place-items-center shrink-0 group-hover:text-[var(--accent)] transition-colors">
-                    <CardIcon className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
-                  </span>
-                </div>
-
-                <div className="text-[19px] sm:text-[21px] font-extrabold font-num tracking-[-0.025em] text-[var(--ink)] leading-tight truncate">
-                  {card.value}
-                </div>
-
-                <div className="flex items-center justify-between gap-1.5 text-[10.5px] font-semibold min-w-0">
-                  <span className={`truncate ${card.noteTone}`}>{card.note}</span>
-                  <span className="inline-flex items-center gap-0.5 text-[var(--mut)] group-hover:text-[var(--ink)] shrink-0">
+          {miniCards.map((card) => (
+            <PoKpiCard
+              key={card.label}
+              tone={card.tone}
+              valueTone={card.valueTone}
+              title={card.label}
+              value={card.value}
+              onClick={card.onClick}
+              sub={
+                <span className="inline-flex items-center justify-between w-full gap-1.5">
+                  <span className="truncate">{card.note}</span>
+                  <span className="inline-flex items-center gap-0.5 shrink-0 font-semibold">
                     Details
                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                   </span>
-                </div>
-              </button>
-            );
-          })}
+                </span>
+              }
+            />
+          ))}
         </section>
 
         {/* Center 4 cols: Payment Received Rate Semicircle Gauge */}
