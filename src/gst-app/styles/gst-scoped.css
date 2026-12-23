@@ -11877,7 +11877,7 @@ html[data-theme="rosewood"] .gst-section-scope {
   transition: background-color 0.14s ease;
 }
 
-.gst-section-scope table tbody tr:not(.reco-row-not-match):hover > td {
+.gst-section-scope table tbody tr:not(.reco-row-not-match):hover>td {
   background-color: var(--hov) !important;
 }
 
@@ -11899,4 +11899,95 @@ html[data-theme="rosewood"] .gst-section-scope {
   border-top: 2px solid var(--accent-border) !important;
   border-bottom: none !important;
   vertical-align: middle !important;
+}
+
+/* Combined Rectangular HD KPI & Total Cards (Pastel Top Accent + Pastel Icon Tile) */
+.gst-section-scope .gstr1-kpi-card,
+.gst-section-scope .reco-kpi-card,
+.gst-section-scope .detail-kpi-card,
+.gst-section-scope .itc-mini-kpi,
+.gst-section-scope .liab-mini-kpi,
+.gst-section-scope .g1-bento-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px !important;
+  border: 1px solid var(--bd) !important;
+  border-top-width: 3px !important;
+  background: var(--panel) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+1),
+.gst-section-scope .reco-kpi-card:nth-child(6n+1),
+.gst-section-scope .detail-kpi-card:nth-child(4n+1),
+.gst-section-scope .itc-mini-kpi:nth-child(4n+1),
+.gst-section-scope .liab-mini-kpi:nth-child(4n+1) {
+  border-top-color: var(--chart-blue, #3b168f) !important;
+  background: linear-gradient(180deg, var(--pastel-blue-bg) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+2),
+.gst-section-scope .reco-kpi-card:nth-child(6n+2),
+.gst-section-scope .detail-kpi-card:nth-child(4n+2),
+.gst-section-scope .itc-mini-kpi:nth-child(4n+2),
+.gst-section-scope .liab-mini-kpi:nth-child(4n+2) {
+  border-top-color: var(--chart-sage, #15803d) !important;
+  background: linear-gradient(180deg, var(--pastel-sage-bg) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+3),
+.gst-section-scope .reco-kpi-card:nth-child(6n+3),
+.gst-section-scope .detail-kpi-card:nth-child(4n+3),
+.gst-section-scope .itc-mini-kpi:nth-child(4n+3),
+.gst-section-scope .liab-mini-kpi:nth-child(4n+3) {
+  border-top-color: var(--chart-honey, #d97706) !important;
+  background: linear-gradient(180deg, var(--pastel-honey-bg) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+4),
+.gst-section-scope .reco-kpi-card:nth-child(6n+4),
+.gst-section-scope .detail-kpi-card:nth-child(4n+4),
+.gst-section-scope .itc-mini-kpi:nth-child(4n+4),
+.gst-section-scope .liab-mini-kpi:nth-child(4n+4) {
+  border-top-color: var(--chart-rose, #be123c) !important;
+  background: linear-gradient(180deg, var(--pastel-rose-bg) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+5),
+.gst-section-scope .reco-kpi-card:nth-child(6n+5) {
+  border-top-color: var(--accent, #3b168f) !important;
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .reco-kpi-card:nth-child(6n+6) {
+  border-top-color: #c2410c !important;
+  background: linear-gradient(180deg, var(--pastel-honey-bg) 0%, var(--panel) 48%) !important;
+}
+
+.gst-section-scope .gstr1-kpi-icon,
+.gst-section-scope .gstr1-icon-badge,
+.gst-section-scope .reco-icon-badge {
+  border-radius: 4px !important;
+  background: var(--pastel-blue-bg) !important;
+  color: var(--pastel-blue-fg) !important;
+  border: 1px solid var(--bd) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+2) .gstr1-kpi-icon {
+  background: var(--pastel-sage-bg) !important;
+  color: var(--pastel-sage-fg) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+3) .gstr1-kpi-icon {
+  background: var(--pastel-honey-bg) !important;
+  color: var(--pastel-honey-fg) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+4) .gstr1-kpi-icon {
+  background: var(--pastel-rose-bg) !important;
+  color: var(--pastel-rose-fg) !important;
+}
+
+.gst-section-scope .gstr1-kpi-card:nth-child(5n+5) .gstr1-kpi-icon {
+  background: var(--accent-soft) !important;
+  color: var(--accent-soft-fg) !important;
 }
