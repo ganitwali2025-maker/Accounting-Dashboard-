@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { InvoiceRecord, MonthlyStats, ViewType } from '../types/gst';
 import { dmy, fm, inr } from '../utils/gstFormat';
 import { updateQueryParams } from '../utils/router';
-import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 interface DashboardOverviewViewProps {
   fy: string;
@@ -174,37 +173,51 @@ export default function DashboardOverviewView({
 
   return (
     <section id="v-overview" className="wf-ov-page">
-      {/* Row 1: 4 PO-Register Style KPI Cards */}
-      <div className="po-kpi-grid po-kpi-grid-4">
-        <PoKpiCard
-          tone="sage"
-          title="Output Liability"
-          value={inr(totalLiab)}
-          sub={`${matchRate}% 2B match · ${month === 'ALL' ? fy : month}`}
-          onClick={() => setView('liab')}
-        />
-        <PoKpiCard
-          tone="rose"
-          valueTone={cashPayable > 0 ? 'rose' : 'ink'}
-          title="Net Cash Payable"
-          value={inr(cashPayable)}
-          sub="After eligible ITC offset"
-          onClick={() => setView('liab')}
-        />
-        <PoKpiCard
-          tone="honey"
-          title="Eligible Input ITC"
-          value={inr(totalItc)}
-          sub="Books & GSTR-2B credit"
-          onClick={() => setView('itc')}
-        />
-        <PoKpiCard
-          tone="blue"
-          title="ITC Utilised"
-          value={inr(itcAdjusted)}
-          sub={`${coveragePct}% liability coverage`}
-          onClick={() => setView('steps')}
-        />
+      {/* Row 1: 4 Pastel-Header KPI Cards */}
+      <div className="wf-kpi-grid">
+        <button type="button" className="wf-kpi-card" onClick={() => setView('liab')}>
+          <div className="wf-kpi-head is-sage">
+            <span>Output Liability</span>
+            <span className="wf-kpi-dot is-sage" />
+          </div>
+          <div className="wf-kpi-body">
+            <strong>{inr(totalLiab)}</strong>
+            <small>{matchRate}% 2B match · {month === 'ALL' ? fy : month}</small>
+          </div>
+        </button>
+
+        <button type="button" className="wf-kpi-card" onClick={() => setView('liab')}>
+          <div className="wf-kpi-head is-rose">
+            <span>Net Cash Payable</span>
+            <span className="wf-kpi-dot is-rose" />
+          </div>
+          <div className="wf-kpi-body">
+            <strong>{inr(cashPayable)}</strong>
+            <small>After eligible ITC offset</small>
+          </div>
+        </button>
+
+        <button type="button" className="wf-kpi-card" onClick={() => setView('itc')}>
+          <div className="wf-kpi-head is-honey">
+            <span>Eligible Input ITC</span>
+            <span className="wf-kpi-dot is-honey" />
+          </div>
+          <div className="wf-kpi-body">
+            <strong>{inr(totalItc)}</strong>
+            <small>Books &amp; GSTR-2B credit</small>
+          </div>
+        </button>
+
+        <button type="button" className="wf-kpi-card" onClick={() => setView('steps')}>
+          <div className="wf-kpi-head is-blue">
+            <span>ITC Utilised</span>
+            <span className="wf-kpi-dot is-blue" />
+          </div>
+          <div className="wf-kpi-body">
+            <strong>{inr(itcAdjusted)}</strong>
+            <small>{coveragePct}% liability coverage</small>
+          </div>
+        </button>
       </div>
 
       {/* Row 2: 3 Pastel Chart Panels */}

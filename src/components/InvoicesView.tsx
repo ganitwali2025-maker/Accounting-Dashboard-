@@ -2,19 +2,23 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  Box,
   CheckCircle2,
+  Clock,
+  CreditCard,
   Download,
   Filter,
+  Package,
   Pencil,
   Plus,
   RotateCcw,
   Trash2,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { COMPANIES, type InvoiceRecord } from '../data/invoicesData.ts';
 import { DEFAULT_SETTINGS, type TaxRates } from '../utils/appSettings.ts';
 import { EditInvoiceModal } from './EditInvoiceModal.tsx';
-import { PoKpiCard } from './ui/PoKpiCard.tsx';
 import {
   filterInvoices,
   formatDateIN,
@@ -77,6 +81,57 @@ const SALE_SHEET_COLUMNS: ColumnDef[] = [
   { key: 'status', label: 'DUE OR NOT DUE' },
   { key: 'dueDays', label: 'DUE DAYS', align: 'right' },
 ];
+
+function StatCard({
+  label,
+  value,
+  sub,
+  badge,
+  badgeTone = 'mint',
+  icon: Icon,
+  iconBg,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  badge: string;
+  badgeTone?: 'mint' | 'rose';
+  icon: typeof Package;
+  iconBg: string;
+}) {
+  return (
+    <div className="bg-[var(--panel)] border border-[var(--bd)] rounded-[4px] p-4 flex flex-col justify-between gap-3 shadow-xs">
+      <div className="flex items-start gap-3">
+        <span
+          className={`w-10 h-10 rounded-[4px] grid place-items-center shrink-0 ${iconBg}`}
+        >
+          <Icon className="w-4.5 h-4.5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[11.5px] font-medium text-[var(--mut)] truncate">
+            {label}
+          </div>
+          <div className="mt-0.5 text-[21px] font-bold font-num tracking-tight text-[var(--ink)] leading-tight">
+            {value}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-[var(--mut)] truncate">{sub}</span>
+        <span
+          className={`px-2 py-0.5 rounded-md font-semibold font-num shrink-0 ${
+            badgeTone === 'rose'
+              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+          }`}
+        >
+          {badge}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function InvoicesView({
   invoices,
@@ -195,31 +250,39 @@ export function InvoicesView({
   return (
     <div className="animate-panel-in flex flex-col gap-3.5 min-h-0 lg:flex-1">
       {/* Top 4 Summary Cards */}
-      <div className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <PoKpiCard
-          tone="sage"
-          title="Total Invoices"
+      <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <StatCard
+          label="Total Invoices"
           value={formatNumberIN(baseScoped.length)}
-          sub={`${formatFYShort(selectedFY)} · ${formatNumberIN(statusCounts.paid)} paid`}
+          sub={formatFYShort(selectedFY)}
+          badge={`${formatNumberIN(statusCounts.paid)} paid`}
+          icon={Box}
+          iconBg="bg-[#ffede5] text-[#ea580c] dark:bg-orange-500/20 dark:text-orange-300"
         />
-        <PoKpiCard
-          tone="blue"
-          title="Gross Revenue"
+        <StatCard
+          label="Gross Revenue"
           value={formatINR(totals.gross)}
-          sub={`GST ${formatINR(totals.gst)} · ${totals.collectionPct}% settled`}
+          sub={`GST ${formatINR(totals.gst)}`}
+          badge={`${totals.collectionPct}% settled`}
+          icon={TrendingUp}
+          iconBg="bg-[#e6f0ff] text-[#2563eb] dark:bg-blue-500/20 dark:text-blue-300"
         />
-        <PoKpiCard
-          tone="honey"
-          title="Payment Received"
+        <StatCard
+          label="Payment Received"
           value={formatINR(totals.received)}
-          sub={`Total settled amount · ${formatNumberIN(totals.qty)} qty`}
+          sub="Total settled amount"
+          badge={`${formatNumberIN(totals.qty)} qty`}
+          icon={CreditCard}
+          iconBg="bg-[#efe9fe] text-[#7c3aed] dark:bg-violet-500/20 dark:text-violet-300"
         />
-        <PoKpiCard
-          tone="rose"
-          valueTone={statusCounts.due > 0 ? 'rose' : 'ink'}
-          title="Pending Receivables"
+        <StatCard
+          label="Pending Receivables"
           value={formatINR(totals.outstanding)}
-          sub={`Open & overdue bills · ${statusCounts.due} due`}
+          sub="Open & overdue bills"
+          badge={`${statusCounts.due} due`}
+          badgeTone={statusCounts.due > 0 ? 'rose' : 'mint'}
+          icon={Clock}
+          iconBg="bg-[#fef3c7] text-[#d97706] dark:bg-amber-500/20 dark:text-amber-300"
         />
       </div>
 

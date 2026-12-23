@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { inr } from '../utils/gstFormat';
 import { MonthlyStats, ViewType } from '../types/gst';
-import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 interface ItcDashboardViewProps {
   month: string;
@@ -173,65 +172,98 @@ export default function ItcDashboardView({
     <section id="v-itc" className="itc-bento-page">
       {/* TOP ROW: 2x2 KPI Grid | Bar Chart Overview | Semi-Circle Match Rate Gauge */}
       <div className="itc-bento-top-grid">
-        {/* LEFT: 2x2 PO-Style KPI Cards */}
-        <div className="itc-bento-kpi-grid po-kpi-grid po-kpi-grid-2">
-          <PoKpiCard
-            tone="sage"
-            title="ITC Available"
-            value={inr(totalItc)}
-            sub={
-              <span className="itc-mini-foot">
-                <span className="itc-delta-text is-up">{itcDeltaPct} vs Last Month</span>
-                <button type="button" className="itc-details-link" onClick={() => setView?.('g2b')}>
-                  Details ↗
-                </button>
+        {/* LEFT: 2x2 KPI Cards */}
+        <div className="itc-bento-kpi-grid">
+          <div className="card itc-mini-kpi">
+            <div className="itc-mini-top">
+              <span className="itc-mini-label">ITC Available</span>
+              <span className="itc-mini-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
               </span>
-            }
-          />
-          <PoKpiCard
-            tone="blue"
-            title="ITC Utilised"
-            value={inr(itcAdjusted)}
-            sub={
-              <span className="itc-mini-foot">
-                <span className="itc-delta-text is-up">{usedSharePct}% Adjusted</span>
-                <button type="button" className="itc-details-link" onClick={() => setView?.('itc-reg')}>
-                  Details ↗
-                </button>
+            </div>
+            <div className="itc-mini-val">{inr(totalItc)}</div>
+            <div className="itc-mini-foot">
+              <span className="itc-delta-text is-up">{itcDeltaPct} vs Last Month</span>
+              <button
+                type="button"
+                className="itc-details-link"
+                onClick={() => setView?.('g2b')}
+              >
+                Details ↗
+              </button>
+            </div>
+          </div>
+
+          <div className="card itc-mini-kpi">
+            <div className="itc-mini-top">
+              <span className="itc-mini-label">ITC Utilised</span>
+              <span className="itc-mini-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
               </span>
-            }
-          />
-          <PoKpiCard
-            tone="honey"
-            title="Carry Forward"
-            value={inr(itcCarryForward)}
-            sub={
-              <span className="itc-mini-foot">
-                <span className="itc-delta-text is-up">+{cfSharePct}% Balance</span>
-                <button type="button" className="itc-details-link" onClick={() => setView?.('old-itc')}>
-                  Details ↗
-                </button>
+            </div>
+            <div className="itc-mini-val">{inr(itcAdjusted)}</div>
+            <div className="itc-mini-foot">
+              <span className="itc-delta-text is-up">{usedSharePct}% Adjusted</span>
+              <button
+                type="button"
+                className="itc-details-link"
+                onClick={() => setView?.('itc-reg')}
+              >
+                Details ↗
+              </button>
+            </div>
+          </div>
+
+          <div className="card itc-mini-kpi">
+            <div className="itc-mini-top">
+              <span className="itc-mini-label">Carry Forward</span>
+              <span className="itc-mini-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 14" />
+                </svg>
               </span>
-            }
-          />
-          <PoKpiCard
-            tone="rose"
-            valueTone={cur.rec.ineligible > 0 ? 'rose' : 'ink'}
-            title="Ineligible ITC"
-            value={inr(cur.rec.ineligible)}
-            sub={
-              <span className="itc-mini-foot">
-                <span className="itc-delta-text is-down">-{inelSharePct}% Sec 17(5)</span>
-                <button
-                  type="button"
-                  className="itc-details-link"
-                  onClick={() => setView?.('not-claim-itc')}
-                >
-                  Details ↗
-                </button>
+            </div>
+            <div className="itc-mini-val">{inr(itcCarryForward)}</div>
+            <div className="itc-mini-foot">
+              <span className="itc-delta-text is-up">+{cfSharePct}% Balance</span>
+              <button
+                type="button"
+                className="itc-details-link"
+                onClick={() => setView?.('old-itc')}
+              >
+                Details ↗
+              </button>
+            </div>
+          </div>
+
+          <div className="card itc-mini-kpi">
+            <div className="itc-mini-top">
+              <span className="itc-mini-label">Ineligible ITC</span>
+              <span className="itc-mini-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
               </span>
-            }
-          />
+            </div>
+            <div className="itc-mini-val">{inr(cur.rec.ineligible)}</div>
+            <div className="itc-mini-foot">
+              <span className="itc-delta-text is-down">-{inelSharePct}% Sec 17(5)</span>
+              <button
+                type="button"
+                className="itc-details-link"
+                onClick={() => setView?.('not-claim-itc')}
+              >
+                Details ↗
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* MIDDLE: Total ITC Overview Bar Chart */}

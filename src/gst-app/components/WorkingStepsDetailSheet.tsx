@@ -3,7 +3,6 @@ import { useLiveReconciliation } from '../services/recoSyncService';
 import { loadRegisterRows, REGISTER_TABS } from '../services/registerService';
 import { isWorkingMonthLocked, GST_LOCK_CHANGED_EVENT } from '../services/lockService';
 import { getOldItcPool, syncOldItcPool } from '../services/oldItcService';
-import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 export type WorkingDetailCategory = 'matched' | 'not-in-book' | 'not-in-2b' | 'not-match';
 
@@ -473,20 +472,99 @@ export default function WorkingStepsDetailSheet({
   return (
     <section className="detail-sheet-page" style={{ padding: '4px 0 24px 0' }}>
       {/* 2. Total Card Box (with left colored border & 4 metrics) */}
-      <div className="po-kpi-grid po-kpi-grid-4">
-        <PoKpiCard tone="sage" title={config.metric1Label} value={totalInvoicesContext} />
-        <PoKpiCard tone="blue" title={config.metric2Label} value={categoryCount} />
-        <PoKpiCard tone="honey" title={config.metric3Label} value={`${matchPercentage}%`} />
-        <PoKpiCard tone="blue" title="Total Taxable Value" value={formatInr(summaryValues.taxable)} />
+      <div
+        style={{
+          background: 'var(--panel)',
+          border: '1.5px solid var(--border)',
+          borderLeft: `5px solid ${config.borderColor}`,
+          padding: '16px 20px',
+          marginBottom: '14px',
+          borderRadius: 0,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gap: '16px'
+        }}
+      >
+        <div>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {config.metric1Label}
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {totalInvoicesContext}
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {config.metric2Label}
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: config.badgeColor, marginTop: '4px' }}>
+            {categoryCount}
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            {config.metric3Label}
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {matchPercentage}%
+          </div>
+        </div>
+
+        <div>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Total Taxable Value
+          </div>
+          <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand)', marginTop: '6px' }}>
+            {formatInr(summaryValues.taxable)}
+          </div>
+        </div>
       </div>
 
       {/* 3. 5 Summary Metric Boxes */}
-      <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Taxable Value" value={formatInr(summaryValues.taxable)} />
-        <PoKpiCard tone="blue" title="IGST" value={formatInr(summaryValues.igst)} />
-        <PoKpiCard tone="honey" title="CGST" value={formatInr(summaryValues.cgst)} />
-        <PoKpiCard tone="rose" title="SGST" value={formatInr(summaryValues.sgst)} />
-        <PoKpiCard tone="blue" title="Total Tax Amount" value={formatInr(summaryValues.totalTax)} />
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: '10px',
+          marginBottom: '16px'
+        }}
+      >
+        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>Taxable Value</div>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {formatInr(summaryValues.taxable)}
+          </div>
+        </div>
+
+        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>IGST</div>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {formatInr(summaryValues.igst)}
+          </div>
+        </div>
+
+        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>CGST</div>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {formatInr(summaryValues.cgst)}
+          </div>
+        </div>
+
+        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>SGST</div>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: '#241a3d', marginTop: '4px' }}>
+            {formatInr(summaryValues.sgst)}
+          </div>
+        </div>
+
+        <div style={{ background: 'var(--panel)', border: '1.5px solid var(--border)', padding: '10px 14px', borderRadius: 0 }}>
+          <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b' }}>Total Tax Amount</div>
+          <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--brand)', marginTop: '4px' }}>
+            {formatInr(summaryValues.totalTax)}
+          </div>
+        </div>
       </div>
 
       {/* 4. Main Category Table Card Container with Controls & Table */}

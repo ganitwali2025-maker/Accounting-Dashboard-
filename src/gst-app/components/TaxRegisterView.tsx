@@ -5,7 +5,6 @@ import { updateQueryParams } from '../utils/router';
 import Modal from './Modal';
 import { HeadingSearchBar } from './HeadingTemplate';
 import Gstr1SalesBento from './Gstr1SalesBento';
-import { PoKpiCard } from '../../components/ui/PoKpiCard';
 
 const Gstr1ImportModal = lazy(() => import('./Gstr1ImportModal'));
 import { syncModuleToSheets } from '../services/sheetSync';
@@ -451,12 +450,107 @@ export default function TaxRegisterView({
       />
 
       {/* 5 KPI Cards Grid */}
-      <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Total Taxable" value={displayTaxable} />
-        <PoKpiCard tone="blue" title="Total IGST" value={displayIgst} />
-        <PoKpiCard tone="honey" title="Total CGST" value={displayCgst} />
-        <PoKpiCard tone="rose" title="Total SGST" value={displaySgst} />
-        <PoKpiCard tone="blue" title="Total GST" value={displayTax} />
+      <div className="gstr1-kpis-grid">
+        {/* Card 1: Total Taxable */}
+        <div className="gstr1-kpi-card">
+          <div className="gstr1-kpi-top">
+            <div className="gstr1-kpi-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div className="gstr1-kpi-chart-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"></path>
+              </svg>
+            </div>
+          </div>
+          <div className="gstr1-kpi-label">Total Taxable</div>
+          <div className="gstr1-kpi-val">{displayTaxable}</div>
+        </div>
+
+        {/* Card 2: Total IGST */}
+        <div className="gstr1-kpi-card">
+          <div className="gstr1-kpi-top">
+            <div className="gstr1-kpi-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <div className="gstr1-kpi-chart-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"></path>
+              </svg>
+            </div>
+          </div>
+          <div className="gstr1-kpi-label">Total IGST</div>
+          <div className="gstr1-kpi-val">{displayIgst}</div>
+        </div>
+
+        {/* Card 3: Total CGST */}
+        <div className="gstr1-kpi-card">
+          <div className="gstr1-kpi-top">
+            <div className="gstr1-kpi-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="3" y1="21" x2="21" y2="21"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <polyline points="5 6 12 3 19 6"></polyline>
+                <line x1="4" y1="10" x2="4" y2="21"></line>
+                <line x1="20" y1="10" x2="20" y2="21"></line>
+                <line x1="8" y1="14" x2="8" y2="17"></line>
+                <line x1="12" y1="14" x2="12" y2="17"></line>
+                <line x1="16" y1="14" x2="16" y2="17"></line>
+              </svg>
+            </div>
+            <div className="gstr1-kpi-chart-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"></path>
+              </svg>
+            </div>
+          </div>
+          <div className="gstr1-kpi-label">Total CGST</div>
+          <div className="gstr1-kpi-val">{displayCgst}</div>
+        </div>
+
+        {/* Card 4: Total SGST */}
+        <div className="gstr1-kpi-card">
+          <div className="gstr1-kpi-top">
+            <div className="gstr1-kpi-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div className="gstr1-kpi-chart-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"></path>
+              </svg>
+            </div>
+          </div>
+          <div className="gstr1-kpi-label">Total SGST</div>
+          <div className="gstr1-kpi-val">{displaySgst}</div>
+        </div>
+
+        {/* Card 5: Total GST */}
+        <div className="gstr1-kpi-card">
+          <div className="gstr1-kpi-top">
+            <div className="gstr1-kpi-icon">
+              <span style={{ fontSize: '16px', fontWeight: 700 }}>₹</span>
+            </div>
+            <div className="gstr1-kpi-chart-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"></path>
+              </svg>
+            </div>
+          </div>
+          <div className="gstr1-kpi-label">Total GST</div>
+          <div className="gstr1-kpi-val">{displayTax}</div>
+        </div>
       </div>
 
       <div className="card gstr1-card">
