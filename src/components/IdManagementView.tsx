@@ -61,6 +61,7 @@ type DirectoryFilter = 'all' | 'active' | 'disabled' | 'admin' | 'user';
 
 const PAGE_ICON_MAP: Record<NavTab, typeof LayoutDashboard> = {
   dashboard: LayoutDashboard,
+  paytrack_dashboard: LayoutDashboard,
   clients: Users,
   companies: Building2,
   po_entry: ClipboardList,
@@ -76,8 +77,20 @@ const PAGE_ICON_MAP: Record<NavTab, typeof LayoutDashboard> = {
   retention_payable: Lock,
   retention_receivable: Wallet,
   retention_release: CalendarCheck2,
+  gst_overview: LayoutDashboard,
+  gst_liability: FileText,
+  gst_itc_2b: FileText,
+  gst_gstr1: FileText,
+  gst_workflow: ClipboardList,
+  gst_itc_recon: FileCheck2,
+  gst_gstr3b: FileText,
+  gst_reports: ClipboardList,
+  gst_calendar: CalendarClock,
+  gst_updates: BellRing,
   settings: Settings,
   users: UserCog,
+  app_access: KeyRound,
+  help_support: Shield,
 };
 
 const PAGE_LABEL_MAP: Record<NavTab, string> = PAGE_PERMISSIONS.reduce(

@@ -199,9 +199,70 @@ export function parseSheetRowsToInvoices(rows: unknown[]): InvoiceRecord[] {
   return out;
 }
 
+let activeAccessContext: {
+  userId: string;
+  role: string;
+  paytrack: boolean;
+  gstDesk: boolean;
+} = {
+  userId: '',
+  role: 'admin',
+  paytrack: true,
+  gstDesk: true,
+};
+
+export function setActiveModuleAccessContext(ctx: {
+  userId: string;
+  role: string;
+  paytrack: boolean;
+  gstDesk: boolean;
+}) {
+  activeAccessContext = ctx;
+}
+
+function buildAccessHeaders(): Record<string, string> {
+  return {
+    'x-dataorbit-user-id': activeAccessContext.userId,
+    'x-dataorbit-user-role': activeAccessContext.role,
+    'x-dataorbit-paytrack-access': String(activeAccessContext.paytrack),
+    'x-dataorbit-gst-access': String(activeAccessContext.gstDesk),
+  };
+}
+
+export async function syncBackendAccessPolicy(
+  users: ReadonlyArray<{
+    userId: string;
+    role: string;
+    appAccess?: { paytrack: boolean; gstDesk: boolean };
+  }>,
+): Promise<void> {
+  try {
+    await fetch('/api/sheets/access-policy', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...buildAccessHeaders(),
+      },
+      body: JSON.stringify({
+        users: users.map((u) => ({
+          userId: u.userId,
+          role: u.role,
+          paytrack: u.appAccess?.paytrack ?? true,
+          gstDesk: u.appAccess?.gstDesk ?? u.role === 'admin',
+        })),
+      }),
+    });
+  } catch {
+    // ignore network errors when offline
+  }
+}
+
 export async function checkBackendSheetStatus(): Promise<boolean> {
   try {
-    const res = await fetch('/api/sheets/status', { method: 'GET' });
+    const res = await fetch('/api/sheets/status', {
+      method: 'GET',
+      headers: buildAccessHeaders(),
+    });
     if (!res.ok) return false;
     const data = (await res.json()) as { configured?: boolean };
     return Boolean(data.configured);
@@ -221,7 +282,10 @@ async function readJsonSafe(res: Response, fallbackMsg: string): Promise<Record<
 }
 
 export async function pullFromGoogleSheet(): Promise<PullSheetResult> {
-  const res = await fetch('/api/sheets/pull', { method: 'GET' });
+  const res = await fetch('/api/sheets/pull', {
+    method: 'GET',
+    headers: buildAccessHeaders(),
+  });
   const data = (await readJsonSafe(res, 'Google Sheet backend endpoint unavailable')) as {
     ok?: boolean;
     error?: string;
@@ -245,7 +309,10 @@ async function postBackendSheet(
 ): Promise<Record<string, unknown>> {
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...buildAccessHeaders(),
+    },
     body: JSON.stringify(payload),
   });
   const data = await readJsonSafe(res, 'Backend Sheets API endpoint unavailable');

@@ -546,6 +546,54 @@ export function SettingsView({
                   className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
                 />
               </div>
+
+              <div>
+                <label
+                  htmlFor="settings-gstr1-day"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  GSTR-1 Monthly Due Day (1–28)
+                </label>
+                <input
+                  id="settings-gstr1-day"
+                  type="number"
+                  min="1"
+                  max="28"
+                  step="1"
+                  value={draft.gstGstr1DueDay}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      gstGstr1DueDay: Math.max(1, Math.min(28, Math.round(Number(e.target.value) || 11))),
+                    }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="settings-gstr3b-day"
+                  className="block text-[11.5px] font-semibold text-[var(--ink2)] mb-1"
+                >
+                  GSTR-3B Monthly Due Day (1–28)
+                </label>
+                <input
+                  id="settings-gstr3b-day"
+                  type="number"
+                  min="1"
+                  max="28"
+                  step="1"
+                  value={draft.gstGstr3bDueDay}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      gstGstr3bDueDay: Math.max(1, Math.min(28, Math.round(Number(e.target.value) || 20))),
+                    }))
+                  }
+                  className="w-full bg-[var(--in)] border border-[var(--bd)] rounded-[4px] px-3 py-2 text-[13px] font-num font-semibold text-[var(--ink)]"
+                />
+              </div>
             </div>
           </section>
 

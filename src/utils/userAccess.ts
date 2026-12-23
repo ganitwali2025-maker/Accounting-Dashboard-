@@ -1,6 +1,12 @@
 import type { NavTab } from '../components/DashboardView.tsx';
 
 export type UserRole = 'admin' | 'user';
+export type AppModuleId = 'paytrack' | 'gst_desk';
+
+export interface AppAccessMap {
+  paytrack: boolean;
+  gstDesk: boolean;
+}
 
 export interface PagePermissionMeta {
   id: NavTab;
@@ -10,13 +16,59 @@ export interface PagePermissionMeta {
   hash: string;
 }
 
+export const PAYTRACK_TABS: readonly NavTab[] = [
+  'paytrack_dashboard',
+  'clients',
+  'companies',
+  'po_entry',
+  'invoices',
+  'bg',
+  'bg_claim',
+  'fd',
+  'fd_claim',
+  'bg_fd_expiry',
+  'payments',
+  'received',
+  'payment_followup',
+  'retention_payable',
+  'retention_receivable',
+  'retention_release',
+];
+
+export const GST_DESK_TABS: readonly NavTab[] = [
+  'gst_overview',
+  'gst_liability',
+  'gst_itc_2b',
+  'gst_gstr1',
+  'gst_workflow',
+  'gst_itc_recon',
+  'gst_gstr3b',
+  'gst_reports',
+  'gst_calendar',
+  'gst_updates',
+];
+
+export const SETTINGS_TABS: readonly NavTab[] = [
+  'users',
+  'app_access',
+  'settings',
+  'help_support',
+];
+
 export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
     section: 'Overview',
-    description: 'Overview KPIs, charts, calendar & To-Do list',
+    description: 'DataOrbit master home showing your accessible apps',
     hash: '#/dashboard',
+  },
+  {
+    id: 'paytrack_dashboard',
+    label: 'Payment Dashboard',
+    section: 'PayTrack',
+    description: 'Overview KPIs, charts, calendar & To-Do list',
+    hash: '#/paytrack-dashboard',
   },
   {
     id: 'clients',
@@ -124,18 +176,102 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
     hash: '#/retention-release',
   },
   {
-    id: 'settings',
-    label: 'Settings',
-    section: 'System Management',
-    description: 'Theme, branding, GST/TDS defaults & JSON backups',
-    hash: '#/settings',
+    id: 'gst_overview',
+    label: 'GST Overview',
+    section: 'GST Dashboard',
+    description: 'Executive GST summary, ITC coverage & recent GSTR-1 log',
+    hash: '#/gst/overview',
+  },
+  {
+    id: 'gst_liability',
+    label: 'GST Liability',
+    section: 'GST Dashboard',
+    description: 'GST liability summary and payable tracking',
+    hash: '#/gst/liability',
+  },
+  {
+    id: 'gst_itc_2b',
+    label: 'GST ITC vs GSTR-2B',
+    section: 'GST Dashboard',
+    description: 'Input tax credit vs GSTR-2B comparison',
+    hash: '#/gst/itc-vs-gstr2b',
+  },
+  {
+    id: 'gst_gstr1',
+    label: 'GSTR-1 Sales Register',
+    section: 'GST Dashboard',
+    description: 'Outward supplies GSTR-1 sales register',
+    hash: '#/gst/gstr-1-sales-register',
+  },
+  {
+    id: 'gst_workflow',
+    label: 'Workflow',
+    section: 'GST Working Steps',
+    description: 'Monthly GST filing workflow',
+    hash: '#/gst/workflow',
+  },
+  {
+    id: 'gst_itc_recon',
+    label: 'ITC Reconciliation',
+    section: 'GST Working Steps',
+    description: 'Invoice-level ITC reconciliation',
+    hash: '#/gst/itc-reconciliation',
+  },
+  {
+    id: 'gst_gstr3b',
+    label: 'GSTR-3B Liability',
+    section: 'GST Working Steps',
+    description: 'GSTR-3B tax offset and liability',
+    hash: '#/gst/gstr-3b-liability',
+  },
+  {
+    id: 'gst_reports',
+    label: 'Reports & Audit Trail',
+    section: 'GST Working Steps',
+    description: 'GST audit trail and compliance reports',
+    hash: '#/gst/reports-audit-trail',
+  },
+  {
+    id: 'gst_calendar',
+    label: 'GST Calendar',
+    section: 'GST Features & Tools',
+    description: 'GST return due dates and reminders',
+    hash: '#/gst/calendar',
+  },
+  {
+    id: 'gst_updates',
+    label: 'GST Updates',
+    section: 'GST Features & Tools',
+    description: 'Latest GST notifications and circulars',
+    hash: '#/gst/updates',
   },
   {
     id: 'users',
     label: 'ID Management',
-    section: 'System Management',
+    section: 'Settings',
     description: 'Create User IDs & assign page access permissions',
     hash: '#/id-management',
+  },
+  {
+    id: 'app_access',
+    label: 'App Access',
+    section: 'Settings',
+    description: 'Turn PayTrack and GST Desk access ON/OFF per user',
+    hash: '#/app-access',
+  },
+  {
+    id: 'settings',
+    label: 'System Settings',
+    section: 'Settings',
+    description: 'Theme, branding, GST/TDS defaults & JSON backups',
+    hash: '#/settings',
+  },
+  {
+    id: 'help_support',
+    label: 'Help & Support',
+    section: 'Settings',
+    description: 'Admin support, documentation & system info',
+    hash: '#/help-support',
   },
 ];
 
@@ -198,6 +334,7 @@ export interface UserAccount {
   passwordHash: string;
   role: UserRole;
   allowedTabs: NavTab[];
+  appAccess: AppAccessMap;
   active: boolean;
   isPrimary?: boolean;
   createdAt: string;
@@ -215,6 +352,7 @@ export interface CreateUserInput {
   password: string;
   role: UserRole;
   allowedTabs: NavTab[];
+  appAccess?: Partial<AppAccessMap>;
   active?: boolean;
 }
 
@@ -225,6 +363,7 @@ export interface UpdateUserInput {
   password?: string;
   role?: UserRole;
   allowedTabs?: NavTab[];
+  appAccess?: Partial<AppAccessMap>;
   active?: boolean;
 }
 
@@ -292,14 +431,32 @@ export function getAllowedTabsForUser(user: UserAccount): NavTab[] {
   return sanitizeAllowedTabs(user.allowedTabs, user.role);
 }
 
+export function canAccessModule(user: UserAccount, module: AppModuleId): boolean {
+  if (module === 'paytrack') return Boolean(user.appAccess?.paytrack);
+  return Boolean(user.appAccess?.gstDesk);
+}
+
 export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
-  if (user.role === 'admin') return true;
-  return user.allowedTabs.includes(tab);
+  if (tab === 'dashboard') return true;
+  if ((SETTINGS_TABS as readonly string[]).includes(tab)) {
+    return user.role === 'admin';
+  }
+  if ((PAYTRACK_TABS as readonly string[]).includes(tab)) {
+    if (!canAccessModule(user, 'paytrack')) return false;
+    if (user.role === 'admin') return true;
+    if (tab === 'paytrack_dashboard') {
+      return user.allowedTabs.includes('paytrack_dashboard') || user.allowedTabs.includes('dashboard');
+    }
+    return user.allowedTabs.includes(tab);
+  }
+  if ((GST_DESK_TABS as readonly string[]).includes(tab)) {
+    return canAccessModule(user, 'gst_desk');
+  }
+  return false;
 }
 
 export function getDefaultTabForUser(user: UserAccount): NavTab {
-  const allowed = getAllowedTabsForUser(user);
-  return allowed[0] ?? 'dashboard';
+  return 'dashboard';
 }
 
 export function buildDefaultAdminUser(
@@ -314,10 +471,29 @@ export function buildDefaultAdminUser(
     passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD, 'adminroot'),
     role: 'admin',
     allowedTabs: [...ALL_PAGE_TABS],
+    appAccess: { paytrack: true, gstDesk: true },
     active: true,
     isPrimary: true,
     createdAt: '2026-01-01',
     lastLoginAt: null,
+  };
+}
+
+function normalizeAppAccess(
+  raw: unknown,
+  role: UserRole,
+): AppAccessMap {
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Partial<AppAccessMap>;
+    return {
+      paytrack: typeof obj.paytrack === 'boolean' ? obj.paytrack : true,
+      gstDesk: typeof obj.gstDesk === 'boolean' ? obj.gstDesk : role === 'admin',
+    };
+  }
+  // Existing users keep PayTrack access by default; Admin also gets GST Desk enabled
+  return {
+    paytrack: true,
+    gstDesk: role === 'admin',
   };
 }
 
@@ -335,12 +511,16 @@ function normalizeUserRecord(raw: unknown): UserAccount | null {
   if (!id || !userId || !name || !passwordHash) return null;
 
   const role: UserRole = obj.role === 'admin' ? 'admin' : 'user';
+  const appAccess = normalizeAppAccess(obj.appAccess, role);
   const allowedTabs = sanitizeAllowedTabs(
     Array.isArray(obj.allowedTabs) ? obj.allowedTabs : [],
     role,
   );
   if (role === 'user' && allowedTabs.length === 0) {
     allowedTabs.push('dashboard');
+  }
+  if (appAccess.paytrack && allowedTabs.includes('dashboard') && !allowedTabs.includes('paytrack_dashboard')) {
+    allowedTabs.push('paytrack_dashboard');
   }
 
   return {
@@ -356,6 +536,7 @@ function normalizeUserRecord(raw: unknown): UserAccount | null {
     passwordHash,
     role,
     allowedTabs,
+    appAccess,
     active: typeof obj.active === 'boolean' ? obj.active : true,
     isPrimary: Boolean(obj.isPrimary),
     createdAt:
@@ -535,6 +716,10 @@ export function createUserAccount(
   }
 
   const nowIso = new Date().toISOString().slice(0, 10);
+  const appAccess: AppAccessMap = {
+    paytrack: input.appAccess?.paytrack ?? true,
+    gstDesk: input.appAccess?.gstDesk ?? (input.role === 'admin'),
+  };
   const created: UserAccount = {
     id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     userId: cleanUserId,
@@ -545,6 +730,7 @@ export function createUserAccount(
     passwordHash: hashPassword(input.password),
     role: input.role,
     allowedTabs,
+    appAccess,
     active: input.active ?? true,
     createdAt: nowIso,
     lastLoginAt: null,
@@ -619,6 +805,17 @@ export function updateUserAccount(
     };
   }
 
+  const nextAppAccess: AppAccessMap = {
+    paytrack: patch.appAccess?.paytrack ?? existing.appAccess.paytrack,
+    gstDesk: patch.appAccess?.gstDesk ?? existing.appAccess.gstDesk,
+  };
+
+  // When PayTrack is enabled for a user who had no PayTrack pages selected yet, grant full PayTrack menu
+  let finalAllowedTabs = nextAllowed;
+  if (nextAppAccess.paytrack && !finalAllowedTabs.some((t) => (PAYTRACK_TABS as readonly string[]).includes(t))) {
+    finalAllowedTabs = sanitizeAllowedTabs([...finalAllowedTabs, ...PAYTRACK_TABS], nextRole);
+  }
+
   const updated: UserAccount = {
     ...existing,
     userId: nextUserId,
@@ -632,7 +829,8 @@ export function updateUserAccount(
         ? hashPassword(patch.password)
         : existing.passwordHash,
     role: nextRole,
-    allowedTabs: nextAllowed,
+    allowedTabs: finalAllowedTabs,
+    appAccess: nextAppAccess,
     active: nextActive,
   };
 

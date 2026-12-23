@@ -448,6 +448,295 @@ article[class*="bg-[var(--panel)]"][class*="rounded-2xl"]:not(.hero-banner):not(
   animation: slideDrawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Light HD UI Surface, Tactile Cards, Hero Banner & Sequential 6-Chevron Trail */
+@keyframes wfFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wf-ov-page {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  animation: wfFadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wf-steps-banner {
+  background: linear-gradient(135deg, #290e68 0%, #16053a 100%);
+  border-radius: 20px;
+  padding: 24px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px -12px rgba(24, 16, 68, 0.35);
+}
+
+.wf-steps-banner-pill {
+  background: #f5c518;
+  color: #1d173d;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.step-card {
+  background: #ffffff;
+  border: 1px solid #d9dfe7;
+  border-radius: 18px;
+  padding: 22px;
+  min-height: 255px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(20, 30, 50, 0.08), 0 8px 20px rgba(20, 30, 50, 0.06);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  cursor: pointer;
+}
+
+.step-card:hover,
+.step-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(20, 30, 50, 0.12), 0 2px 6px rgba(20, 30, 50, 0.06);
+  border-color: #3b168f;
+  outline: none;
+}
+
+.step-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.step-card-green {
+  background: #ecfdf3;
+  border-color: #bbf7d0;
+}
+
+.step-card-green:hover,
+.step-card-green:focus-visible {
+  border-color: #22c55e;
+}
+
+.step-card-red,
+.step-card-darkred {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.step-card-red:hover,
+.step-card-red:focus-visible,
+.step-card-darkred:hover,
+.step-card-darkred:focus-visible {
+  border-color: #ef4444;
+}
+
+.step-card-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border-width: 1px;
+  border-style: solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.step-card:hover .step-card-icon-box,
+.step-card:focus-visible .step-card-icon-box {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.step-workplace-link {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.step-card:hover .step-workplace-link,
+.step-card:focus-visible .step-workplace-link {
+  transform: translateX(2px);
+  color: #3b168f;
+}
+
+.step-card-green:hover .step-workplace-link,
+.step-card-green:focus-visible .step-workplace-link {
+  color: #15803d;
+}
+
+.step-card-red:hover .step-workplace-link,
+.step-card-red:focus-visible .step-workplace-link,
+.step-card-darkred:hover .step-workplace-link,
+.step-card-darkred:focus-visible .step-workplace-link {
+  color: #dc2626;
+}
+
+.step-arrow-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.step-arrow-chevron {
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.step-arrow-chevron:last-child {
+  opacity: 0.75;
+}
+
+@keyframes stepChevronOneByOne {
+  0% {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.88);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(0) scale(1.08);
+  }
+  26% {
+    opacity: 0;
+    transform: translateX(4px) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.88);
+  }
+}
+
+.step-card:hover .step-arrow-chevron,
+.step-card:focus-visible .step-arrow-chevron {
+  animation: stepChevronOneByOne 1.05s linear infinite;
+  animation-delay: calc(var(--chevron-i, 0) * 0.14s);
+}
+
+/* Light HD GST Register Sheet UI (.gstr1-kpi-card, .gstr1-card, Toolbar Pills, Sticky Purple Table) */
+.gstr1-kpi-card {
+  background: #ffffff;
+  border: 1px solid #d9dfe7;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(20, 30, 50, 0.06), 0 6px 16px rgba(20, 30, 50, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gstr1-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(20, 30, 50, 0.09);
+}
+
+.gstr1-card {
+  background: #ffffff;
+  border: 1px solid #d4dce9;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(20, 30, 50, 0.05);
+  overflow: hidden;
+}
+
+.gstr1-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+}
+
+.gstr1-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-lock {
+  background: linear-gradient(180deg, #290e68 0%, #16053a 100%);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.btn-lock:hover {
+  opacity: 0.92;
+}
+
+.btn-clear {
+  background: #ffe4e6;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-refresh {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-import {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btn-clear:disabled,
+.btn-refresh:disabled,
+.btn-import:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gst-sticky-thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: linear-gradient(180deg, #290e68 0%, #16053a 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 10px 10px;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

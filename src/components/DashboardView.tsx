@@ -36,6 +36,7 @@ import { PartyGroupSlider, SegmentedPillTabs } from './SegmentedPillTabs.tsx';
 
 export type NavTab =
   | 'dashboard'
+  | 'paytrack_dashboard'
   | 'clients'
   | 'companies'
   | 'po_entry'
@@ -51,8 +52,20 @@ export type NavTab =
   | 'retention_payable'
   | 'retention_receivable'
   | 'retention_release'
+  | 'gst_overview'
+  | 'gst_liability'
+  | 'gst_itc_2b'
+  | 'gst_gstr1'
+  | 'gst_workflow'
+  | 'gst_itc_recon'
+  | 'gst_gstr3b'
+  | 'gst_reports'
+  | 'gst_calendar'
+  | 'gst_updates'
   | 'settings'
-  | 'users';
+  | 'users'
+  | 'app_access'
+  | 'help_support';
 
 interface DashboardViewProps {
   invoices: InvoiceRecord[];

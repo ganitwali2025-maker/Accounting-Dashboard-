@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   BadgeIndianRupee,
   BellRing,
   Building2,
@@ -13,24 +14,32 @@ import {
   Compass,
   Database,
   FileCheck2,
+  FileSearch,
   FileSpreadsheet,
   FileText,
   FileWarning,
   Gem,
+  GitBranch,
   HandCoins,
+  HelpCircle,
+  KeyRound,
   Landmark,
+  Layers,
   LayoutDashboard,
   Lock,
   LogOut,
   Menu,
+  Newspaper,
   PiggyBank,
   Receipt,
+  Scale,
   Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  User,
   UserCog,
   Users,
   Vault,
@@ -82,11 +91,14 @@ import {
   deleteInvoiceFromGoogleSheet,
   pullFromGoogleSheet,
   pushAllToGoogleSheet,
+  setActiveModuleAccessContext,
+  syncBackendAccessPolicy,
   updateInvoiceInGoogleSheet,
   updateInvoiceStatusInGoogleSheet,
 } from './utils/googleSheetsSync.ts';
 import {
   authenticateUser,
+  canAccessModule,
   canAccessTab,
   createUserAccount,
   DEFAULT_ADMIN_PASSWORD,
@@ -113,10 +125,15 @@ import {
   getFinancialYears,
 } from './utils/invoiceMetrics.ts';
 import { AddInvoiceModal } from './components/AddInvoiceModal.tsx';
+import { AppAccessView } from './components/AppAccessView.tsx';
 import { BankGuaranteeView } from './components/BankGuaranteeView.tsx';
 import { ClientsView } from './components/ClientsView.tsx';
 import { CompaniesView } from './components/CompaniesView.tsx';
 import { DashboardView, type NavTab } from './components/DashboardView.tsx';
+import { DataOrbitHomeView } from './components/DataOrbitHomeView.tsx';
+import { GstAppHost, type GstNavTab } from './gst-app/GstAppHost.tsx';
+import { GstBackupBar } from './gst-app/components/GstBackupBar.tsx';
+import { HelpSupportView } from './components/HelpSupportView.tsx';
 import { IdManagementView } from './components/IdManagementView.tsx';
 import { InvoiceDrawer } from './components/InvoiceDrawer.tsx';
 import { InvoicesView } from './components/InvoicesView.tsx';
@@ -125,6 +142,41 @@ import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
 import { PoEntryView } from './components/PoEntryView.tsx';
 import { SettingsView, type ThemeMode } from './components/SettingsView.tsx';
+
+const GST_MONTH_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: 'ALL', label: 'All Months' },
+  { value: 'Apr', label: 'Apr' },
+  { value: 'May', label: 'May' },
+  { value: 'Jun', label: 'Jun' },
+  { value: 'Jul', label: 'Jul' },
+  { value: 'Aug', label: 'Aug' },
+  { value: 'Sep', label: 'Sep' },
+  { value: 'Oct', label: 'Oct' },
+  { value: 'Nov', label: 'Nov' },
+  { value: 'Dec', label: 'Dec' },
+  { value: 'Jan', label: 'Jan' },
+  { value: 'Feb', label: 'Feb' },
+  { value: 'Mar', label: 'Mar' },
+];
+
+const GST_DRILLDOWN_HASHES = new Set([
+  '#/gst/gstr1-sheet',
+  '#/gst/purchase',
+  '#/gst/rcm',
+  '#/gst/gstr2b',
+  '#/gst/reconciliation',
+  '#/gst/reco-matched',
+  '#/gst/missing-in-books',
+  '#/gst/missing-in-2b',
+  '#/gst/not-match',
+  '#/gst/old-itc',
+  '#/gst/not-claim-itc',
+]);
+
+function isGstDrilldownHash(hash: string): boolean {
+  const h = (hash || '').trim().toLowerCase();
+  return h.startsWith('#sheet-') || GST_DRILLDOWN_HASHES.has(h);
+}
 
 const THEME_STORAGE_KEY = 'zpTheme_v2';
 const INVOICES_STORAGE_KEY = 'rashmiSupplyInvoicesV1';
@@ -150,13 +202,18 @@ function savePendingSheetSync(dirty: boolean) {
   }
 }
 
+type NavModuleGroup = 'paytrack' | 'gst_desk' | 'settings';
+
 type NavSectionId =
   | 'sec_master'
   | 'sec_orders'
   | 'sec_bg_fd'
   | 'sec_payments'
   | 'sec_retention'
-  | 'sec_system';
+  | 'sec_gst_dashboard'
+  | 'sec_gst_steps'
+  | 'sec_gst_tools'
+  | 'sec_settings_general';
 
 interface NavSubItemMeta {
   id: NavTab;
@@ -166,6 +223,7 @@ interface NavSubItemMeta {
 
 interface NavSectionMeta {
   id: NavSectionId;
+  moduleGroup: NavModuleGroup;
   title: string;
   icon: typeof LayoutDashboard;
   items: NavSubItemMeta[];
@@ -174,17 +232,32 @@ interface NavSectionMeta {
 interface NavItemMeta extends NavSubItemMeta {
   sectionId?: NavSectionId;
   section?: string;
+  moduleGroup?: NavModuleGroup;
 }
 
 const DASHBOARD_NAV_ITEM: NavItemMeta = {
   id: 'dashboard',
-  label: 'Dashboard',
+  label: 'Business Overview',
   icon: LayoutDashboard,
 };
+
+const PAYTRACK_DASHBOARD_NAV_ITEM: NavItemMeta = {
+  id: 'paytrack_dashboard',
+  label: 'Payment Dashboard',
+  icon: LayoutDashboard,
+  moduleGroup: 'paytrack',
+};
+
+const SETTINGS_DIRECT_ITEMS: NavItemMeta[] = [
+  { id: 'users', label: 'ID Management', icon: UserCog, moduleGroup: 'settings' },
+  { id: 'app_access', label: 'App Access', icon: KeyRound, moduleGroup: 'settings' },
+  { id: 'settings', label: 'System Settings', icon: Settings, moduleGroup: 'settings' },
+];
 
 const NAV_SECTIONS: NavSectionMeta[] = [
   {
     id: 'sec_master',
+    moduleGroup: 'paytrack',
     title: 'Customer Management',
     icon: Database,
     items: [
@@ -194,6 +267,7 @@ const NAV_SECTIONS: NavSectionMeta[] = [
   },
   {
     id: 'sec_orders',
+    moduleGroup: 'paytrack',
     title: 'Order & Sales Management',
     icon: Receipt,
     items: [
@@ -203,6 +277,7 @@ const NAV_SECTIONS: NavSectionMeta[] = [
   },
   {
     id: 'sec_bg_fd',
+    moduleGroup: 'paytrack',
     title: 'Bank Guarantee & FD Management',
     icon: Vault,
     items: [
@@ -215,6 +290,7 @@ const NAV_SECTIONS: NavSectionMeta[] = [
   },
   {
     id: 'sec_payments',
+    moduleGroup: 'paytrack',
     title: 'Payment Management',
     icon: BadgeIndianRupee,
     items: [
@@ -225,6 +301,7 @@ const NAV_SECTIONS: NavSectionMeta[] = [
   },
   {
     id: 'sec_retention',
+    moduleGroup: 'paytrack',
     title: 'Retention Management',
     icon: HandCoins,
     items: [
@@ -234,23 +311,60 @@ const NAV_SECTIONS: NavSectionMeta[] = [
     ],
   },
   {
-    id: 'sec_system',
-    title: 'System Management',
+    id: 'sec_gst_dashboard',
+    moduleGroup: 'gst_desk',
+    title: 'GST Dashboard',
+    icon: FileSpreadsheet,
+    items: [
+      { id: 'gst_overview', label: 'GST Overview', icon: LayoutDashboard },
+      { id: 'gst_liability', label: 'GST Liability', icon: Scale },
+      { id: 'gst_itc_2b', label: 'GST ITC vs GSTR-2B', icon: FileSearch },
+      { id: 'gst_gstr1', label: 'GSTR-1 Sales Register', icon: FileText },
+    ],
+  },
+  {
+    id: 'sec_gst_steps',
+    moduleGroup: 'gst_desk',
+    title: 'GST Working Steps',
+    icon: GitBranch,
+    items: [
+      { id: 'gst_workflow', label: 'Workflow', icon: Layers },
+      { id: 'gst_itc_recon', label: 'ITC Reconciliation', icon: FileCheck2 },
+      { id: 'gst_gstr3b', label: 'GSTR-3B Liability', icon: Receipt },
+      { id: 'gst_reports', label: 'Reports & Audit Trail', icon: ClipboardList },
+    ],
+  },
+  {
+    id: 'sec_gst_tools',
+    moduleGroup: 'gst_desk',
+    title: 'GST Features & Tools',
+    icon: Sparkles,
+    items: [
+      { id: 'gst_calendar', label: 'GST Calendar', icon: Calendar },
+      { id: 'gst_updates', label: 'GST Updates', icon: Newspaper },
+    ],
+  },
+  {
+    id: 'sec_settings_general',
+    moduleGroup: 'settings',
+    title: 'General',
     icon: SlidersHorizontal,
     items: [
-      { id: 'settings', label: 'Settings', icon: Settings },
-      { id: 'users', label: 'ID Management', icon: UserCog },
+      { id: 'help_support', label: 'Help & Support', icon: HelpCircle },
     ],
   },
 ];
 
 const NAV_ITEMS: NavItemMeta[] = [
   DASHBOARD_NAV_ITEM,
+  PAYTRACK_DASHBOARD_NAV_ITEM,
+  ...SETTINGS_DIRECT_ITEMS,
   ...NAV_SECTIONS.flatMap((section) =>
     section.items.map((item) => ({
       ...item,
       sectionId: section.id,
       section: section.title,
+      moduleGroup: section.moduleGroup,
     })),
   ),
 ];
@@ -265,6 +379,7 @@ function getSectionIdForTab(tab: NavTab): NavSectionId | null {
 
 const TAB_HASHES: Record<NavTab, string> = {
   dashboard: '#/dashboard',
+  paytrack_dashboard: '#/paytrack-dashboard',
   clients: '#/client',
   companies: '#/company-group',
   po_entry: '#/po-entry',
@@ -280,8 +395,20 @@ const TAB_HASHES: Record<NavTab, string> = {
   retention_payable: '#/retention-payable',
   retention_receivable: '#/retention-receivable',
   retention_release: '#/retention-release',
+  gst_overview: '#/gst/overview',
+  gst_liability: '#/gst/liability',
+  gst_itc_2b: '#/gst/itc-vs-gstr2b',
+  gst_gstr1: '#/gst/gstr-1-sales-register',
+  gst_workflow: '#/gst/workflow',
+  gst_itc_recon: '#/gst/itc-reconciliation',
+  gst_gstr3b: '#/gst/gstr-3b-liability',
+  gst_reports: '#/gst/reports-audit-trail',
+  gst_calendar: '#/gst/calendar',
+  gst_updates: '#/gst/updates',
   settings: '#/settings',
   users: '#/id-management',
+  app_access: '#/app-access',
+  help_support: '#/help-support',
 };
 
 const BLANK_MODULE_TABS: readonly NavTab[] = [
@@ -297,10 +424,44 @@ const BLANK_MODULE_TABS: readonly NavTab[] = [
 
 function parseTabFromHash(): NavTab {
   const hash = window.location.hash.toLowerCase();
-  if (hash === '#/sale-invoice') return 'invoices';
-  if (hash === '#/pending-payment') return 'payments';
+  const pathname = window.location.pathname.toLowerCase();
+  const routeKey = hash || (pathname.startsWith('/gst/') ? `#${pathname}` : '');
+  if (routeKey === '#/sale-invoice') return 'invoices';
+  if (routeKey === '#/pending-payment') return 'payments';
+  if (
+    routeKey === '#group-a' ||
+    routeKey === '#/gst/gstr1-sheet' ||
+    routeKey === '#/gst/purchase' ||
+    routeKey === '#/gst/rcm' ||
+    routeKey === '#/gst/gstr2b'
+  ) {
+    return 'gst_workflow';
+  }
+  if (
+    routeKey === '#group-b' ||
+    routeKey === '#group-c' ||
+    routeKey === '#/gst/reconciliation' ||
+    routeKey === '#/gst/reco-matched' ||
+    routeKey === '#/gst/missing-in-books' ||
+    routeKey === '#/gst/missing-in-2b' ||
+    routeKey === '#/gst/not-match' ||
+    routeKey === '#/gst/old-itc' ||
+    routeKey === '#/gst/not-claim-itc' ||
+    routeKey === '#sheet-debit-notes' ||
+    routeKey === '#sheet-variance'
+  ) {
+    return 'gst_itc_recon';
+  }
+  if (routeKey === '#group-e' || routeKey === '#sheet-net-liability' || routeKey === '#sheet-utilisation') {
+    return 'gst_gstr3b';
+  }
+  if (routeKey === '#group-d' || routeKey === '#group-f' || routeKey.startsWith('#sheet-')) {
+    return 'gst_reports';
+  }
+  if (routeKey === '#/gst/settings') return 'settings';
+  if (routeKey === '#/gst/help-support') return 'help_support';
   const match = (Object.entries(TAB_HASHES) as Array<[NavTab, string]>).find(
-    ([, path]) => path === hash,
+    ([, path]) => path === routeKey,
   );
   return match ? match[0] : 'dashboard';
 }
@@ -352,6 +513,10 @@ function loadInitialInvoices(): { records: InvoiceRecord[]; customized: boolean 
 
 function SplitSidebarContent({
   showDashboard,
+  hasPayTrack,
+  showPayTrackDashboard,
+  hasGstDesk,
+  isAdmin,
   sections,
   openSectionId,
   activeTab,
@@ -363,6 +528,10 @@ function SplitSidebarContent({
   onCloseMobile,
 }: {
   showDashboard: boolean;
+  hasPayTrack: boolean;
+  showPayTrackDashboard: boolean;
+  hasGstDesk: boolean;
+  isAdmin: boolean;
   sections: NavSectionMeta[];
   openSectionId: NavSectionId | null;
   activeTab: NavTab;
@@ -377,8 +546,108 @@ function SplitSidebarContent({
     ? 'dashboard'
     : sections[0]?.items[0]?.id ?? 'dashboard';
   const DashboardIcon = DASHBOARD_NAV_ITEM.icon;
+  const PayTrackDashboardIcon = PAYTRACK_DASHBOARD_NAV_ITEM.icon;
   const hasOpenAccordion = openSectionId !== null;
   const isDashboardActive = activeTab === 'dashboard' && !hasOpenAccordion;
+  const isPayTrackDashboardActive = activeTab === 'paytrack_dashboard' && !hasOpenAccordion;
+
+  const paytrackSections = sections.filter((s) => s.moduleGroup === 'paytrack');
+  const gstSections = sections.filter((s) => s.moduleGroup === 'gst_desk');
+  const settingsSections = sections.filter((s) => s.moduleGroup === 'settings');
+
+  function renderSectionAccordion(section: NavSectionMeta) {
+    const SectionIcon = section.icon;
+    const isExpanded = openSectionId === section.id;
+    const hasActiveChild = section.items.some((item) => item.id === activeTab);
+    const showHighlight = hasOpenAccordion ? isExpanded : hasActiveChild;
+    const isOuterYellowActive = showHighlight && !isExpanded;
+    const panelId = `sidebar-group-${section.id}`;
+
+    return (
+      <div key={section.id} className="flex flex-col">
+        <button
+          type="button"
+          onClick={() => onToggleSection(section.id)}
+          aria-expanded={isExpanded}
+          aria-controls={panelId}
+          className={`group w-full px-3.5 py-2 rounded-[4px] flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isOuterYellowActive
+            ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+            : showHighlight
+              ? 'text-white font-bold'
+              : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+            }`}
+        >
+          <span className="flex items-center gap-3 min-w-0 flex-1">
+            <SectionIcon
+              strokeWidth={showHighlight ? 2.1 : 1.75}
+              className={`w-4 h-4 shrink-0 ${isOuterYellowActive
+                ? 'text-[#1d173d]'
+                : showHighlight
+                  ? 'text-[#f2c744]'
+                  : 'text-white/70 group-hover:text-white'
+                }`}
+              aria-hidden="true"
+            />
+            <span className="leading-[1.25] break-words">{section.title}</span>
+          </span>
+          {section.id === 'sec_payments' && !isExpanded && dueCountBadge > 0 && (
+            <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
+              {dueCountBadge}
+            </span>
+          )}
+        </button>
+
+        <div
+          id={panelId}
+          role="region"
+          aria-label={`${section.title} submenu`}
+          aria-hidden={!isExpanded}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isExpanded
+            ? 'grid-rows-[1fr] opacity-100'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+            }`}
+        >
+          <div className="overflow-hidden">
+            <div className="mx-1.5 mt-1 mb-1.5 p-1.5 rounded-[4px] bg-white shadow-sm flex flex-col gap-0.5">
+              {section.items.map(({ id, label, icon: SubIcon }) => {
+                const active = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    tabIndex={isExpanded ? 0 : -1}
+                    onClick={() => onSelectTab(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 text-[12px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${active
+                      ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                      : 'text-[#334155] hover:text-[#2c1372] hover:bg-[#f3f0ff] font-medium'
+                      }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0 flex-1">
+                      <SubIcon
+                        strokeWidth={active ? 2.1 : 1.8}
+                        className={`w-3.5 h-3.5 shrink-0 transition-colors ${active
+                          ? 'text-[#1d173d]'
+                          : 'text-[#64748b] group-hover:text-[#361888]'
+                          }`}
+                        aria-hidden="true"
+                      />
+                      <span className="leading-[1.25] text-left break-words">{label}</span>
+                    </span>
+                    {id === 'payments' && dueCountBadge > 0 && (
+                      <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
+                        {dueCountBadge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -393,13 +662,13 @@ function SplitSidebarContent({
         </button>
       )}
 
-      <div className="relative z-10 flex flex-col h-full py-4 text-white">
+      <div className="relative z-10 flex flex-col h-full min-h-0 py-4 text-white">
         {/* Top Crisp Brand Header (Left-Aligned, Clean HD) */}
         <button
           type="button"
           onClick={() => onSelectTab(firstAccessibleTab)}
           aria-label="DataOrbit Home — Complete Data Solutions"
-          className={`w-full px-1.5 pt-1 pb-4 flex items-center justify-start gap-2.5 text-left cursor-pointer group ${onCloseMobile ? 'pr-9' : ''
+          className={`w-full px-1.5 pt-1 pb-4 flex items-center justify-start gap-2.5 text-left cursor-pointer group shrink-0 ${onCloseMobile ? 'pr-9' : ''
             }`}
         >
           <img
@@ -424,24 +693,24 @@ function SplitSidebarContent({
         {/* Clean Accordion Navigation Directly on Purple Sidebar */}
         <nav
           aria-label="Main navigation"
-          className="flex-1 px-1.5 pt-1 pb-4 overflow-y-auto overflow-x-hidden sheet-scroll"
+          className="flex-1 min-h-0 px-1.5 pt-1 pb-4 overflow-y-auto overflow-x-hidden sheet-scroll"
         >
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             {showDashboard && (
               <button
                 type="button"
                 onClick={() => onSelectTab('dashboard')}
                 aria-current={isDashboardActive ? 'page' : undefined}
                 className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isDashboardActive
-                    ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
-                    : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+                  ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                  : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
                   }`}
               >
                 <DashboardIcon
                   strokeWidth={isDashboardActive ? 2.15 : 1.75}
                   className={`w-4 h-4 shrink-0 ${isDashboardActive
-                      ? 'text-[#1d173d]'
-                      : 'text-white/70 group-hover:text-white'
+                    ? 'text-[#1d173d]'
+                    : 'text-white/70 group-hover:text-white'
                     }`}
                   aria-hidden="true"
                 />
@@ -449,106 +718,86 @@ function SplitSidebarContent({
               </button>
             )}
 
-            {sections.map((section) => {
-              const SectionIcon = section.icon;
-              const isExpanded = openSectionId === section.id;
-              const hasActiveChild = section.items.some((item) => item.id === activeTab);
-              const showHighlight = hasOpenAccordion ? isExpanded : hasActiveChild;
-              const isOuterYellowActive = showHighlight && !isExpanded;
-              const panelId = `sidebar-group-${section.id}`;
-
-              return (
-                <div key={section.id} className="flex flex-col">
-                  {/* Clickable Section Heading */}
+            {/* PayTrack Group (Only when PayTrack access is ON) */}
+            {hasPayTrack && (showPayTrackDashboard || paytrackSections.length > 0) && (
+              <div className="pt-2.5 flex flex-col gap-1">
+                <div className="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f2c744]/90">
+                  PayTrack
+                </div>
+                {showPayTrackDashboard && (
                   <button
                     type="button"
-                    onClick={() => onToggleSection(section.id)}
-                    aria-expanded={isExpanded}
-                    aria-controls={panelId}
-                    className={`group w-full px-3.5 py-2.5 rounded-[4px] flex items-center justify-between gap-2 text-left text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isOuterYellowActive
-                        ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
-                        : showHighlight
-                          ? 'text-white font-bold'
-                          : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+                    onClick={() => onSelectTab('paytrack_dashboard')}
+                    aria-current={isPayTrackDashboardActive ? 'page' : undefined}
+                    className={`group w-full px-3.5 py-2 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isPayTrackDashboardActive
+                      ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                      : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
                       }`}
                   >
-                    <span className="flex items-center gap-3 min-w-0 flex-1">
-                      <SectionIcon
-                        strokeWidth={showHighlight ? 2.1 : 1.75}
-                        className={`w-4 h-4 shrink-0 ${isOuterYellowActive
-                            ? 'text-[#1d173d]'
-                            : showHighlight
-                              ? 'text-[#f2c744]'
-                              : 'text-white/70 group-hover:text-white'
+                    <PayTrackDashboardIcon
+                      strokeWidth={isPayTrackDashboardActive ? 2.15 : 1.75}
+                      className={`w-4 h-4 shrink-0 ${isPayTrackDashboardActive
+                        ? 'text-[#1d173d]'
+                        : 'text-white/70 group-hover:text-white'
+                        }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{PAYTRACK_DASHBOARD_NAV_ITEM.label}</span>
+                  </button>
+                )}
+                {paytrackSections.map(renderSectionAccordion)}
+              </div>
+            )}
+
+            {/* GST Desk Group (Only when GST Desk access is ON) */}
+            {hasGstDesk && gstSections.length > 0 && (
+              <div className="pt-2.5 flex flex-col gap-1">
+                <div className="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f2c744]/90">
+                  GST Desk
+                </div>
+                {gstSections.map(renderSectionAccordion)}
+              </div>
+            )}
+
+            {/* Settings Group (Admin only) */}
+            {isAdmin && (
+              <div className="pt-2.5 flex flex-col gap-1">
+                <div className="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f2c744]/90">
+                  Settings
+                </div>
+                {SETTINGS_DIRECT_ITEMS.map(({ id, label, icon: ItemIcon }) => {
+                  const active = activeTab === id && !hasOpenAccordion;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onSelectTab(id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group w-full px-3.5 py-2 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${active
+                        ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                        : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+                        }`}
+                    >
+                      <ItemIcon
+                        strokeWidth={active ? 2.15 : 1.75}
+                        className={`w-4 h-4 shrink-0 ${active
+                          ? 'text-[#1d173d]'
+                          : 'text-white/70 group-hover:text-white'
                           }`}
                         aria-hidden="true"
                       />
-                      <span className="leading-[1.25] break-words">{section.title}</span>
-                    </span>
-                    {section.id === 'sec_payments' && !isExpanded && dueCountBadge > 0 && (
-                      <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
-                        {dueCountBadge}
-                      </span>
-                    )}
-                  </button>
-
-                  {/* Smooth Expandable Pure White Submenu Card */}
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-label={`${section.title} submenu`}
-                    aria-hidden={!isExpanded}
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isExpanded
-                        ? 'grid-rows-[1fr] opacity-100'
-                        : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                      }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="mx-1.5 mt-1 mb-1.5 p-1.5 rounded-[4px] bg-white shadow-sm flex flex-col gap-0.5">
-                        {section.items.map(({ id, label, icon: SubIcon }) => {
-                          const active = activeTab === id;
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              tabIndex={isExpanded ? 0 : -1}
-                              onClick={() => onSelectTab(id)}
-                              aria-current={active ? 'page' : undefined}
-                              className={`group w-full min-h-[30px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between gap-2 text-[12px] tracking-[-0.005em] transition-all duration-150 cursor-pointer ${active
-                                  ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
-                                  : 'text-[#334155] hover:text-[#2c1372] hover:bg-[#f3f0ff] font-medium'
-                                }`}
-                            >
-                              <span className="flex items-center gap-2 min-w-0 flex-1">
-                                <SubIcon
-                                  strokeWidth={active ? 2.1 : 1.8}
-                                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${active
-                                      ? 'text-[#1d173d]'
-                                      : 'text-[#64748b] group-hover:text-[#361888]'
-                                    }`}
-                                  aria-hidden="true"
-                                />
-                                <span className="leading-[1.25] text-left break-words">{label}</span>
-                              </span>
-                              {id === 'payments' && dueCountBadge > 0 && (
-                                <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[#fb7185] text-white text-[9.5px] font-num font-bold grid place-items-center shrink-0">
-                                  {dueCountBadge}
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+                {settingsSections.map(renderSectionAccordion)}
+              </div>
+            )}
 
             <button
               type="button"
               onClick={onLogout}
-              className="group w-full px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] text-white/75 font-medium hover:text-white hover:bg-black/12 transition-all duration-150 cursor-pointer"
+              className="group w-full mt-2 px-3.5 py-2.5 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] text-white/75 font-medium hover:text-white hover:bg-black/12 transition-all duration-150 cursor-pointer"
             >
               <LogOut
                 strokeWidth={1.75}
@@ -616,7 +865,9 @@ export default function App() {
   const [accessNotice, setAccessNotice] = useState<string>('');
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [activeTab, setActiveTab] = useState<NavTab>(() => parseTabFromHash());
-  const [selectedFY, setSelectedFY] = useState<string>(initialSettings.defaultFY);
+  const [selectedFY, setSelectedFY] = useState<string>(() =>
+    initialSettings.defaultFY !== 'ALL' ? initialSettings.defaultFY : '2026-27',
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [companyFilter, setCompanyFilter] = useState<number | 'ALL'>('ALL');
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
@@ -627,6 +878,17 @@ export default function App() {
   } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [fyMenuOpen, setFyMenuOpen] = useState<boolean>(false);
+  const [gstMonthMenuOpen, setGstMonthMenuOpen] = useState<boolean>(false);
+  const [gstMonth, setGstMonth] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem('gst_active_month') || 'Oct';
+    } catch {
+      return 'Oct';
+    }
+  });
+  const [currentHash, setCurrentHash] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.hash : '',
+  );
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [activeLedgerParty, setActiveLedgerParty] = useState<string | null>(null);
   const [sheetToast, setSheetToast] = useState<{
@@ -636,6 +898,7 @@ export default function App() {
 
   const mainRef = useRef<HTMLElement>(null);
   const fyMenuRef = useRef<HTMLDivElement>(null);
+  const gstMonthMenuRef = useRef<HTMLDivElement>(null);
   const invoicesRef = useRef<InvoiceRecord[]>(invoices);
   useEffect(() => {
     invoicesRef.current = invoices;
@@ -650,6 +913,24 @@ export default function App() {
     return users.find((u) => u.id === authSession.id && u.active) ?? null;
   }, [authSession, users]);
 
+  useEffect(() => {
+    if (!currentUser) {
+      setActiveModuleAccessContext({
+        userId: '',
+        role: 'user',
+        paytrack: false,
+        gstDesk: false,
+      });
+      return;
+    }
+    setActiveModuleAccessContext({
+      userId: currentUser.userId,
+      role: currentUser.role,
+      paytrack: canAccessModule(currentUser, 'paytrack'),
+      gstDesk: canAccessModule(currentUser, 'gst_desk'),
+    });
+  }, [currentUser]);
+
   const visibleNavItems = useMemo(() => {
     if (!currentUser) return [];
     return NAV_ITEMS.filter((item) => canAccessTab(currentUser, item.id));
@@ -659,6 +940,23 @@ export default function App() {
     () => (currentUser ? canAccessTab(currentUser, 'dashboard') : false),
     [currentUser],
   );
+
+  const hasPayTrackAccess = useMemo(
+    () => (currentUser ? canAccessModule(currentUser, 'paytrack') : false),
+    [currentUser],
+  );
+
+  const showPayTrackDashboardNav = useMemo(
+    () => (currentUser ? canAccessTab(currentUser, 'paytrack_dashboard') : false),
+    [currentUser],
+  );
+
+  const hasGstDeskAccess = useMemo(
+    () => (currentUser ? canAccessModule(currentUser, 'gst_desk') : false),
+    [currentUser],
+  );
+
+  const isAdminUser = currentUser?.role === 'admin';
 
   const visibleSections = useMemo<NavSectionMeta[]>(() => {
     if (!currentUser) return [];
@@ -696,6 +994,7 @@ export default function App() {
   }, [currentUser, effectiveTab, activeTab]);
 
   useEffect(() => {
+    if (!currentUser || !canAccessModule(currentUser, 'paytrack')) return;
     let active = true;
     checkBackendSheetStatus().then((ok) => {
       if (!active || !ok) return;
@@ -726,7 +1025,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [currentUser?.id, hasPayTrackAccess]);
 
   useEffect(() => {
     function onHashChange() {
@@ -744,10 +1043,25 @@ export default function App() {
         return;
       }
       setActiveTab(target);
+      setCurrentHash(window.location.hash);
       mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    const onEmbeddedView = (e: Event) => {
+      const h = (e as CustomEvent<{ hash?: string }>).detail?.hash;
+      if (h) setCurrentHash(h);
+    };
+    const onGstPeriodUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<{ month?: string; fy?: string }>).detail || {};
+      if (detail.month) setGstMonth(detail.month);
+    };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('gst-embedded-view-change', onEmbeddedView);
+    window.addEventListener('gst-store-period-updated', onGstPeriodUpdated);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('gst-embedded-view-change', onEmbeddedView);
+      window.removeEventListener('gst-store-period-updated', onGstPeriodUpdated);
+    };
   }, [currentUser]);
 
   function navigateToTab(tab: NavTab) {
@@ -770,7 +1084,13 @@ export default function App() {
     mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const financialYears = useMemo(() => getFinancialYears(invoices), [invoices]);
+  const financialYears = useMemo(() => {
+    const yrs = getFinancialYears(invoices);
+    if (!yrs.includes('2026-27')) {
+      return ['2026-27', ...yrs].sort((a, b) => b.localeCompare(a));
+    }
+    return yrs;
+  }, [invoices]);
 
   const selectedInvoice = useMemo(
     () => invoices.find((i) => i.id === selectedInvoiceId) ?? null,
@@ -797,6 +1117,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setFyMenuOpen(false);
+        setGstMonthMenuOpen(false);
       }
     }
     function handlePointerDown(e: MouseEvent) {
@@ -809,6 +1130,14 @@ export default function App() {
       ) {
         setFyMenuOpen(false);
       }
+      if (
+        gstMonthMenuOpen &&
+        gstMonthMenuRef.current &&
+        target &&
+        !gstMonthMenuRef.current.contains(target)
+      ) {
+        setGstMonthMenuOpen(false);
+      }
     }
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handlePointerDown);
@@ -816,7 +1145,7 @@ export default function App() {
       window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handlePointerDown);
     };
-  }, [fyMenuOpen]);
+  }, [fyMenuOpen, gstMonthMenuOpen]);
 
   function saveInvoicesCache(next: InvoiceRecord[]) {
     try {
@@ -1109,6 +1438,49 @@ export default function App() {
   const nextThemeItem = THEME_CYCLE[(themeIdx + 1) % THEME_CYCLE.length];
   const ActiveThemeIcon = activeThemeItem.icon;
 
+  const isGstTab =
+    effectiveTab === 'gst_overview' ||
+    effectiveTab === 'gst_liability' ||
+    effectiveTab === 'gst_itc_2b' ||
+    effectiveTab === 'gst_gstr1' ||
+    effectiveTab === 'gst_workflow' ||
+    effectiveTab === 'gst_itc_recon' ||
+    effectiveTab === 'gst_gstr3b' ||
+    effectiveTab === 'gst_reports' ||
+    effectiveTab === 'gst_calendar' ||
+    effectiveTab === 'gst_updates';
+
+  const isGstSheetDrilldown = isGstTab && isGstDrilldownHash(currentHash);
+
+  function handleSelectGstMonth(nextMonth: string) {
+    setGstMonth(nextMonth);
+    setGstMonthMenuOpen(false);
+    try {
+      window.localStorage.setItem('gst_active_month', nextMonth);
+    } catch {}
+    window.dispatchEvent(new CustomEvent('gst-period-change', { detail: { month: nextMonth } }));
+  }
+
+  function handleGstHeaderBack() {
+    const h = (currentHash || window.location.hash || '').toLowerCase();
+    if (h.startsWith('#sheet-')) {
+      let group = 'D';
+      if (h === '#sheet-variance' || h === '#sheet-debit-notes') group = 'B';
+      else if (h === '#sheet-net-liability' || h === '#sheet-utilisation') group = 'E';
+      else if (h === '#sheet-filing-tracker' || h === '#sheet-period-lock' || h === '#sheet-audit-trail') group = 'F';
+      const targetHash = `#group-${group.toLowerCase()}`;
+      try {
+        window.localStorage.setItem('gst_active_group', group);
+      } catch {}
+      window.location.hash = targetHash;
+      setCurrentHash(targetHash);
+      window.dispatchEvent(new CustomEvent('gst_active_group_changed', { detail: group }));
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('gst-back-to-group'));
+  }
+
   function handleCycleTheme() {
     setTheme(nextThemeItem.id);
   }
@@ -1180,6 +1552,7 @@ export default function App() {
   function persistUsers(nextUsers: UserAccount[]) {
     setUsers(nextUsers);
     saveUsersStore(nextUsers);
+    void syncBackendAccessPolicy(nextUsers);
   }
 
   function handleCreateUser(
@@ -1253,22 +1626,24 @@ export default function App() {
       window.location.hash = TAB_HASHES[landing];
       setIsLoggingIn(false);
 
-      // Refresh live Google Sheet data right after login on any system
-      checkBackendSheetStatus().then((ok) => {
-        if (!ok || loadPendingSheetSync()) return;
-        pullFromGoogleSheet()
-          .then((res) => {
-            if (res.records.length === 0) return;
-            saveInvoicesCache(res.records);
-            invoicesRef.current = res.records;
-            setInvoices(res.records);
-            setIsCustomized(true);
-            markSheetClean();
-          })
-          .catch(() => {
-            // keep cached dataset if Sheet is temporarily unreachable
-          });
-      });
+      // Refresh live Google Sheet data right after login on any system (only if PayTrack is enabled)
+      if (canAccessModule(result.user, 'paytrack')) {
+        checkBackendSheetStatus().then((ok) => {
+          if (!ok || loadPendingSheetSync()) return;
+          pullFromGoogleSheet()
+            .then((res) => {
+              if (res.records.length === 0) return;
+              saveInvoicesCache(res.records);
+              invoicesRef.current = res.records;
+              setInvoices(res.records);
+              setIsCustomized(true);
+              markSheetClean();
+            })
+            .catch(() => {
+              // keep cached dataset if Sheet is temporarily unreachable
+            });
+        });
+      }
     }, 1200);
   }
 
@@ -1383,6 +1758,10 @@ export default function App() {
       >
         <SplitSidebarContent
           showDashboard={showDashboardNav}
+          hasPayTrack={hasPayTrackAccess}
+          showPayTrackDashboard={showPayTrackDashboardNav}
+          hasGstDesk={hasGstDeskAccess}
+          isAdmin={isAdminUser}
           sections={visibleSections}
           openSectionId={openSectionId}
           activeTab={effectiveTab}
@@ -1409,6 +1788,10 @@ export default function App() {
           >
             <SplitSidebarContent
               showDashboard={showDashboardNav}
+              hasPayTrack={hasPayTrackAccess}
+              showPayTrackDashboard={showPayTrackDashboardNav}
+              hasGstDesk={hasGstDeskAccess}
+              isAdmin={isAdminUser}
               sections={visibleSections}
               openSectionId={openSectionId}
               activeTab={effectiveTab}
@@ -1428,9 +1811,9 @@ export default function App() {
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`flex-1 flex flex-col min-h-0 ${effectiveTab === 'dashboard'
-              ? 'px-4 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-4 lg:overflow-hidden'
-              : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6 lg:overflow-y-auto'
+          className={`flex-1 flex flex-col min-h-0 lg:overflow-y-auto ${effectiveTab === 'dashboard'
+            ? 'px-4 pt-3 pb-4 sm:px-6 sm:pt-4 sm:pb-6'
+            : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6'
             }`}
         >
           {/* Wefha-Style Top Header Inside Inner Frame */}
@@ -1448,10 +1831,29 @@ export default function App() {
                 <Menu className="w-4 h-4" aria-hidden="true" />
               </button>
 
-              <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-semibold text-[var(--ink2)] shadow-2xs shrink-0">
-                <span className="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                Welcome, {sidebarDisplayName.split(' ')[0]}!
-              </span>
+              {(effectiveTab === 'dashboard' ||
+                effectiveTab === 'paytrack_dashboard' ||
+                effectiveTab === 'gst_overview' ||
+                effectiveTab === 'gst_liability' ||
+                effectiveTab === 'gst_itc_2b' ||
+                effectiveTab === 'gst_gstr1') &&
+                !isGstSheetDrilldown && (
+                  <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] text-[12px] font-semibold text-[var(--ink2)] shadow-2xs shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    Welcome, {sidebarDisplayName.split(' ')[0]}!
+                  </span>
+                )}
+
+              {isGstSheetDrilldown && (
+                <button
+                  type="button"
+                  onClick={handleGstHeaderBack}
+                  className="h-9 inline-flex items-center gap-1.5 rounded-[4px] bg-[var(--navy)] hover:bg-[var(--navy2)] text-white px-3 text-[12px] font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Back</span>
+                </button>
+              )}
 
               <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-[-0.02em] text-[var(--ink)] truncate">
                 {effectiveTab === 'clients' && activeLedgerParty
@@ -1498,6 +1900,51 @@ export default function App() {
                 </button>
               )}
 
+              {/* GST Month Selector Button on Heading Line (for GST tabs) */}
+              {isGstTab && (
+                <div ref={gstMonthMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setGstMonthMenuOpen((prev) => !prev)}
+                    aria-label="Select GST Month"
+                    aria-expanded={gstMonthMenuOpen}
+                    className="h-9 inline-flex items-center gap-2 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[var(--ink)] text-[11.5px] font-semibold px-3 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <CalendarCheck2 className="w-3.5 h-3.5 text-[var(--accent-soft-fg)] shrink-0" aria-hidden="true" />
+                    <span>{gstMonth === 'ALL' ? 'All Months' : gstMonth}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[var(--mut)] shrink-0" aria-hidden="true" />
+                  </button>
+
+                  {gstMonthMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="GST Month filter"
+                      className="absolute right-0 mt-1.5 w-40 max-h-72 overflow-y-auto rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-lg p-1.5 z-40"
+                    >
+                      {GST_MONTH_OPTIONS.map((opt) => {
+                        const active = gstMonth.toLowerCase() === opt.value.toLowerCase();
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={active}
+                            onClick={() => handleSelectGstMonth(opt.value)}
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer ${active
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
+                              : 'text-[var(--ink)] hover:bg-[var(--hov)]'
+                              }`}
+                          >
+                            <span>{opt.label}</span>
+                            {active && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Date & Financial Year Rectangular Button */}
               <div ref={fyMenuRef} className="relative">
                 <button
@@ -1535,6 +1982,11 @@ export default function App() {
                           onClick={() => {
                             setSelectedFY(fy);
                             setFyMenuOpen(false);
+                            if (fy !== 'ALL') {
+                              const gstFy = fy.startsWith('FY ') ? fy : `FY ${fy.replace('-', '–')}`;
+                              try { window.localStorage.setItem('gst_active_fy', gstFy); } catch {}
+                              window.dispatchEvent(new CustomEvent('gst-period-change', { detail: { fy: gstFy } }));
+                            }
                           }}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer ${active
                             ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)]'
@@ -1550,6 +2002,17 @@ export default function App() {
                 )}
               </div>
 
+              {/* Compact GST Backup Icon Dropdown on Heading Line (for GST tabs) */}
+              {isGstTab && (
+                <GstBackupBar
+                  compact
+                  onImported={() => {
+                    window.dispatchEvent(new CustomEvent('gst-backup-imported'));
+                  }}
+                  showToast={(msg) => showSheetToast('ok', msg)}
+                />
+              )}
+
               {/* Single Tap Theme Cycle Button (Royal Violet -> Sage Planner -> Midnight Sapphire -> Plum & Champagne) */}
               <button
                 type="button"
@@ -1564,14 +2027,13 @@ export default function App() {
                 />
               </button>
 
-              {/* Right Profile Rectangular Chip */}
-              <div className="hidden xl:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xs shrink-0">
-                <span className="w-7 h-7 rounded-[3px] bg-[var(--navy)] text-white text-[10.5px] font-bold grid place-items-center">
-                  {ownerInitials}
-                </span>
-                <span className="text-[11.5px] font-semibold text-[var(--ink2)] max-w-[130px] truncate">
-                  {currentUser.userId}
-                </span>
+              {/* Right Profile Human Icon */}
+              <div
+                aria-label={`Signed in as ${currentUser.userId}`}
+                title={`${currentUser.userId} · ${sidebarDisplayName}`}
+                className="w-9 h-9 rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xs grid place-items-center text-[var(--navy)] shrink-0"
+              >
+                <User className="w-4 h-4" aria-hidden="true" />
               </div>
             </div>
           </header>
@@ -1590,8 +2052,8 @@ export default function App() {
             <div
               role="status"
               className={`mb-4 px-4 py-2 rounded-[4px] border text-[12px] font-semibold flex items-center gap-2 shrink-0 ${sheetToast.tone === 'err'
-                  ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
-                  : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                ? 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                 }`}
             >
               <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1600,6 +2062,19 @@ export default function App() {
           )}
 
           {effectiveTab === 'dashboard' && (
+            <DataOrbitHomeView
+              currentUser={currentUser}
+              invoices={invoices}
+              bgEntries={bgEntries}
+              settings={settings}
+              selectedFY={selectedFY}
+              financialYears={financialYears}
+              onFYChange={setSelectedFY}
+              onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+            />
+          )}
+
+          {effectiveTab === 'paytrack_dashboard' && (
             <DashboardView
               invoices={invoices}
               selectedFY={selectedFY}
@@ -1756,6 +2231,37 @@ export default function App() {
               onSwitchToLogin={(prefillId) => handleLogout(prefillId)}
             />
           )}
+
+          {effectiveTab === 'app_access' && (
+            <AppAccessView
+              users={users}
+              currentUser={currentUser}
+              onUpdateUser={handleUpdateUser}
+            />
+          )}
+
+          {effectiveTab === 'help_support' && (
+            <HelpSupportView
+              organizationName={settings.organizationName}
+              onNavigate={navigateToTab}
+            />
+          )}
+
+          {(effectiveTab === 'gst_overview' ||
+            effectiveTab === 'gst_liability' ||
+            effectiveTab === 'gst_itc_2b' ||
+            effectiveTab === 'gst_gstr1' ||
+            effectiveTab === 'gst_workflow' ||
+            effectiveTab === 'gst_itc_recon' ||
+            effectiveTab === 'gst_gstr3b' ||
+            effectiveTab === 'gst_reports' ||
+            effectiveTab === 'gst_calendar' ||
+            effectiveTab === 'gst_updates') && (
+              <GstAppHost
+                activeTab={effectiveTab as GstNavTab}
+                onNavigateTab={navigateToTab}
+              />
+            )}
 
           {BLANK_MODULE_TABS.includes(effectiveTab) && (
             <section

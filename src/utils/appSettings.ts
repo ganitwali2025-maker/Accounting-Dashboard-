@@ -21,6 +21,16 @@ export interface AppSettings {
   cgstRate: number;
   sgstRate: number;
   tdsRate: number;
+  gstGstr1DueDay: number;
+  gstGstr3bDueDay: number;
+  rule86bApplicable: boolean;
+  rule86bCashMinPct: number;
+  interestRateLatePayment: number;
+  interestRateExcessItc: number;
+  lateFeePerDayGstr1: number;
+  lateFeePerDayGstr3b: number;
+  lateFeeCapGstr1: number;
+  lateFeeCapGstr3b: number;
   fxRates: FxRateMap;
 }
 
@@ -36,6 +46,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   cgstRate: 9,
   sgstRate: 9,
   tdsRate: 0.1,
+  gstGstr1DueDay: 11,
+  gstGstr3bDueDay: 20,
+  rule86bApplicable: false,
+  rule86bCashMinPct: 1,
+  interestRateLatePayment: 18,
+  interestRateExcessItc: 24,
+  lateFeePerDayGstr1: 50,
+  lateFeePerDayGstr3b: 50,
+  lateFeeCapGstr1: 5000,
+  lateFeeCapGstr3b: 5000,
   fxRates: {
     USD: 86.5,
     GBP: 109.8,
@@ -47,6 +67,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
 function sanitizePositive(value: unknown, fallback: number): number {
   const num = Number(value);
   return Number.isFinite(num) && num >= 0 ? num : fallback;
+}
+
+function sanitizeDayOfMonth(value: unknown, fallback: number): number {
+  const num = Math.round(Number(value));
+  return Number.isFinite(num) && num >= 1 && num <= 28 ? num : fallback;
 }
 
 export function normalizeSettings(raw: unknown): AppSettings {
@@ -103,6 +128,16 @@ export function normalizeSettings(raw: unknown): AppSettings {
     cgstRate: sanitizePositive(obj.cgstRate, DEFAULT_SETTINGS.cgstRate),
     sgstRate: sanitizePositive(obj.sgstRate, DEFAULT_SETTINGS.sgstRate),
     tdsRate: sanitizePositive(obj.tdsRate, DEFAULT_SETTINGS.tdsRate),
+    gstGstr1DueDay: sanitizeDayOfMonth(obj.gstGstr1DueDay, DEFAULT_SETTINGS.gstGstr1DueDay),
+    gstGstr3bDueDay: sanitizeDayOfMonth(obj.gstGstr3bDueDay, DEFAULT_SETTINGS.gstGstr3bDueDay),
+    rule86bApplicable: Boolean(obj.rule86bApplicable),
+    rule86bCashMinPct: sanitizePositive(obj.rule86bCashMinPct, DEFAULT_SETTINGS.rule86bCashMinPct),
+    interestRateLatePayment: sanitizePositive(obj.interestRateLatePayment, DEFAULT_SETTINGS.interestRateLatePayment),
+    interestRateExcessItc: sanitizePositive(obj.interestRateExcessItc, DEFAULT_SETTINGS.interestRateExcessItc),
+    lateFeePerDayGstr1: sanitizePositive(obj.lateFeePerDayGstr1, DEFAULT_SETTINGS.lateFeePerDayGstr1),
+    lateFeePerDayGstr3b: sanitizePositive(obj.lateFeePerDayGstr3b, DEFAULT_SETTINGS.lateFeePerDayGstr3b),
+    lateFeeCapGstr1: sanitizePositive(obj.lateFeeCapGstr1, DEFAULT_SETTINGS.lateFeeCapGstr1),
+    lateFeeCapGstr3b: sanitizePositive(obj.lateFeeCapGstr3b, DEFAULT_SETTINGS.lateFeeCapGstr3b),
     fxRates: {
       USD: sanitizePositive(fx.USD, DEFAULT_SETTINGS.fxRates.USD) || DEFAULT_SETTINGS.fxRates.USD,
       GBP: sanitizePositive(fx.GBP, DEFAULT_SETTINGS.fxRates.GBP) || DEFAULT_SETTINGS.fxRates.GBP,

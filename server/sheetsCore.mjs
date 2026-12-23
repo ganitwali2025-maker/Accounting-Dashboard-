@@ -128,6 +128,34 @@ async function forwardWithSyncFallback(cfg, primaryPayload, fallbackRows) {
   }
 }
 
+/** @type {Map<string, { paytrack: boolean; gstDesk: boolean; role: string }>} */
+const moduleAccessPolicy = new Map();
+
+function getHeaderValue(req, name) {
+  const raw = req.headers?.[name] ?? req.headers?.[name.toLowerCase()];
+  if (Array.isArray(raw)) return String(raw[0] ?? '').trim();
+  return raw !== undefined && raw !== null ? String(raw).trim() : '';
+}
+
+function isModuleAllowedOnBackend(req, moduleKey) {
+  const userId = getHeaderValue(req, 'x-dataorbit-user-id').toLowerCase();
+  const headerFlag = getHeaderValue(
+    req,
+    moduleKey === 'paytrack' ? 'x-dataorbit-paytrack-access' : 'x-dataorbit-gst-access',
+  ).toLowerCase();
+
+  if (headerFlag === 'false' || headerFlag === '0') {
+    return false;
+  }
+  if (userId && moduleAccessPolicy.has(userId)) {
+    const policy = moduleAccessPolicy.get(userId);
+    if (policy && policy[moduleKey] === false) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
  * Connect/Express/Vercel compatible middleware mounted at /api/sheets.
  * @param {() => { scriptUrl: string; token: string }} [getConfig]
@@ -139,6 +167,56 @@ export function createSheetsMiddleware(getConfig = getBackendSheetsConfig) {
     const method = (req.method || 'GET').toUpperCase();
 
     try {
+      if (method === 'POST' && route === '/access-policy') {
+        const actingRole = getHeaderValue(req, 'x-dataorbit-user-role').toLowerCase();
+        if (actingRole && actingRole !== 'admin') {
+          sendJson(res, 403, { ok: false, error: 'Only Admin can update App Access policy.' });
+          return;
+        }
+        const body = await readJsonBody(req);
+        const entries = Array.isArray(body.users) ? body.users : [];
+        for (const entry of entries) {
+          if (!entry || typeof entry.userId !== 'string') continue;
+          const key = entry.userId.trim().toLowerCase();
+          if (!key) continue;
+          moduleAccessPolicy.set(key, {
+            paytrack: entry.paytrack !== false,
+            gstDesk: Boolean(entry.gstDesk),
+            role: String(entry.role || 'user'),
+          });
+        }
+        sendJson(res, 200, { ok: true, count: moduleAccessPolicy.size });
+        return;
+      }
+
+      if (route.startsWith('/gst')) {
+        if (!isModuleAllowedOnBackend(req, 'gstDesk')) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Access denied: GST Desk module is disabled for this user.',
+          });
+          return;
+        }
+        sendJson(res, 200, { ok: true, comingSoon: true });
+        return;
+      }
+
+      const paytrackRoutes = new Set([
+        '/pull',
+        '/push',
+        '/append',
+        '/update-status',
+        '/update-invoice',
+        '/delete-invoice',
+      ]);
+      if (paytrackRoutes.has(route) && !isModuleAllowedOnBackend(req, 'paytrack')) {
+        sendJson(res, 403, {
+          ok: false,
+          error: 'Access denied: PayTrack module is disabled for this user.',
+        });
+        return;
+      }
+
       if (method === 'GET' && route === '/status') {
         const cfg = getConfig();
         sendJson(res, 200, {
