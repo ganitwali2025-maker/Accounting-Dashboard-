@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
-import { createSheetsMiddleware } from './server/sheetsApi.ts';
+import { createAuthMiddleware, createSheetsMiddleware } from './server/sheetsApi.ts';
 
 export default defineConfig(() => {
   return {
@@ -13,6 +13,7 @@ export default defineConfig(() => {
       {
         name: 'sheets-backend-api',
         configureServer(server) {
+          server.middlewares.use('/api/auth', createAuthMiddleware());
           server.middlewares.use('/api/sheets', createSheetsMiddleware());
         },
       },

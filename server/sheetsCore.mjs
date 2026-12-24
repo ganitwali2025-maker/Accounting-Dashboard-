@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
+import { applySecurityHeaders, verifySessionFromRequest } from './authCore.mjs';
 
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 
@@ -37,6 +38,7 @@ export function getBackendSheetsConfig() {
 }
 
 function sendJson(res, statusCode, payload) {
+  applySecurityHeaders(res);
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.end(JSON.stringify(payload));
@@ -128,7 +130,7 @@ async function forwardWithSyncFallback(cfg, primaryPayload, fallbackRows) {
   }
 }
 
-/** @type {Map<string, { paytrack: boolean; gstDesk: boolean; role: string }>} */
+/** @type {Map<string, { paytrack: boolean; gstDesk: boolean; loanDesk: boolean; role: string }>} */
 const moduleAccessPolicy = new Map();
 
 function getHeaderValue(req, name) {
@@ -138,11 +140,25 @@ function getHeaderValue(req, name) {
 }
 
 function isModuleAllowedOnBackend(req, moduleKey) {
+  const session = verifySessionFromRequest(req);
+  if (session) {
+    if (session[moduleKey] === false) return false;
+    const sessionUserKey = session.userId.trim().toLowerCase();
+    if (moduleAccessPolicy.has(sessionUserKey)) {
+      const policy = moduleAccessPolicy.get(sessionUserKey);
+      if (policy && policy[moduleKey] === false) return false;
+    }
+    return true;
+  }
+
   const userId = getHeaderValue(req, 'x-dataorbit-user-id').toLowerCase();
-  const headerFlag = getHeaderValue(
-    req,
-    moduleKey === 'paytrack' ? 'x-dataorbit-paytrack-access' : 'x-dataorbit-gst-access',
-  ).toLowerCase();
+  const headerName =
+    moduleKey === 'paytrack'
+      ? 'x-dataorbit-paytrack-access'
+      : moduleKey === 'loanDesk'
+        ? 'x-dataorbit-loandesk-access'
+        : 'x-dataorbit-gst-access';
+  const headerFlag = getHeaderValue(req, headerName).toLowerCase();
 
   if (headerFlag === 'false' || headerFlag === '0') {
     return false;
@@ -168,8 +184,13 @@ export function createSheetsMiddleware(getConfig = getBackendSheetsConfig) {
 
     try {
       if (method === 'POST' && route === '/access-policy') {
+        const session = verifySessionFromRequest(req);
+        if (session && session.role !== 'admin') {
+          sendJson(res, 403, { ok: false, error: 'Only Admin can update App Access policy.' });
+          return;
+        }
         const actingRole = getHeaderValue(req, 'x-dataorbit-user-role').toLowerCase();
-        if (actingRole && actingRole !== 'admin') {
+        if (!session && actingRole && actingRole !== 'admin') {
           sendJson(res, 403, { ok: false, error: 'Only Admin can update App Access policy.' });
           return;
         }
@@ -182,6 +203,7 @@ export function createSheetsMiddleware(getConfig = getBackendSheetsConfig) {
           moduleAccessPolicy.set(key, {
             paytrack: entry.paytrack !== false,
             gstDesk: Boolean(entry.gstDesk),
+            loanDesk: Boolean(entry.loanDesk),
             role: String(entry.role || 'user'),
           });
         }

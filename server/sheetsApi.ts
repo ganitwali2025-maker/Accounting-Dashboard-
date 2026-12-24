@@ -1,8 +1,24 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
+  applySecurityHeaders as applyCoreSecurityHeaders,
+  createAuthMiddleware as createCoreAuthMiddleware,
+} from './authCore.mjs';
+import {
   createSheetsMiddleware as createCoreSheetsMiddleware,
   getBackendSheetsConfig as getCoreBackendSheetsConfig,
 } from './sheetsCore.mjs';
+
+export function applySecurityHeaders(res: ServerResponse): void {
+  applyCoreSecurityHeaders(res);
+}
+
+export function createAuthMiddleware(): (
+  req: IncomingMessage & { body?: unknown },
+  res: ServerResponse,
+  next?: () => void,
+) => Promise<void> {
+  return createCoreAuthMiddleware();
+}
 
 export interface BackendSheetsConfig {
   scriptUrl: string;

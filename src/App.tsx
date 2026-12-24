@@ -1727,6 +1727,10 @@ export default function App() {
     };
     setAuthSession(nextSession);
     saveAuthSession(nextSession);
+    fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    }).catch(() => {});
   }
 
   function handleSignInSubmit(e: React.FormEvent) {
@@ -1756,6 +1760,21 @@ export default function App() {
       setActiveTab(landing);
       window.location.hash = TAB_HASHES[landing];
       setIsLoggingIn(false);
+
+      // Issue signed HttpOnly backend session cookie for API authorization
+      fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: result.user.userId,
+          role: result.user.role,
+          paytrack: canAccessModule(result.user, 'paytrack'),
+          gstDesk: canAccessModule(result.user, 'gst_desk'),
+          loanDesk: canAccessModule(result.user, 'loan_desk'),
+          verified: true,
+        }),
+      }).catch(() => {});
 
       // Refresh live Google Sheet data right after login on any system (only if PayTrack is enabled)
       if (canAccessModule(result.user, 'paytrack')) {
