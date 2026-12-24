@@ -3,7 +3,6 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  ClockAlert,
 } from 'lucide-react';
 import type { InvoiceRecord } from '../data/invoicesData.ts';
 import type { BgEntryRecord } from '../utils/bgDirectory.ts';
@@ -18,17 +17,15 @@ import { readModuleFromSheets } from '../gst-app/services/sheetSync.ts';
 import { mapSheetRowToAppRecord } from '../gst-app/services/registerService.ts';
 import {
   buildMonthlySeries,
+  buildYearlySeries,
   filterByFY,
-  formatAxisINR,
-  formatDateIN,
-  formatFYShort,
   formatINR,
   getCompanyName,
   getInvoiceStatus,
-  getLiveDueDays,
   getOutstandingForInvoice,
 } from '../utils/invoiceMetrics.ts';
 import { canAccessModule, type UserAccount } from '../utils/userAccess.ts';
+import { SalesCollectionTrendCard } from './SalesCollectionTrendCard.tsx';
 import { PoKpiCard, type PoKpiTone, type PoKpiValueTone } from './ui/PoKpiCard.tsx';
 
 interface DataOrbitHomeViewProps {
@@ -136,7 +133,7 @@ export function DataOrbitHomeView({
           await Promise.all(tasks);
           setGstTick((t) => t + 1);
         }
-      } catch {}
+      } catch { }
     };
     hydrateIfNeeded();
 
@@ -149,6 +146,8 @@ export function DataOrbitHomeView({
   const [calendarYear, setCalendarYear] = useState<number>(() => today.getFullYear());
   const [calendarMonth, setCalendarMonth] = useState<number>(() => today.getMonth());
   const [selectedDateIso, setSelectedDateIso] = useState<string>(() => todayIso);
+  const [chartPeriodMode, setChartPeriodMode] = useState<'monthly' | 'yearly'>('monthly');
+  const [selectedChartKey, setSelectedChartKey] = useState<string>('');
 
   const fyInvoices = useMemo(
     () => (hasPayTrack ? filterByFY(invoices, selectedFY) : []),
@@ -225,29 +224,20 @@ export function DataOrbitHomeView({
     [hasPayTrack, invoices, selectedFY],
   );
 
-  const chartMaxVal = useMemo(() => {
-    let max = 0;
-    for (const pt of monthlySeries) {
-      if (pt.gross > max) max = pt.gross;
-      if (pt.received > max) max = pt.received;
-    }
-    return max > 0 ? max : 1;
-  }, [monthlySeries]);
+  const yearlySeries = useMemo(
+    () => (hasPayTrack ? buildYearlySeries(invoices) : []),
+    [hasPayTrack, invoices],
+  );
 
-  const upcomingFollowups = useMemo(() => {
-    if (!hasPayTrack) return [];
-    return invoices
-      .filter((inv) => getOutstandingForInvoice(inv) > 0.5)
-      .map((inv) => ({
-        inv,
-        pending: getOutstandingForInvoice(inv),
-        status: getInvoiceStatus(inv),
-        dueDays: getLiveDueDays(inv),
-        dueDateIso: addDaysIso(inv.date, 30) || inv.date,
-      }))
-      .sort((a, b) => b.dueDays - a.dueDays)
-      .slice(0, 6);
-  }, [hasPayTrack, invoices]);
+  const activeChartSeries = chartPeriodMode === 'monthly' ? monthlySeries : yearlySeries;
+
+  const effectiveChartKey = useMemo(() => {
+    if (selectedChartKey && activeChartSeries.some((s) => s.key === selectedChartKey)) {
+      return selectedChartKey;
+    }
+    const lastWithData = [...activeChartSeries].reverse().find((s) => s.gross > 0 || s.received > 0);
+    return (lastWithData ?? activeChartSeries[activeChartSeries.length - 1])?.key ?? '';
+  }, [activeChartSeries, selectedChartKey]);
 
   const gstSummary = useMemo(() => {
     if (!hasGstDesk) {
@@ -277,11 +267,11 @@ export function DataOrbitHomeView({
         selectedMonth === 'ALL'
           ? MONTHS
           : MONTHS.filter((m) => {
-              const wm = parseWorkingMonth(m, fyStr);
-              const mm = wm.split('-')[0];
-              const idx = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(mm) + 1;
-              return idx === selectedMonth;
-            });
+            const wm = parseWorkingMonth(m, fyStr);
+            const mm = wm.split('-')[0];
+            const idx = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mm) + 1;
+            return idx === selectedMonth;
+          });
 
       let g1Sales = 0;
       let outputTax = 0;
@@ -353,6 +343,74 @@ export function DataOrbitHomeView({
       };
     }
   }, [hasGstDesk, selectedFY, selectedMonth, gstTick]);
+
+  const gstMonthlySeries = useMemo(() => {
+    if (!hasGstDesk) return [];
+    try {
+      const MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+      const fyStr = selectedFY === 'ALL' ? '2026-27' : selectedFY;
+      const startYr = Number(fyStr.slice(0, 4)) || 2026;
+      const g1Raw = JSON.parse(window.localStorage.getItem('gstr1_register_v4') || '[]');
+      const rcmRaw = JSON.parse(window.localStorage.getItem('rcm_register_v1') || '[]');
+      const g1List = Array.isArray(g1Raw) ? g1Raw : [];
+      const rcmList = Array.isArray(rcmRaw) ? rcmRaw : [];
+      const { gstr2bRecords } = loadNormalizedRegistersAndAudit();
+      const scale = (v: number) => v / 100;
+
+      return MONTHS.map((mShort) => {
+        const wm = parseWorkingMonth(mShort, fyStr);
+        const yr = ['Jan', 'Feb', 'Mar'].includes(mShort) ? startYr + 1 : startYr;
+        const mG1 = g1List.filter((r: any) => String(r.m || '').trim().toLowerCase().startsWith(mShort.toLowerCase()));
+        const mRcm = rcmList.filter((r: any) => String(r.m || '').trim().toLowerCase().startsWith(mShort.toLowerCase()));
+
+        let mOutputTax = 0;
+        let mG1Sales = 0;
+        for (const r of mG1) {
+          mG1Sales += scale(Number(r.t ?? r.taxable ?? 0) || 0);
+          mOutputTax += scale((Number(r.i ?? r.igst) || 0) + (Number(r.c ?? r.cgst) || 0) + (Number(r.s ?? r.sgst) || 0));
+        }
+        for (const r of mRcm) {
+          mOutputTax += scale((Number(r.i ?? r.igst) || 0) + (Number(r.c ?? r.cgst) || 0) + (Number(r.s ?? r.sgst) || 0));
+        }
+
+        const m2bItc = gstr2bRecords
+          .filter((g) => g.month === wm)
+          .reduce((s, g) => s + g.igst + g.cgst + g.sgst, 0);
+
+        return {
+          key: wm,
+          label: mShort,
+          fullLabel: `${mShort} ${yr}`,
+          gross: mOutputTax,
+          received: m2bItc,
+          sales: mG1Sales,
+          count: mG1.length,
+        };
+      });
+    } catch {
+      return [];
+    }
+  }, [hasGstDesk, selectedFY, gstTick]);
+
+  const gstYearlySeries = useMemo(() => {
+    if (!hasGstDesk || gstMonthlySeries.length === 0) return [];
+    const fyStr = selectedFY === 'ALL' ? '2026-27' : selectedFY;
+    const totalOut = gstMonthlySeries.reduce((s, m) => s + m.gross, 0);
+    const total2b = gstMonthlySeries.reduce((s, m) => s + m.received, 0);
+    const totalSales = gstMonthlySeries.reduce((s, m) => s + (m.sales || 0), 0);
+    const totalCount = gstMonthlySeries.reduce((s, m) => s + m.count, 0);
+    return [
+      {
+        key: `FY-${fyStr}`,
+        label: `FY ${fyStr.slice(2)}`,
+        fullLabel: `FY ${fyStr}`,
+        gross: totalOut,
+        received: total2b,
+        sales: totalSales,
+        count: totalCount,
+      },
+    ];
+  }, [hasGstDesk, gstMonthlySeries, selectedFY]);
 
   const calendarEventsByDate = useMemo(() => {
     const map = new Map<string, CalendarItem[]>();
@@ -459,67 +517,6 @@ export function DataOrbitHomeView({
 
   return (
     <div className="animate-panel-in space-y-4">
-      {/* 1. Header: "Business Overview" with Month and Financial Year (Apr-Mar) selectors */}
-      <section className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div>
-          <h2 className="text-[19px] font-extrabold text-[var(--ink)] tracking-tight">
-            Business Overview
-          </h2>
-          <p className="text-[12px] text-[var(--mut)]">
-            Live financial summary and compliance calendar
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5">
-            <label
-              htmlFor="overview-month-select"
-              className="text-[11px] font-bold uppercase tracking-wider text-[var(--mut)]"
-            >
-              Month
-            </label>
-            <select
-              id="overview-month-select"
-              value={selectedMonth}
-              onChange={(e) => {
-                const v = e.target.value;
-                setSelectedMonth(v === 'ALL' ? 'ALL' : Number(v));
-              }}
-              className="rounded-[4px] bg-[var(--surf)] border border-[var(--in-bd)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            >
-              <option value="ALL">All Months</option>
-              {FY_MONTH_OPTIONS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <label
-              htmlFor="overview-fy-select"
-              className="text-[11px] font-bold uppercase tracking-wider text-[var(--mut)]"
-            >
-              FY (Apr–Mar)
-            </label>
-            <select
-              id="overview-fy-select"
-              value={selectedFY}
-              onChange={(e) => onFYChange(e.target.value)}
-              className="rounded-[4px] bg-[var(--surf)] border border-[var(--in-bd)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            >
-              <option value="ALL">All FY</option>
-              {financialYears.map((fy) => (
-                <option key={fy} value={fy}>
-                  {formatFYShort(fy)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </section>
-
       {/* 2. PayTrack Summary Cards (Only if user has PayTrack access) */}
       {hasPayTrack && (
         <section aria-label="PayTrack summary cards" className="space-y-2">
@@ -641,137 +638,27 @@ export function DataOrbitHomeView({
         </section>
       )}
 
-      {/* 4 & 5. Main Content: Left (Sales vs Collection Chart + Upcoming Follow-ups) & Right (Month Calendar) */}
+      {/* 4 & 5. Main Content: Left (Sales & Collection Trend) & Right (Month Calendar) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8 space-y-4">
-          <section className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-4 sm:p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--bd)]">
-              <div>
-                <h3 className="text-[15px] font-extrabold text-[var(--ink)]">
-                  Sales vs Collection
-                </h3>
-                <p className="text-[11.5px] text-[var(--mut)]">
-                  Monthly comparison (Apr–Mar){selectedFY !== 'ALL' ? ` · ${formatFYShort(selectedFY)}` : ''}
-                </p>
-              </div>
-              <div className="flex items-center gap-4 text-[11.5px] font-semibold text-[var(--ink2)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-[2px] bg-[#361888]" />
-                  Sales
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-[2px] bg-[#f5c443]" />
-                  Collection
-                </span>
-              </div>
-            </div>
-
-            {!hasPayTrack ? (
-              <div className="py-12 text-center text-[12.5px] text-[var(--mut)]">
-                No sales or collection data available for your current module access.
-              </div>
-            ) : (
-              <div className="mt-4 overflow-x-auto">
-                <div className="min-w-[520px] grid grid-cols-12 gap-2 items-end h-[210px] pt-4 pb-1 px-1">
-                  {monthlySeries.map((pt) => {
-                    const salesPct = Math.round((pt.gross / chartMaxVal) * 100);
-                    const collPct = Math.round((pt.received / chartMaxVal) * 100);
-                    const ptMonthNum = Number(pt.key.slice(5, 7));
-                    const isHighlighted = selectedMonth === ptMonthNum;
-                    return (
-                      <div
-                        key={pt.key}
-                        className={`flex flex-col items-center h-full justify-end rounded-[4px] px-0.5 py-1 transition-colors ${
-                          isHighlighted ? 'bg-[var(--accent-soft)]' : ''
-                        }`}
-                        title={`${pt.label}: Sales ${formatINR(pt.gross)} | Collection ${formatINR(pt.received)}`}
-                      >
-                        <div className="flex items-end justify-center gap-1 w-full h-[160px]">
-                          <div
-                            className="w-2.5 sm:w-3 rounded-t-[2px] bg-[#361888] transition-all"
-                            style={{ height: `${Math.max(pt.gross > 0 ? 4 : 0, salesPct)}%` }}
-                          />
-                          <div
-                            className="w-2.5 sm:w-3 rounded-t-[2px] bg-[#f5c443] transition-all"
-                            style={{ height: `${Math.max(pt.received > 0 ? 4 : 0, collPct)}%` }}
-                          />
-                        </div>
-                        <div className="mt-2 text-[10.5px] font-bold text-[var(--mut)]">
-                          {pt.label}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--mut)] border-t border-[var(--bd)] pt-2">
-                  <span>Peak month: {formatAxisINR(chartMaxVal)}</span>
-                  <span>FY Total Sales: {formatINR(monthlySeries.reduce((s, m) => s + m.gross, 0))}</span>
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* Upcoming Payment Follow-ups List */}
-          <section className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--bd)]">
-              <div className="flex items-center gap-2">
-                <ClockAlert className="w-4 h-4 text-[var(--accent)]" aria-hidden="true" />
-                <h3 className="text-[15px] font-extrabold text-[var(--ink)]">
-                  Upcoming Payment Follow-ups
-                </h3>
-              </div>
-              {hasPayTrack && (
-                <span className="text-[11px] font-bold text-[var(--mut)]">
-                  {upcomingFollowups.length} shown
-                </span>
-              )}
-            </div>
-
-            {!hasPayTrack ? (
-              <div className="py-8 text-center text-[12.5px] text-[var(--mut)]">
-                PayTrack access is disabled for this user.
-              </div>
-            ) : upcomingFollowups.length === 0 ? (
-              <div className="py-8 text-center text-[12.5px] text-[var(--mut)]">
-                No pending payment follow-ups.
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--bd)]">
-                {upcomingFollowups.map(({ inv, pending, status, dueDays, dueDateIso }) => (
-                  <button
-                    key={inv.id}
-                    type="button"
-                    onClick={() => onSelectInvoice(inv)}
-                    className="w-full py-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[var(--surf)] transition-colors cursor-pointer rounded-[4px]"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-bold text-[var(--ink)] truncate">
-                        {getCompanyName(inv.companyIndex)}
-                      </div>
-                      <div className="text-[11.5px] text-[var(--mut)]">
-                        Inv {inv.invoiceNo} · Due {formatDateIN(dueDateIso)} · {dueDays}d
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="text-[13px] font-num font-extrabold text-[var(--ink)]">
-                        {formatINR(pending)}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
-                          status === 'Due'
-                            ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                            : 'bg-[#ede9fe] text-[#4c1d95]'
-                        }`}
-                      >
-                        {status === 'Due' ? 'Overdue' : 'Due'}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
+          {!hasPayTrack && !hasGstDesk ? (
+            <section className="rounded-[6px] bg-[var(--panel)] border border-[var(--bd)] p-5 shadow-xs py-12 text-center text-[12.5px] text-[var(--mut)]">
+              No sales or GST data available for your current module access.
+            </section>
+          ) : (
+            <SalesCollectionTrendCard
+              mode={chartPeriodMode}
+              onModeChange={setChartPeriodMode}
+              series={activeChartSeries}
+              selectedKey={effectiveChartKey}
+              onSelectKey={setSelectedChartKey}
+              hasPayTrack={hasPayTrack}
+              hasGstDesk={hasGstDesk}
+              gstSeries={chartPeriodMode === 'monthly' ? gstMonthlySeries : gstYearlySeries}
+              gstBadgeLabel={`${gstSummary.matchRate}% 2B Match`}
+              gstPrimaryTotal={gstSummary.outputTax}
+            />
+          )}
         </div>
 
         {/* Right Column: Interactive Month Calendar */}
@@ -839,22 +726,20 @@ export function DataOrbitHomeView({
                   key={cell.dateIso}
                   type="button"
                   onClick={() => setSelectedDateIso(cell.dateIso!)}
-                  className={`h-10 rounded-[4px] flex flex-col items-center justify-center gap-0.5 text-[12px] transition-colors cursor-pointer ${
-                    isSelected
+                  className={`h-10 rounded-[4px] flex flex-col items-center justify-center gap-0.5 text-[12px] transition-colors cursor-pointer ${isSelected
                       ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-extrabold'
                       : isToday
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] ring-1 ring-[var(--accent)] font-extrabold'
                         : 'hover:bg-[var(--surf)] text-[var(--ink)] font-semibold'
-                  }`}
+                    }`}
                 >
                   <span>{cell.dayNum}</span>
                   {(hasPaymentDue || hasGstDue || hasOverdue) && (
                     <span className="flex items-center gap-0.5">
                       {hasPaymentDue && (
                         <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? 'bg-purple-200' : 'bg-[#7c3aed]'
-                          }`}
+                          className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-purple-200' : 'bg-[#7c3aed]'
+                            }`}
                         />
                       )}
                       {hasGstDue && (
@@ -888,46 +773,6 @@ export function DataOrbitHomeView({
                 <span className="w-2 h-2 rounded-full bg-[#eab308]" />
                 GST due
               </span>
-            )}
-          </div>
-
-          <div className="pt-2 border-t border-[var(--bd)] space-y-2">
-            <div className="text-[11.5px] font-extrabold text-[var(--ink)]">
-              Items on {formatDateIN(selectedDateIso)}
-            </div>
-
-            {selectedDayItems.length === 0 ? (
-              <div className="text-[12px] text-[var(--mut)] py-2">
-                No scheduled items on this date.
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-[220px] overflow-y-auto sheet-scroll">
-                {selectedDayItems.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      if (item.invoice) onSelectInvoice(item.invoice);
-                    }}
-                    className={`rounded-[4px] bg-[var(--surf)] border border-[var(--bd)] px-3 py-2 text-left ${
-                      item.invoice ? 'hover:border-[var(--accent)] cursor-pointer' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-bold text-[var(--ink)] truncate">
-                        {item.title}
-                      </span>
-                      {item.amountLabel && (
-                        <span className="text-[11.5px] font-num font-extrabold text-[var(--ink)] shrink-0">
-                          {item.amountLabel}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-[var(--mut)] mt-0.5">
-                      {item.subtitle}
-                    </div>
-                  </div>
-                ))}
-              </div>
             )}
           </div>
         </section>

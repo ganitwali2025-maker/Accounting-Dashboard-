@@ -137,6 +137,7 @@ import { HelpSupportView } from './components/HelpSupportView.tsx';
 import { IdManagementView } from './components/IdManagementView.tsx';
 import { InvoiceDrawer } from './components/InvoiceDrawer.tsx';
 import { InvoicesView } from './components/InvoicesView.tsx';
+import { LoanDeskView, type LoanDeskTab } from './components/LoanDeskView.tsx';
 import { LoginScreen } from './components/LoginScreen.tsx';
 import { PaymentReceivedView } from './components/PaymentReceivedView.tsx';
 import { PaymentsView } from './components/PaymentsView.tsx';
@@ -202,7 +203,7 @@ function savePendingSheetSync(dirty: boolean) {
   }
 }
 
-type NavModuleGroup = 'paytrack' | 'gst_desk' | 'settings';
+type NavModuleGroup = 'paytrack' | 'gst_desk' | 'loan_desk' | 'settings';
 
 type NavSectionId =
   | 'sec_master'
@@ -213,6 +214,8 @@ type NavSectionId =
   | 'sec_gst_dashboard'
   | 'sec_gst_steps'
   | 'sec_gst_tools'
+  | 'sec_loan_secured'
+  | 'sec_loan_unsecured'
   | 'sec_settings_general';
 
 interface NavSubItemMeta {
@@ -252,6 +255,20 @@ const SETTINGS_DIRECT_ITEMS: NavItemMeta[] = [
   { id: 'users', label: 'ID Management', icon: UserCog, moduleGroup: 'settings' },
   { id: 'app_access', label: 'App Access', icon: KeyRound, moduleGroup: 'settings' },
   { id: 'settings', label: 'System Settings', icon: Settings, moduleGroup: 'settings' },
+];
+
+const LOANDESK_TOP_ITEMS: NavItemMeta[] = [
+  { id: 'loan_dashboard', label: 'Dashboard', icon: LayoutDashboard, moduleGroup: 'loan_desk' },
+  { id: 'loan_all', label: 'All Loans', icon: Landmark, moduleGroup: 'loan_desk' },
+  { id: 'loan_company', label: 'Company Loans Ac', icon: Building2, moduleGroup: 'loan_desk' },
+  { id: 'loan_bank', label: 'Bank / NBFC-wise Loans', icon: Vault, moduleGroup: 'loan_desk' },
+];
+
+const LOANDESK_BOTTOM_ITEMS: NavItemMeta[] = [
+  { id: 'loan_emi_calendar', label: 'EMI Calendar', icon: CalendarClock, moduleGroup: 'loan_desk' },
+  { id: 'loan_interest_principal', label: 'Interest & Principal', icon: Scale, moduleGroup: 'loan_desk' },
+  { id: 'loan_ecs_mandate', label: 'ECS / Mandate Status', icon: FileCheck2, moduleGroup: 'loan_desk' },
+  { id: 'loan_reports', label: 'Reports', icon: FileSpreadsheet, moduleGroup: 'loan_desk' },
 ];
 
 const NAV_SECTIONS: NavSectionMeta[] = [
@@ -345,6 +362,28 @@ const NAV_SECTIONS: NavSectionMeta[] = [
     ],
   },
   {
+    id: 'sec_loan_secured',
+    moduleGroup: 'loan_desk',
+    title: 'Secured Loans',
+    icon: ShieldCheck,
+    items: [
+      { id: 'loan_secured_auto', label: 'Auto / Vehicle Loan', icon: Receipt },
+      { id: 'loan_secured_term', label: 'Term / Equipment Loan', icon: Layers },
+      { id: 'loan_secured_cc', label: 'Cash Credit', icon: Wallet },
+    ],
+  },
+  {
+    id: 'sec_loan_unsecured',
+    moduleGroup: 'loan_desk',
+    title: 'Unsecured Loans',
+    icon: HandCoins,
+    items: [
+      { id: 'loan_unsecured_business', label: 'Business Loan', icon: BadgeIndianRupee },
+      { id: 'loan_unsecured_eclgs', label: 'ECLGS 5.0', icon: FileCheck2 },
+      { id: 'loan_unsecured_channel', label: 'Channel Funding / Factoring', icon: GitBranch },
+    ],
+  },
+  {
     id: 'sec_settings_general',
     moduleGroup: 'settings',
     title: 'General',
@@ -358,6 +397,8 @@ const NAV_SECTIONS: NavSectionMeta[] = [
 const NAV_ITEMS: NavItemMeta[] = [
   DASHBOARD_NAV_ITEM,
   PAYTRACK_DASHBOARD_NAV_ITEM,
+  ...LOANDESK_TOP_ITEMS,
+  ...LOANDESK_BOTTOM_ITEMS,
   ...SETTINGS_DIRECT_ITEMS,
   ...NAV_SECTIONS.flatMap((section) =>
     section.items.map((item) => ({
@@ -405,6 +446,20 @@ const TAB_HASHES: Record<NavTab, string> = {
   gst_reports: '#/gst/reports-audit-trail',
   gst_calendar: '#/gst/calendar',
   gst_updates: '#/gst/updates',
+  loan_dashboard: '#/loan/dashboard',
+  loan_all: '#/loan/all',
+  loan_company: '#/loan/company-wise',
+  loan_bank: '#/loan/bank-nbfc',
+  loan_secured_auto: '#/loan/secured/auto-vehicle',
+  loan_secured_term: '#/loan/secured/term-equipment',
+  loan_secured_cc: '#/loan/secured/cash-credit',
+  loan_unsecured_business: '#/loan/unsecured/business',
+  loan_unsecured_eclgs: '#/loan/unsecured/eclgs-5',
+  loan_unsecured_channel: '#/loan/unsecured/channel-funding',
+  loan_emi_calendar: '#/loan/emi-calendar',
+  loan_interest_principal: '#/loan/interest-principal',
+  loan_ecs_mandate: '#/loan/ecs-mandate',
+  loan_reports: '#/loan/reports',
   settings: '#/settings',
   users: '#/id-management',
   app_access: '#/app-access',
@@ -516,6 +571,7 @@ function SplitSidebarContent({
   hasPayTrack,
   showPayTrackDashboard,
   hasGstDesk,
+  hasLoanDesk,
   isAdmin,
   sections,
   openSectionId,
@@ -531,6 +587,7 @@ function SplitSidebarContent({
   hasPayTrack: boolean;
   showPayTrackDashboard: boolean;
   hasGstDesk: boolean;
+  hasLoanDesk: boolean;
   isAdmin: boolean;
   sections: NavSectionMeta[];
   openSectionId: NavSectionId | null;
@@ -553,6 +610,7 @@ function SplitSidebarContent({
 
   const paytrackSections = sections.filter((s) => s.moduleGroup === 'paytrack');
   const gstSections = sections.filter((s) => s.moduleGroup === 'gst_desk');
+  const loanSections = sections.filter((s) => s.moduleGroup === 'loan_desk');
   const settingsSections = sections.filter((s) => s.moduleGroup === 'settings');
 
   function renderSectionAccordion(section: NavSectionMeta) {
@@ -560,7 +618,7 @@ function SplitSidebarContent({
     const isExpanded = openSectionId === section.id;
     const hasActiveChild = section.items.some((item) => item.id === activeTab);
     const showHighlight = hasOpenAccordion ? isExpanded : hasActiveChild;
-    const isOuterYellowActive = showHighlight && !isExpanded;
+    const isOuterYellowActive = isExpanded ? !hasActiveChild : showHighlight;
     const panelId = `sidebar-group-${section.id}`;
 
     return (
@@ -672,7 +730,7 @@ function SplitSidebarContent({
             }`}
         >
           <img
-            src="/dataorbit-logo.png?v=4"
+            src="/dataorbit-logo.png?v=5"
             alt="DataOrbit"
             className="h-[68px] w-auto -my-2 object-contain shrink-0 transition-transform group-hover:scale-[1.03] select-none"
           />
@@ -757,6 +815,66 @@ function SplitSidebarContent({
                 </div>
                 {gstSections.map(renderSectionAccordion)}
               </div>
+            )}
+
+            {/* LoanDesk Group (Only when LoanDesk access is ON) */}
+            {hasLoanDesk && (
+            <div className="pt-2.5 flex flex-col gap-1">
+              <div className="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f2c744]/90">
+                🏦 LoanDesk
+              </div>
+              {LOANDESK_TOP_ITEMS.map(({ id, label, icon: ItemIcon }) => {
+                const active = activeTab === id && !hasOpenAccordion;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelectTab(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group w-full px-3.5 py-2 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${active
+                      ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                      : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+                      }`}
+                  >
+                    <ItemIcon
+                      strokeWidth={active ? 2.15 : 1.75}
+                      className={`w-4 h-4 shrink-0 ${active
+                        ? 'text-[#1d173d]'
+                        : 'text-white/70 group-hover:text-white'
+                        }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+              {loanSections.map(renderSectionAccordion)}
+              {LOANDESK_BOTTOM_ITEMS.map(({ id, label, icon: ItemIcon }) => {
+                const active = activeTab === id && !hasOpenAccordion;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelectTab(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group w-full px-3.5 py-2 rounded-[4px] flex items-center gap-3 text-[13px] tracking-[-0.01em] transition-all duration-150 cursor-pointer ${active
+                      ? 'bg-[#f2c744] text-[#1d173d] font-bold shadow-xs'
+                      : 'text-white/75 font-medium hover:text-white hover:bg-black/12'
+                      }`}
+                  >
+                    <ItemIcon
+                      strokeWidth={active ? 2.15 : 1.75}
+                      className={`w-4 h-4 shrink-0 ${active
+                        ? 'text-[#1d173d]'
+                        : 'text-white/70 group-hover:text-white'
+                        }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
             )}
 
             {/* Settings Group (Admin only) */}
@@ -865,6 +983,12 @@ export default function App() {
   const [accessNotice, setAccessNotice] = useState<string>('');
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [activeTab, setActiveTab] = useState<NavTab>(() => parseTabFromHash());
+  const [loanBankSelected, setLoanBankSelected] = useState<string | null>(null);
+  const [loanCompanySelected, setLoanCompanySelected] = useState<string | null>(null);
+  const [loanCompanyAccountSelected, setLoanCompanyAccountSelected] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
   const [selectedFY, setSelectedFY] = useState<string>(() =>
     initialSettings.defaultFY !== 'ALL' ? initialSettings.defaultFY : '2026-27',
   );
@@ -920,6 +1044,7 @@ export default function App() {
         role: 'user',
         paytrack: false,
         gstDesk: false,
+        loanDesk: false,
       });
       return;
     }
@@ -928,6 +1053,7 @@ export default function App() {
       role: currentUser.role,
       paytrack: canAccessModule(currentUser, 'paytrack'),
       gstDesk: canAccessModule(currentUser, 'gst_desk'),
+      loanDesk: canAccessModule(currentUser, 'loan_desk'),
     });
   }, [currentUser]);
 
@@ -953,6 +1079,11 @@ export default function App() {
 
   const hasGstDeskAccess = useMemo(
     () => (currentUser ? canAccessModule(currentUser, 'gst_desk') : false),
+    [currentUser],
+  );
+
+  const hasLoanDeskAccess = useMemo(
+    () => (currentUser ? canAccessModule(currentUser, 'loan_desk') : false),
     [currentUser],
   );
 
@@ -1702,7 +1833,7 @@ export default function App() {
           <div className="dataorbit-ring-ccw absolute inset-2.5 rounded-full border-[2.5px] border-transparent border-b-[#c4b5fd] border-l-[#c4b5fd]/40" />
           <div className="w-20 h-20 rounded-2xl bg-[#1b0747] border border-white/15 shadow-2xl flex items-center justify-center p-2.5">
             <img
-              src="/dataorbit-logo.png?v=4"
+              src="/dataorbit-logo.png?v=5"
               alt="DataOrbit"
               className="w-full h-full object-contain"
             />
@@ -1761,6 +1892,7 @@ export default function App() {
           hasPayTrack={hasPayTrackAccess}
           showPayTrackDashboard={showPayTrackDashboardNav}
           hasGstDesk={hasGstDeskAccess}
+          hasLoanDesk={hasLoanDeskAccess}
           isAdmin={isAdminUser}
           sections={visibleSections}
           openSectionId={openSectionId}
@@ -1791,6 +1923,7 @@ export default function App() {
               hasPayTrack={hasPayTrackAccess}
               showPayTrackDashboard={showPayTrackDashboardNav}
               hasGstDesk={hasGstDeskAccess}
+              hasLoanDesk={hasLoanDeskAccess}
               isAdmin={isAdminUser}
               sections={visibleSections}
               openSectionId={openSectionId}
@@ -1811,7 +1944,7 @@ export default function App() {
         {/* Scrollable Workspace Content */}
         <main
           ref={mainRef}
-          className={`flex-1 flex flex-col min-h-0 lg:overflow-y-auto ${effectiveTab === 'dashboard'
+          className={`flex-1 flex flex-col min-h-0 lg:overflow-y-auto sheet-scroll ${effectiveTab === 'dashboard'
             ? 'px-4 pt-3 pb-4 sm:px-6 sm:pt-4 sm:pb-6'
             : 'px-4 pt-4 pb-4 sm:px-7 sm:pt-6 sm:pb-6'
             }`}
@@ -1844,10 +1977,23 @@ export default function App() {
                   </span>
                 )}
 
-              {isGstSheetDrilldown && (
+              {(isGstSheetDrilldown ||
+                (effectiveTab === 'loan_bank' && loanBankSelected !== null) ||
+                (effectiveTab === 'loan_company' &&
+                  (loanCompanySelected !== null || loanCompanyAccountSelected !== null))) && (
                 <button
                   type="button"
-                  onClick={handleGstHeaderBack}
+                  onClick={() => {
+                    if (effectiveTab === 'loan_bank' && loanBankSelected !== null) {
+                      setLoanBankSelected(null);
+                    } else if (effectiveTab === 'loan_company' && loanCompanyAccountSelected !== null) {
+                      setLoanCompanyAccountSelected(null);
+                    } else if (effectiveTab === 'loan_company' && loanCompanySelected !== null) {
+                      setLoanCompanySelected(null);
+                    } else {
+                      handleGstHeaderBack();
+                    }
+                  }}
                   className="h-9 inline-flex items-center gap-1.5 rounded-[4px] bg-[var(--navy)] hover:bg-[var(--navy2)] text-white px-3 text-[12px] font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1858,7 +2004,13 @@ export default function App() {
               <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-[-0.02em] text-[var(--ink)] truncate">
                 {effectiveTab === 'clients' && activeLedgerParty
                   ? `${activeNavItem.label} - ${activeLedgerParty}`
-                  : activeNavItem.label}
+                  : effectiveTab === 'loan_bank' && loanBankSelected
+                    ? loanBankSelected
+                    : effectiveTab === 'loan_company' && loanCompanyAccountSelected
+                      ? loanCompanyAccountSelected.label
+                      : effectiveTab === 'loan_company' && loanCompanySelected
+                        ? loanCompanySelected
+                        : activeNavItem.label}
               </h1>
             </div>
 
@@ -2262,6 +2414,22 @@ export default function App() {
                 onNavigateTab={navigateToTab}
               />
             )}
+
+          {effectiveTab.startsWith('loan_') && (
+            <LoanDeskView
+              activeTab={effectiveTab as LoanDeskTab}
+              onNavigateTab={navigateToTab}
+              selectedBankProp={loanBankSelected}
+              onSelectBankProp={setLoanBankSelected}
+              selectedCompanyProp={loanCompanySelected}
+              onSelectCompanyProp={(comp) => {
+                setLoanCompanySelected(comp);
+                setLoanCompanyAccountSelected(null);
+              }}
+              selectedCompanyAccountIdProp={loanCompanyAccountSelected?.id ?? null}
+              onSelectCompanyAccountProp={setLoanCompanyAccountSelected}
+            />
+          )}
 
           {BLANK_MODULE_TABS.includes(effectiveTab) && (
             <section

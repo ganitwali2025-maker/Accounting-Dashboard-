@@ -4,6 +4,7 @@ import {
   Check,
   FileSpreadsheet,
   KeyRound,
+  Landmark,
   Save,
   ShieldAlert,
   UserCheck,
@@ -23,7 +24,7 @@ interface AppAccessViewProps {
   ) => { ok: true } | { ok: false; error: string };
 }
 
-/** Admin-only App Access screen: select a user, toggle PayTrack & GST Desk ON/OFF, then Save. */
+/** Admin-only App Access screen: select a user, toggle PayTrack, GST Desk & LoanDesk ON/OFF, then Save. */
 export function AppAccessView({
   users,
   currentUser,
@@ -41,6 +42,9 @@ export function AppAccessView({
   const [gstDeskOn, setGstDeskOn] = useState<boolean>(
     () => selectedUser?.appAccess?.gstDesk ?? false,
   );
+  const [loanDeskOn, setLoanDeskOn] = useState<boolean>(
+    () => selectedUser?.appAccess?.loanDesk ?? false,
+  );
   const [feedback, setFeedback] = useState<{
     tone: 'ok' | 'err';
     text: string;
@@ -50,6 +54,7 @@ export function AppAccessView({
     if (!selectedUser) return;
     setPaytrackOn(Boolean(selectedUser.appAccess?.paytrack));
     setGstDeskOn(Boolean(selectedUser.appAccess?.gstDesk));
+    setLoanDeskOn(Boolean(selectedUser.appAccess?.loanDesk));
     setFeedback(null);
   }, [selectedUser?.id]);
 
@@ -58,6 +63,7 @@ export function AppAccessView({
     const nextAccess: AppAccessMap = {
       paytrack: paytrackOn,
       gstDesk: gstDeskOn,
+      loanDesk: loanDeskOn,
     };
     const res = onUpdateUser(selectedUser.id, { appAccess: nextAccess });
     if ('error' in res) {
@@ -68,7 +74,9 @@ export function AppAccessView({
       tone: 'ok',
       text: `Saved module access for ${selectedUser.userId}: PayTrack ${
         paytrackOn ? 'ON' : 'OFF'
-      }, GST Desk ${gstDeskOn ? 'ON' : 'OFF'}.`,
+      }, GST Desk ${gstDeskOn ? 'ON' : 'OFF'}, LoanDesk ${
+        loanDeskOn ? 'ON' : 'OFF'
+      }.`,
     });
   }
 
@@ -85,7 +93,7 @@ export function AppAccessView({
                 App Access
               </h2>
               <p className="text-[12px] text-[var(--mut)]">
-                Select a user, turn PayTrack and GST Desk ON or OFF, then Save.
+                Select a user, turn PayTrack, GST Desk and LoanDesk ON or OFF, then Save.
               </p>
             </div>
           </div>
@@ -204,6 +212,41 @@ export function AppAccessView({
                 }`}
               >
                 {gstDeskOn ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            {/* LoanDesk Toggle */}
+            <div className="rounded-[6px] bg-[var(--surf)] border border-[var(--bd)] p-4 flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-[6px] bg-[#1e084f] text-[#f2c744] flex items-center justify-center shrink-0">
+                  <Landmark className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <div className="text-[14px] font-extrabold text-[var(--ink)]">
+                    LoanDesk
+                  </div>
+                  <div className="text-[12px] text-[var(--mut)]">
+                    Loan Dashboard, All Loans, Company &amp; Bank-wise Loans, EMI Calendar, ECS &amp; Reports.
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={loanDeskOn}
+                aria-label="Toggle LoanDesk access"
+                onClick={() => {
+                  setLoanDeskOn((prev) => !prev);
+                  setFeedback(null);
+                }}
+                className={`px-4 py-1.5 rounded-full text-[12px] font-extrabold transition-colors cursor-pointer shrink-0 ${
+                  loanDeskOn
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+                }`}
+              >
+                {loanDeskOn ? 'ON' : 'OFF'}
               </button>
             </div>
 

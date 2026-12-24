@@ -452,11 +452,11 @@ export default function TaxRegisterView({
 
       {/* 5 KPI Cards Grid */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Total Taxable" value={displayTaxable} />
-        <PoKpiCard tone="blue" title="Total IGST" value={displayIgst} />
-        <PoKpiCard tone="honey" title="Total CGST" value={displayCgst} />
-        <PoKpiCard tone="rose" title="Total SGST" value={displaySgst} />
-        <PoKpiCard tone="blue" title="Total GST" value={displayTax} />
+        <PoKpiCard tone="sage" title="Total Taxable" value={displayTaxable} sub={`${displayInvoices.length} outward bills`} />
+        <PoKpiCard tone="blue" title="Total IGST" value={displayIgst} sub="Inter-state output tax" />
+        <PoKpiCard tone="honey" title="Total CGST" value={displayCgst} sub="Central GST (intra-state)" />
+        <PoKpiCard tone="rose" title="Total SGST" value={displaySgst} sub="State GST (intra-state)" />
+        <PoKpiCard tone="sage" title="Total GST" value={displayTax} sub="IGST + CGST + SGST" />
       </div>
 
       <div className="card gstr1-card">

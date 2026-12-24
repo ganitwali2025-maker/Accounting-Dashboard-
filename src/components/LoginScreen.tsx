@@ -21,7 +21,7 @@ const REMEMBER_USER_ID_KEY = 'rashmiRememberedUserIdV1';
 function DataOrbitMark({ className = 'h-10 w-auto' }: { className?: string }) {
   return (
     <img
-      src="/dataorbit-logo.png?v=4"
+      src="/dataorbit-logo.png?v=5"
       alt="DataOrbit"
       className={`${className} object-contain shrink-0 select-none`}
     />

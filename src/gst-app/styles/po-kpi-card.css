@@ -10,10 +10,14 @@
 .gst-section-scope .po-kpi-grid-4,
 .gst-section-scope .po-kpi-grid-5,
 .gst-section-scope .po-kpi-grid-6 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 640px) {
+  .gst-section-scope .po-kpi-grid-2,
+  .gst-section-scope .po-kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .gst-section-scope .po-kpi-grid-5,
   .gst-section-scope .po-kpi-grid-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));

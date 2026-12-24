@@ -1,11 +1,12 @@
 import type { NavTab } from '../components/DashboardView.tsx';
 
 export type UserRole = 'admin' | 'user';
-export type AppModuleId = 'paytrack' | 'gst_desk';
+export type AppModuleId = 'paytrack' | 'gst_desk' | 'loan_desk';
 
 export interface AppAccessMap {
   paytrack: boolean;
   gstDesk: boolean;
+  loanDesk: boolean;
 }
 
 export interface PagePermissionMeta {
@@ -46,6 +47,23 @@ export const GST_DESK_TABS: readonly NavTab[] = [
   'gst_reports',
   'gst_calendar',
   'gst_updates',
+];
+
+export const LOAN_DESK_TABS: readonly NavTab[] = [
+  'loan_dashboard',
+  'loan_all',
+  'loan_company',
+  'loan_bank',
+  'loan_secured_auto',
+  'loan_secured_term',
+  'loan_secured_cc',
+  'loan_unsecured_business',
+  'loan_unsecured_eclgs',
+  'loan_unsecured_channel',
+  'loan_emi_calendar',
+  'loan_interest_principal',
+  'loan_ecs_mandate',
+  'loan_reports',
 ];
 
 export const SETTINGS_TABS: readonly NavTab[] = [
@@ -256,7 +274,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
     id: 'app_access',
     label: 'App Access',
     section: 'Settings',
-    description: 'Turn PayTrack and GST Desk access ON/OFF per user',
+    description: 'Turn PayTrack, GST Desk and LoanDesk access ON/OFF per user',
     hash: '#/app-access',
   },
   {
@@ -433,6 +451,7 @@ export function getAllowedTabsForUser(user: UserAccount): NavTab[] {
 
 export function canAccessModule(user: UserAccount, module: AppModuleId): boolean {
   if (module === 'paytrack') return Boolean(user.appAccess?.paytrack);
+  if (module === 'loan_desk') return Boolean(user.appAccess?.loanDesk);
   return Boolean(user.appAccess?.gstDesk);
 }
 
@@ -451,6 +470,9 @@ export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
   }
   if ((GST_DESK_TABS as readonly string[]).includes(tab)) {
     return canAccessModule(user, 'gst_desk');
+  }
+  if ((LOAN_DESK_TABS as readonly string[]).includes(tab)) {
+    return canAccessModule(user, 'loan_desk');
   }
   return false;
 }
@@ -471,7 +493,7 @@ export function buildDefaultAdminUser(
     passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD, 'adminroot'),
     role: 'admin',
     allowedTabs: [...ALL_PAGE_TABS],
-    appAccess: { paytrack: true, gstDesk: true },
+    appAccess: { paytrack: true, gstDesk: true, loanDesk: true },
     active: true,
     isPrimary: true,
     createdAt: '2026-01-01',
@@ -488,12 +510,14 @@ function normalizeAppAccess(
     return {
       paytrack: typeof obj.paytrack === 'boolean' ? obj.paytrack : true,
       gstDesk: typeof obj.gstDesk === 'boolean' ? obj.gstDesk : role === 'admin',
+      loanDesk: typeof obj.loanDesk === 'boolean' ? obj.loanDesk : role === 'admin',
     };
   }
-  // Existing users keep PayTrack access by default; Admin also gets GST Desk enabled
+  // Existing users keep PayTrack access by default; Admin also gets GST Desk & LoanDesk enabled
   return {
     paytrack: true,
     gstDesk: role === 'admin',
+    loanDesk: role === 'admin',
   };
 }
 
@@ -719,6 +743,7 @@ export function createUserAccount(
   const appAccess: AppAccessMap = {
     paytrack: input.appAccess?.paytrack ?? true,
     gstDesk: input.appAccess?.gstDesk ?? (input.role === 'admin'),
+    loanDesk: input.appAccess?.loanDesk ?? (input.role === 'admin'),
   };
   const created: UserAccount = {
     id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -808,6 +833,7 @@ export function updateUserAccount(
   const nextAppAccess: AppAccessMap = {
     paytrack: patch.appAccess?.paytrack ?? existing.appAccess.paytrack,
     gstDesk: patch.appAccess?.gstDesk ?? existing.appAccess.gstDesk,
+    loanDesk: patch.appAccess?.loanDesk ?? existing.appAccess.loanDesk,
   };
 
   // When PayTrack is enabled for a user who had no PayTrack pages selected yet, grant full PayTrack menu

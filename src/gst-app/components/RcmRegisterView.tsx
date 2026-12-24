@@ -486,11 +486,11 @@ export default function RcmRegisterView({ showToast, fy, setFy, month, setMonth 
 
       {/* 5 KPI Cards Grid */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Total Amount" value={inr(totalAmount / 100)} />
-        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} />
-        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} />
-        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} />
-        <PoKpiCard tone="blue" title="Total Tax" value={inr(totalTax / 100)} />
+        <PoKpiCard tone="sage" title="Total Amount" value={inr(totalAmount / 100)} sub="RCM taxable freight" />
+        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} sub="RCM inter-state 5%" />
+        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} sub="RCM central 2.5%" />
+        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} sub="RCM state 2.5%" />
+        <PoKpiCard tone="sage" title="Total Tax" value={inr(totalTax / 100)} sub="Cash-payable RCM" />
       </div>
 
       <div className="card gstr1-card">

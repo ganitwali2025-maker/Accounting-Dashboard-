@@ -204,11 +204,13 @@ let activeAccessContext: {
   role: string;
   paytrack: boolean;
   gstDesk: boolean;
+  loanDesk?: boolean;
 } = {
   userId: '',
   role: 'admin',
   paytrack: true,
   gstDesk: true,
+  loanDesk: true,
 };
 
 export function setActiveModuleAccessContext(ctx: {
@@ -216,6 +218,7 @@ export function setActiveModuleAccessContext(ctx: {
   role: string;
   paytrack: boolean;
   gstDesk: boolean;
+  loanDesk?: boolean;
 }) {
   activeAccessContext = ctx;
 }
@@ -226,6 +229,7 @@ function buildAccessHeaders(): Record<string, string> {
     'x-dataorbit-user-role': activeAccessContext.role,
     'x-dataorbit-paytrack-access': String(activeAccessContext.paytrack),
     'x-dataorbit-gst-access': String(activeAccessContext.gstDesk),
+    'x-dataorbit-loandesk-access': String(Boolean(activeAccessContext.loanDesk)),
   };
 }
 
@@ -233,7 +237,7 @@ export async function syncBackendAccessPolicy(
   users: ReadonlyArray<{
     userId: string;
     role: string;
-    appAccess?: { paytrack: boolean; gstDesk: boolean };
+    appAccess?: { paytrack: boolean; gstDesk: boolean; loanDesk?: boolean };
   }>,
 ): Promise<void> {
   try {

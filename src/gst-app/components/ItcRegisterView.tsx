@@ -559,11 +559,11 @@ export default function ItcRegisterView({ showToast, fy, setFy, month, setMonth 
     <section id="v-g1">
       {/* 5 KPI Cards Grid */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Total Basic" value={inr(totalBasic / 100)} />
-        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} />
-        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} />
-        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} />
-        <PoKpiCard tone="blue" title="Total Tax" value={inr(totalTax / 100)} />
+        <PoKpiCard tone="sage" title="Total Basic" value={inr(totalBasic / 100)} sub="Purchase taxable value" />
+        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} sub="Inter-state input tax" />
+        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} sub="Central input GST" />
+        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} sub="State input GST" />
+        <PoKpiCard tone="sage" title="Total Tax" value={inr(totalTax / 100)} sub="Total books ITC" />
       </div>
 
       <div className="card gstr1-card">

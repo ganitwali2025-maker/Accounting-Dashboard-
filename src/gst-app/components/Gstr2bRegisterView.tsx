@@ -684,11 +684,11 @@ export default function Gstr2bRegisterView({
     <section id="v-g1">
       {/* 5 KPI Cards Grid */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Total Taxable" value={inr(totalTaxable / 100)} />
-        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} />
-        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} />
-        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} />
-        <PoKpiCard tone="blue" title="Total Tax" value={inr(totalTax / 100)} />
+        <PoKpiCard tone="sage" title="Total Taxable" value={inr(totalTaxable / 100)} sub="Portal 2B taxable value" />
+        <PoKpiCard tone="blue" title="Total IGST" value={inr(totalIgst / 100)} sub="Portal inter-state ITC" />
+        <PoKpiCard tone="honey" title="Total CGST" value={inr(totalCgst / 100)} sub="Portal central ITC" />
+        <PoKpiCard tone="rose" title="Total SGST" value={inr(totalSgst / 100)} sub="Portal state ITC" />
+        <PoKpiCard tone="sage" title="Total Tax" value={inr(totalTax / 100)} sub="Total 2B credit" />
       </div>
 
       <div className="card gstr1-card">
