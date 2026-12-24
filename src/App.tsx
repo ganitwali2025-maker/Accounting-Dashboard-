@@ -972,6 +972,13 @@ export default function App() {
   const [poEntries, setPoEntries] = useState<PoEntryRecord[]>(() => loadPoEntries());
   const [bgEntries, setBgEntries] = useState<BgEntryRecord[]>(() => loadBgEntries());
   const [authSession, setAuthSession] = useState<AuthSession>(initialAuth);
+  const [tabUnlocked, setTabUnlocked] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem('dataorbit_tab_unlocked_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [loginUserId, setLoginUserId] = useState<string>(
     initialAuth.status === 'signed_out' ? initialAuth.prefillUserId ?? '' : '',
   );
@@ -1727,6 +1734,12 @@ export default function App() {
     };
     setAuthSession(nextSession);
     saveAuthSession(nextSession);
+    try {
+      window.sessionStorage.removeItem('dataorbit_tab_unlocked_v1');
+    } catch {
+      // ignore storage issues
+    }
+    setTabUnlocked(false);
     fetch('/api/auth/logout', {
       method: 'POST',
       credentials: 'same-origin',
@@ -1755,6 +1768,12 @@ export default function App() {
       };
       setAuthSession(nextSession);
       saveAuthSession(nextSession);
+      try {
+        window.sessionStorage.setItem('dataorbit_tab_unlocked_v1', '1');
+      } catch {
+        // ignore storage issues
+      }
+      setTabUnlocked(true);
       setLoginPassword('');
       const landing = getDefaultTabForUser(result.user);
       setActiveTab(landing);
@@ -1875,7 +1894,16 @@ export default function App() {
     );
   }
 
-  if (!currentUser || authSession.status === 'signed_out') {
+  if (!currentUser || authSession.status === 'signed_out' || !tabUnlocked) {
+    const rememberedActiveUser =
+      currentUser && authSession.status === 'authenticated'
+        ? {
+            userId: currentUser.userId,
+            name: currentUser.name,
+            designation: currentUser.designation,
+          }
+        : null;
+
     return (
       <LoginScreen
         organizationName={settings.organizationName}
@@ -1886,6 +1914,40 @@ export default function App() {
         showPassword={loginShowPassword}
         error={loginError}
         showDefaultAdminHint={showDefaultAdminHint}
+        rememberedActiveUser={rememberedActiveUser}
+        onStartYourData={() => {
+          if (!currentUser) return;
+          setIsLoggingIn(true);
+          if (loginTimerRef.current) {
+            window.clearTimeout(loginTimerRef.current);
+          }
+          loginTimerRef.current = window.setTimeout(() => {
+            try {
+              window.sessionStorage.setItem('dataorbit_tab_unlocked_v1', '1');
+            } catch {
+              // ignore storage issues
+            }
+            setTabUnlocked(true);
+            const landing = getDefaultTabForUser(currentUser);
+            setActiveTab(landing);
+            window.location.hash = TAB_HASHES[landing];
+            setIsLoggingIn(false);
+
+            fetch('/api/auth/login', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                userId: currentUser.userId,
+                role: currentUser.role,
+                paytrack: canAccessModule(currentUser, 'paytrack'),
+                gstDesk: canAccessModule(currentUser, 'gst_desk'),
+                loanDesk: canAccessModule(currentUser, 'loan_desk'),
+                verified: true,
+              }),
+            }).catch(() => {});
+          }, 900);
+        }}
         onUserIdChange={setLoginUserId}
         onPasswordChange={setLoginPassword}
         onToggleShowPassword={() => setLoginShowPassword((p) => !p)}

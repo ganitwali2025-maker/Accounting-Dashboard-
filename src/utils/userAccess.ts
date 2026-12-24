@@ -797,16 +797,10 @@ export function saveUsersStore(users: UserAccount[]): void {
 }
 
 export function loadAuthSession(users: UserAccount[]): AuthSession {
-  const fallbackUser =
-    users.find((u) => u.isPrimary && u.active) ??
-    users.find((u) => u.role === 'admin' && u.active) ??
-    users.find((u) => u.active) ??
-    users[0];
-
   try {
     const raw = window.localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
     if (!raw) {
-      return { status: 'authenticated', id: fallbackUser.id };
+      return { status: 'signed_out' };
     }
     const parsed = JSON.parse(raw) as Partial<AuthSession> & { id?: string };
     if (parsed.status === 'signed_out') {
@@ -824,9 +818,9 @@ export function loadAuthSession(users: UserAccount[]): AuthSession {
       return { status: 'signed_out' };
     }
   } catch {
-    // fall back to default active user
+    // ignore corrupt session storage
   }
-  return { status: 'authenticated', id: fallbackUser.id };
+  return { status: 'signed_out' };
 }
 
 export function saveAuthSession(session: AuthSession): void {

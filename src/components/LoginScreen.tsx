@@ -41,6 +41,12 @@ interface LoginScreenProps {
   onPasswordChange: (value: string) => void;
   onToggleShowPassword: () => void;
   onFillDefaultAdmin?: () => void;
+  rememberedActiveUser?: {
+    userId: string;
+    name: string;
+    designation: string;
+  } | null;
+  onStartYourData?: () => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -55,6 +61,8 @@ export function LoginScreen({
   onUserIdChange,
   onPasswordChange,
   onToggleShowPassword,
+  rememberedActiveUser,
+  onStartYourData,
   onSubmit,
 }: LoginScreenProps) {
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -376,6 +384,35 @@ export function LoginScreen({
                 : 'अपने अकाउंटिंग डैशबोर्ड को मैनेज करने के लिए विवरण दर्ज करें'}
             </p>
           </div>
+
+          {rememberedActiveUser && onStartYourData && (
+            <div className="mt-5 rounded-xl bg-[#f5f3ff] border border-[#ddd6fe] p-4 text-left space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#5b21b6]">
+                    {language === 'English' ? 'Signed-in Account Ready' : 'लॉगिन अकाउंट तैयार है'}
+                  </div>
+                  <div className="text-[13.5px] font-extrabold text-[#1e1b4b] truncate">
+                    {rememberedActiveUser.name} ({rememberedActiveUser.userId})
+                  </div>
+                  <div className="text-[11px] font-medium text-[#64748b] truncate">
+                    {rememberedActiveUser.designation}
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                  Logged In
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onStartYourData}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#290e68] hover:bg-[#3b168f] text-white text-[13px] font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>{language === 'English' ? 'Start Your Data' : 'अपना डेटा शुरू करें'}</span>
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleFormSubmit} className="mt-6 space-y-4 text-left">
             {error && (
