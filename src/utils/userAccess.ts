@@ -2,6 +2,8 @@ import type { NavTab } from '../components/DashboardView.tsx';
 
 export type UserRole = 'admin' | 'user';
 export type AppModuleId = 'paytrack' | 'gst_desk' | 'loan_desk';
+export type DeskGroupName = 'Overview' | 'PayTrack' | 'GST Desk' | 'LoanDesk' | 'Settings';
+export type PageAccessMode = 'view' | 'audit';
 
 export interface AppAccessMap {
   paytrack: boolean;
@@ -12,6 +14,7 @@ export interface AppAccessMap {
 export interface PagePermissionMeta {
   id: NavTab;
   label: string;
+  desk: DeskGroupName;
   section: string;
   description: string;
   hash: string;
@@ -77,6 +80,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
+    desk: 'Overview',
     section: 'Overview',
     description: 'DataOrbit master home showing your accessible apps',
     hash: '#/dashboard',
@@ -84,6 +88,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'paytrack_dashboard',
     label: 'Payment Dashboard',
+    desk: 'PayTrack',
     section: 'PayTrack',
     description: 'Overview KPIs, charts, calendar & To-Do list',
     hash: '#/paytrack-dashboard',
@@ -91,6 +96,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'clients',
     label: 'Vendor Account',
+    desk: 'PayTrack',
     section: 'Customer Management',
     description: 'Vendor account profiles, collections & directory',
     hash: '#/client',
@@ -98,6 +104,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'companies',
     label: 'Company Group',
+    desk: 'PayTrack',
     section: 'Customer Management',
     description: 'Company group summaries & dues overview',
     hash: '#/company-group',
@@ -105,6 +112,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'po_entry',
     label: 'Purchase Order (PO)',
+    desk: 'PayTrack',
     section: 'Order & Sales Management',
     description: 'Record PO No, Date, Party, Qty, Rate & upload PO copy',
     hash: '#/po-entry',
@@ -112,6 +120,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'invoices',
     label: 'Sales Account',
+    desk: 'PayTrack',
     section: 'Order & Sales Management',
     description: 'Full invoice ledger, filters & automatic Google Sheet sync',
     hash: '#/sale-ac',
@@ -119,6 +128,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'bg',
     label: 'Bank Guarantee (BG)',
+    desk: 'PayTrack',
     section: 'Bank Guarantee & FD Management',
     description: 'Track BG No, issuing bank, amount, expiry & BG copies',
     hash: '#/bank-guarantee',
@@ -126,6 +136,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'bg_claim',
     label: 'BG Claim Management',
+    desk: 'PayTrack',
     section: 'Bank Guarantee & FD Management',
     description: 'BG claim tracking and settlement status',
     hash: '#/bg-claim',
@@ -133,6 +144,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'fd',
     label: 'Fixed Deposit (FD)',
+    desk: 'PayTrack',
     section: 'Bank Guarantee & FD Management',
     description: 'Fixed deposit receipts, banks & maturity records',
     hash: '#/fixed-deposit',
@@ -140,6 +152,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'fd_claim',
     label: 'FD Claim Management',
+    desk: 'PayTrack',
     section: 'Bank Guarantee & FD Management',
     description: 'FD encashment & claim tracking',
     hash: '#/fd-claim',
@@ -147,6 +160,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'bg_fd_expiry',
     label: 'BG / FD Expiry & Renewal',
+    desk: 'PayTrack',
     section: 'Bank Guarantee & FD Management',
     description: 'Upcoming BG and FD expiry & renewal schedule',
     hash: '#/bg-fd-expiry',
@@ -154,6 +168,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'payments',
     label: 'Payment Receivable',
+    desk: 'PayTrack',
     section: 'Payment Management',
     description: 'PO-wise & bill-wise pending sales receivable ledger',
     hash: '#/payment-receivable',
@@ -161,6 +176,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'received',
     label: 'Payment Received',
+    desk: 'PayTrack',
     section: 'Payment Management',
     description: 'Received payments ledger & + Add Payment',
     hash: '#/payment-received',
@@ -168,6 +184,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'payment_followup',
     label: 'Payment Due & Follow-up',
+    desk: 'PayTrack',
     section: 'Payment Management',
     description: 'Overdue payment follow-ups & reminder log',
     hash: '#/payment-followup',
@@ -175,6 +192,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'retention_payable',
     label: 'Retention Payable',
+    desk: 'PayTrack',
     section: 'Retention Management',
     description: 'Supplier/contractor retention payable register',
     hash: '#/retention-payable',
@@ -182,6 +200,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'retention_receivable',
     label: 'Retention Receivable',
+    desk: 'PayTrack',
     section: 'Retention Management',
     description: 'Client retention receivable tracker',
     hash: '#/retention-receivable',
@@ -189,6 +208,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'retention_release',
     label: 'Retention Release Due',
+    desk: 'PayTrack',
     section: 'Retention Management',
     description: 'Retention release schedule and due alerts',
     hash: '#/retention-release',
@@ -196,6 +216,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_overview',
     label: 'GST Overview',
+    desk: 'GST Desk',
     section: 'GST Dashboard',
     description: 'Executive GST summary, ITC coverage & recent GSTR-1 log',
     hash: '#/gst/overview',
@@ -203,6 +224,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_liability',
     label: 'GST Liability',
+    desk: 'GST Desk',
     section: 'GST Dashboard',
     description: 'GST liability summary and payable tracking',
     hash: '#/gst/liability',
@@ -210,6 +232,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_itc_2b',
     label: 'GST ITC vs GSTR-2B',
+    desk: 'GST Desk',
     section: 'GST Dashboard',
     description: 'Input tax credit vs GSTR-2B comparison',
     hash: '#/gst/itc-vs-gstr2b',
@@ -217,6 +240,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_gstr1',
     label: 'GSTR-1 Sales Register',
+    desk: 'GST Desk',
     section: 'GST Dashboard',
     description: 'Outward supplies GSTR-1 sales register',
     hash: '#/gst/gstr-1-sales-register',
@@ -224,6 +248,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_workflow',
     label: 'Workflow',
+    desk: 'GST Desk',
     section: 'GST Working Steps',
     description: 'Monthly GST filing workflow',
     hash: '#/gst/workflow',
@@ -231,6 +256,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_itc_recon',
     label: 'ITC Reconciliation',
+    desk: 'GST Desk',
     section: 'GST Working Steps',
     description: 'Invoice-level ITC reconciliation',
     hash: '#/gst/itc-reconciliation',
@@ -238,6 +264,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_gstr3b',
     label: 'GSTR-3B Liability',
+    desk: 'GST Desk',
     section: 'GST Working Steps',
     description: 'GSTR-3B tax offset and liability',
     hash: '#/gst/gstr-3b-liability',
@@ -245,6 +272,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_reports',
     label: 'Reports & Audit Trail',
+    desk: 'GST Desk',
     section: 'GST Working Steps',
     description: 'GST audit trail and compliance reports',
     hash: '#/gst/reports-audit-trail',
@@ -252,6 +280,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_calendar',
     label: 'GST Calendar',
+    desk: 'GST Desk',
     section: 'GST Features & Tools',
     description: 'GST return due dates and reminders',
     hash: '#/gst/calendar',
@@ -259,13 +288,127 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'gst_updates',
     label: 'GST Updates',
+    desk: 'GST Desk',
     section: 'GST Features & Tools',
     description: 'Latest GST notifications and circulars',
     hash: '#/gst/updates',
   },
   {
+    id: 'loan_dashboard',
+    label: 'Loan Dashboard',
+    desk: 'LoanDesk',
+    section: 'LoanDesk',
+    description: 'Executive loan portfolio KPIs, exposure & company summary',
+    hash: '#/loan-desk/dashboard',
+  },
+  {
+    id: 'loan_all',
+    label: 'All Loans',
+    desk: 'LoanDesk',
+    section: 'LoanDesk',
+    description: 'Complete master register of all active & closed loans',
+    hash: '#/loan-desk/all-loans',
+  },
+  {
+    id: 'loan_company',
+    label: 'Company Loans Ac',
+    desk: 'LoanDesk',
+    section: 'LoanDesk',
+    description: 'Company-wise loan cards & individual A/C ledger sheets',
+    hash: '#/loan-desk/company-wise',
+  },
+  {
+    id: 'loan_bank',
+    label: 'Bank / NBFC-wise Loans',
+    desk: 'LoanDesk',
+    section: 'LoanDesk',
+    description: 'Bank & NBFC lender cards and facility register',
+    hash: '#/loan-desk/bank-wise',
+  },
+  {
+    id: 'loan_secured_auto',
+    label: 'Auto / Vehicle Loan',
+    desk: 'LoanDesk',
+    section: 'Secured Loans',
+    description: 'Secured vehicle & commercial auto loan register',
+    hash: '#/loan-desk/secured/auto',
+  },
+  {
+    id: 'loan_secured_term',
+    label: 'Term / Equipment Loan',
+    desk: 'LoanDesk',
+    section: 'Secured Loans',
+    description: 'Plant, machinery & equipment term loans',
+    hash: '#/loan-desk/secured/term',
+  },
+  {
+    id: 'loan_secured_cc',
+    label: 'Cash Credit',
+    desk: 'LoanDesk',
+    section: 'Secured Loans',
+    description: 'Working capital cash credit & OD limits',
+    hash: '#/loan-desk/secured/cash-credit',
+  },
+  {
+    id: 'loan_unsecured_business',
+    label: 'Business Loan',
+    desk: 'LoanDesk',
+    section: 'Unsecured Loans',
+    description: 'Unsecured business working capital loans',
+    hash: '#/loan-desk/unsecured/business',
+  },
+  {
+    id: 'loan_unsecured_eclgs',
+    label: 'ECLGS 5.0',
+    desk: 'LoanDesk',
+    section: 'Unsecured Loans',
+    description: 'Emergency Credit Line Guarantee Scheme loans',
+    hash: '#/loan-desk/unsecured/eclgs',
+  },
+  {
+    id: 'loan_unsecured_channel',
+    label: 'Channel Funding / Factoring',
+    desk: 'LoanDesk',
+    section: 'Unsecured Loans',
+    description: 'Channel finance & factoring facilities',
+    hash: '#/loan-desk/unsecured/channel-funding',
+  },
+  {
+    id: 'loan_emi_calendar',
+    label: 'EMI Calendar',
+    desk: 'LoanDesk',
+    section: 'Loan Operations & Reports',
+    description: 'Monthly EMI due dates, bank logos & principal/interest',
+    hash: '#/loan-desk/emi-calendar',
+  },
+  {
+    id: 'loan_interest_principal',
+    label: 'Interest & Principal',
+    desk: 'LoanDesk',
+    section: 'Loan Operations & Reports',
+    description: 'EMI vs interest-only split & ROI breakdown',
+    hash: '#/loan-desk/interest-principal',
+  },
+  {
+    id: 'loan_ecs_mandate',
+    label: 'ECS / Mandate Status',
+    desk: 'LoanDesk',
+    section: 'Loan Operations & Reports',
+    description: 'ECS mandate done/pending compliance status',
+    hash: '#/loan-desk/ecs-mandate',
+  },
+  {
+    id: 'loan_reports',
+    label: 'Reports',
+    desk: 'LoanDesk',
+    section: 'Loan Operations & Reports',
+    description: 'Exportable LoanDesk summary & audit reports',
+    hash: '#/loan-desk/reports',
+  },
+  {
     id: 'users',
     label: 'ID Management',
+    desk: 'Settings',
     section: 'Settings',
     description: 'Create User IDs & assign page access permissions',
     hash: '#/id-management',
@@ -273,6 +416,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'app_access',
     label: 'App Access',
+    desk: 'Settings',
     section: 'Settings',
     description: 'Turn PayTrack, GST Desk and LoanDesk access ON/OFF per user',
     hash: '#/app-access',
@@ -280,6 +424,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'settings',
     label: 'System Settings',
+    desk: 'Settings',
     section: 'Settings',
     description: 'Theme, branding, GST/TDS defaults & JSON backups',
     hash: '#/settings',
@@ -287,6 +432,7 @@ export const PAGE_PERMISSIONS: readonly PagePermissionMeta[] = [
   {
     id: 'help_support',
     label: 'Help & Support',
+    desk: 'Settings',
     section: 'Settings',
     description: 'Admin support, documentation & system info',
     hash: '#/help-support',
@@ -342,6 +488,11 @@ export const ACCESS_PRESETS: ReadonlyArray<{
       'retention_release',
     ],
   },
+  {
+    id: 'loandesk',
+    label: 'LoanDesk Team',
+    tabs: ['dashboard', ...LOAN_DESK_TABS],
+  },
 ];
 
 export interface UserAccount {
@@ -352,6 +503,7 @@ export interface UserAccount {
   passwordHash: string;
   role: UserRole;
   allowedTabs: NavTab[];
+  pageModes?: Partial<Record<NavTab, PageAccessMode>>;
   appAccess: AppAccessMap;
   active: boolean;
   isPrimary?: boolean;
@@ -370,6 +522,7 @@ export interface CreateUserInput {
   password: string;
   role: UserRole;
   allowedTabs: NavTab[];
+  pageModes?: Partial<Record<NavTab, PageAccessMode>>;
   appAccess?: Partial<AppAccessMap>;
   active?: boolean;
 }
@@ -381,6 +534,7 @@ export interface UpdateUserInput {
   password?: string;
   role?: UserRole;
   allowedTabs?: NavTab[];
+  pageModes?: Partial<Record<NavTab, PageAccessMode>>;
   appAccess?: Partial<AppAccessMap>;
   active?: boolean;
 }
@@ -455,6 +609,11 @@ export function canAccessModule(user: UserAccount, module: AppModuleId): boolean
   return Boolean(user.appAccess?.gstDesk);
 }
 
+export function getPageAccessMode(user: UserAccount, tab: NavTab): PageAccessMode {
+  if (user.role === 'admin') return 'audit';
+  return user.pageModes?.[tab] === 'view' ? 'view' : 'audit';
+}
+
 export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
   if (tab === 'dashboard') return true;
   if ((SETTINGS_TABS as readonly string[]).includes(tab)) {
@@ -469,10 +628,14 @@ export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
     return user.allowedTabs.includes(tab);
   }
   if ((GST_DESK_TABS as readonly string[]).includes(tab)) {
-    return canAccessModule(user, 'gst_desk');
+    if (!canAccessModule(user, 'gst_desk')) return false;
+    if (user.role === 'admin') return true;
+    return user.allowedTabs.includes(tab);
   }
   if ((LOAN_DESK_TABS as readonly string[]).includes(tab)) {
-    return canAccessModule(user, 'loan_desk');
+    if (!canAccessModule(user, 'loan_desk')) return false;
+    if (user.role === 'admin') return true;
+    return user.allowedTabs.includes(tab);
   }
   return false;
 }
@@ -521,6 +684,17 @@ function normalizeAppAccess(
   };
 }
 
+function normalizePageModes(raw: unknown): Partial<Record<NavTab, PageAccessMode>> {
+  const out: Partial<Record<NavTab, PageAccessMode>> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if ((ALL_PAGE_TABS as readonly string[]).includes(k) && (v === 'view' || v === 'audit')) {
+      out[k as NavTab] = v;
+    }
+  }
+  return out;
+}
+
 function normalizeUserRecord(raw: unknown): UserAccount | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Partial<UserAccount>;
@@ -560,6 +734,7 @@ function normalizeUserRecord(raw: unknown): UserAccount | null {
     passwordHash,
     role,
     allowedTabs,
+    pageModes: normalizePageModes(obj.pageModes),
     appAccess,
     active: typeof obj.active === 'boolean' ? obj.active : true,
     isPrimary: Boolean(obj.isPrimary),
@@ -755,6 +930,7 @@ export function createUserAccount(
     passwordHash: hashPassword(input.password),
     role: input.role,
     allowedTabs,
+    pageModes: normalizePageModes(input.pageModes),
     appAccess,
     active: input.active ?? true,
     createdAt: nowIso,
@@ -836,10 +1012,16 @@ export function updateUserAccount(
     loanDesk: patch.appAccess?.loanDesk ?? existing.appAccess.loanDesk,
   };
 
-  // When PayTrack is enabled for a user who had no PayTrack pages selected yet, grant full PayTrack menu
+  // When a module is enabled for a user who had no pages from that module selected yet, grant its menu
   let finalAllowedTabs = nextAllowed;
   if (nextAppAccess.paytrack && !finalAllowedTabs.some((t) => (PAYTRACK_TABS as readonly string[]).includes(t))) {
     finalAllowedTabs = sanitizeAllowedTabs([...finalAllowedTabs, ...PAYTRACK_TABS], nextRole);
+  }
+  if (nextAppAccess.gstDesk && !finalAllowedTabs.some((t) => (GST_DESK_TABS as readonly string[]).includes(t))) {
+    finalAllowedTabs = sanitizeAllowedTabs([...finalAllowedTabs, ...GST_DESK_TABS], nextRole);
+  }
+  if (nextAppAccess.loanDesk && !finalAllowedTabs.some((t) => (LOAN_DESK_TABS as readonly string[]).includes(t))) {
+    finalAllowedTabs = sanitizeAllowedTabs([...finalAllowedTabs, ...LOAN_DESK_TABS], nextRole);
   }
 
   const updated: UserAccount = {
@@ -856,6 +1038,10 @@ export function updateUserAccount(
         : existing.passwordHash,
     role: nextRole,
     allowedTabs: finalAllowedTabs,
+    pageModes:
+      patch.pageModes !== undefined
+        ? normalizePageModes(patch.pageModes)
+        : normalizePageModes(existing.pageModes),
     appAccess: nextAppAccess,
     active: nextActive,
   };

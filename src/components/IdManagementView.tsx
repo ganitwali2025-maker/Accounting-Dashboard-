@@ -38,6 +38,8 @@ import {
   ALL_PAGE_TABS,
   PAGE_PERMISSIONS,
   type CreateUserInput,
+  type DeskGroupName,
+  type PageAccessMode,
   type UpdateUserInput,
   type UserAccount,
   type UserRole,
@@ -136,8 +138,17 @@ interface EditorState {
   password: string;
   role: UserRole;
   allowedTabs: NavTab[];
+  pageModes: Partial<Record<NavTab, PageAccessMode>>;
   active: boolean;
 }
+
+const DESK_ORDER: readonly DeskGroupName[] = [
+  'Overview',
+  'PayTrack',
+  'GST Desk',
+  'LoanDesk',
+  'Settings',
+];
 
 export function IdManagementView({
   users,
@@ -207,6 +218,7 @@ export function IdManagementView({
       password: '',
       role: 'user',
       allowedTabs: ['dashboard', 'invoices', 'payments'],
+      pageModes: {},
       active: true,
     });
   }
@@ -223,6 +235,7 @@ export function IdManagementView({
       password: '',
       role: u.role,
       allowedTabs: u.role === 'admin' ? [...ALL_PAGE_TABS] : [...u.allowedTabs],
+      pageModes: { ...(u.pageModes ?? {}) },
       active: u.active,
     });
   }
@@ -235,6 +248,41 @@ export function IdManagementView({
         ? prev.allowedTabs.filter((t) => t !== tab)
         : ALL_PAGE_TABS.filter((t) => t === tab || prev.allowedTabs.includes(t));
       return { ...prev, allowedTabs: next };
+    });
+  }
+
+  function toggleDeskTabs(deskName: DeskGroupName) {
+    setEditor((prev) => {
+      if (!prev || prev.role === 'admin') return prev;
+      const deskTabs = PAGE_PERMISSIONS.filter((p) => p.desk === deskName).map((p) => p.id);
+      const allSelected = deskTabs.every((t) => prev.allowedTabs.includes(t));
+      const next = allSelected
+        ? prev.allowedTabs.filter((t) => !deskTabs.includes(t))
+        : ALL_PAGE_TABS.filter((t) => deskTabs.includes(t) || prev.allowedTabs.includes(t));
+      return { ...prev, allowedTabs: next };
+    });
+  }
+
+  function togglePageMode(tab: NavTab) {
+    setEditor((prev) => {
+      if (!prev || prev.role === 'admin') return prev;
+      const currentMode: PageAccessMode = prev.pageModes[tab] === 'view' ? 'view' : 'audit';
+      const nextMode: PageAccessMode = currentMode === 'audit' ? 'view' : 'audit';
+      return {
+        ...prev,
+        pageModes: { ...prev.pageModes, [tab]: nextMode },
+      };
+    });
+  }
+
+  function setAllSelectedMode(mode: PageAccessMode) {
+    setEditor((prev) => {
+      if (!prev || prev.role === 'admin') return prev;
+      const nextModes = { ...prev.pageModes };
+      for (const tab of prev.allowedTabs) {
+        nextModes[tab] = mode;
+      }
+      return { ...prev, pageModes: nextModes };
     });
   }
 
@@ -251,6 +299,7 @@ export function IdManagementView({
         password: editor.password,
         role: editor.role,
         allowedTabs: editor.allowedTabs,
+        pageModes: editor.pageModes,
         active: editor.active,
       });
       if ('error' in res) {
@@ -270,6 +319,7 @@ export function IdManagementView({
       password: editor.password || undefined,
       role: editor.role,
       allowedTabs: editor.allowedTabs,
+      pageModes: editor.pageModes,
       active: editor.active,
     });
     if ('error' in res) {
@@ -558,14 +608,18 @@ export function IdManagementView({
                               All {ALL_PAGE_TABS.length} Pages (Full Dashboard)
                             </span>
                           ) : (
-                            u.allowedTabs.map((tab) => (
-                              <span
-                                key={tab}
-                                className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] text-[10.5px] font-semibold"
-                              >
-                                {PAGE_LABEL_MAP[tab]}
-                              </span>
-                            ))
+                            u.allowedTabs.map((tab) => {
+                              const isViewOnly = u.pageModes?.[tab] === 'view';
+                              return (
+                                <span
+                                  key={tab}
+                                  className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] text-[10.5px] font-semibold"
+                                >
+                                  {PAGE_LABEL_MAP[tab]}
+                                  {isViewOnly ? ' (View)' : ''}
+                                </span>
+                              );
+                            })
                           )}
                         </div>
                       </td>
@@ -875,7 +929,21 @@ export function IdManagementView({
                     </div>
 
                     {editor.role === 'user' && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setAllSelectedMode('view')}
+                          className="px-2.5 py-1 rounded-[4px] bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/30 text-[10.5px] font-semibold text-amber-800 dark:text-amber-300 cursor-pointer"
+                        >
+                          Mode: View Only
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAllSelectedMode('audit')}
+                          className="px-2.5 py-1 rounded-[4px] bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/30 text-[10.5px] font-semibold text-emerald-800 dark:text-emerald-300 cursor-pointer"
+                        >
+                          Mode: View &amp; Audit
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
@@ -924,56 +992,171 @@ export function IdManagementView({
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {PAGE_PERMISSIONS.map((page) => {
-                      const PageIcon = PAGE_ICON_MAP[page.id];
-                      const checked =
-                        editor.role === 'admin' || editor.allowedTabs.includes(page.id);
-                      const disabled = editor.role === 'admin';
-                      return (
-                        <button
-                          key={page.id}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => toggleEditorTab(page.id)}
-                          aria-pressed={checked}
-                          className={`text-left rounded-[4px] p-3 border flex items-start gap-2.5 transition-all ${disabled ? 'cursor-default opacity-85' : 'cursor-pointer'
-                            } ${checked
-                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] shadow-2xs'
-                              : 'bg-[var(--in)] border-[var(--bd)] hover:bg-[var(--hov)]'
-                            }`}
-                        >
-                          <span
-                            className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 ${checked
-                              ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                              : 'bg-[var(--panel)] border border-[var(--bd)] text-[var(--mut)]'
-                              }`}
-                          >
-                            <PageIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                          </span>
+                  <div className="space-y-4">
+                    {DESK_ORDER.map((deskName) => {
+                      const deskPages = PAGE_PERMISSIONS.filter((p) => p.desk === deskName);
+                      if (deskPages.length === 0) return null;
+                      const deskSelectedCount =
+                        editor.role === 'admin'
+                          ? deskPages.length
+                          : deskPages.filter((p) => editor.allowedTabs.includes(p.id)).length;
+                      const allDeskSelected = deskSelectedCount === deskPages.length;
 
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[12px] font-bold text-[var(--ink)] truncate">
-                                {page.label}
+                      // Preserve exact order of Main Headings (sections) inside this Desk
+                      const sectionsInDesk: string[] = [];
+                      for (const p of deskPages) {
+                        if (!sectionsInDesk.includes(p.section)) {
+                          sectionsInDesk.push(p.section);
+                        }
+                      }
+
+                      return (
+                        <div
+                          key={deskName}
+                          className="rounded-[6px] border border-[var(--bd)] bg-[var(--panel)] overflow-hidden"
+                        >
+                          {/* Desk Name Header */}
+                          <div className="px-3.5 py-2.5 bg-[var(--in)] border-b border-[var(--bd)] flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[12px] font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                                {deskName}
                               </span>
-                              <span
-                                className={`w-4 h-4 rounded grid place-items-center shrink-0 border ${checked
-                                  ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
-                                  : 'bg-[var(--panel)] border-[var(--bd)]'
-                                  }`}
+                              <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-soft-fg)] text-[10px] font-bold font-num">
+                                {deskSelectedCount}/{deskPages.length}
+                              </span>
+                            </div>
+
+                            {editor.role === 'user' && (
+                              <button
+                                type="button"
+                                onClick={() => toggleDeskTabs(deskName)}
+                                className="px-2.5 py-1 rounded-[4px] bg-[var(--panel)] hover:bg-[var(--hov)] border border-[var(--bd)] text-[10.5px] font-semibold text-[var(--ink)] cursor-pointer"
                               >
-                                {checked && <Check className="w-3 h-3" aria-hidden="true" />}
-                              </span>
-                            </div>
-                            <div className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--accent-soft-fg)] mt-0.5">
-                              {page.section}
-                            </div>
-                            <p className="text-[10.5px] text-[var(--mut)] mt-0.5 leading-snug">
-                              {page.description}
-                            </p>
+                                {allDeskSelected ? 'Clear Desk' : 'Select Desk'}
+                              </button>
+                            )}
                           </div>
-                        </button>
+
+                          {/* Main Headings -> Sub Headings (Pages) */}
+                          <div className="p-3 space-y-3">
+                            {sectionsInDesk.map((sectionName) => {
+                              const sectionPages = deskPages.filter(
+                                (p) => p.section === sectionName,
+                              );
+                              return (
+                                <div key={sectionName} className="space-y-1.5">
+                                  {sectionName !== deskName && (
+                                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[var(--mut)] px-0.5">
+                                      {sectionName}
+                                    </div>
+                                  )}
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {sectionPages.map((page) => {
+                                      const PageIcon = PAGE_ICON_MAP[page.id];
+                                      const checked =
+                                        editor.role === 'admin' ||
+                                        editor.allowedTabs.includes(page.id);
+                                      const disabled = editor.role === 'admin';
+                                      const pageMode: PageAccessMode =
+                                        editor.role === 'admin'
+                                          ? 'audit'
+                                          : editor.pageModes[page.id] === 'view'
+                                            ? 'view'
+                                            : 'audit';
+
+                                      return (
+                                        <div
+                                          key={page.id}
+                                          role="button"
+                                          tabIndex={disabled ? -1 : 0}
+                                          aria-disabled={disabled}
+                                          aria-pressed={checked}
+                                          onClick={() => {
+                                            if (!disabled) toggleEditorTab(page.id);
+                                          }}
+                                          onKeyDown={(ev) => {
+                                            if (!disabled && (ev.key === 'Enter' || ev.key === ' ')) {
+                                              ev.preventDefault();
+                                              toggleEditorTab(page.id);
+                                            }
+                                          }}
+                                          className={`text-left rounded-[4px] p-2.5 border flex items-start gap-2.5 transition-all ${
+                                            disabled
+                                              ? 'cursor-default opacity-85'
+                                              : 'cursor-pointer'
+                                          } ${
+                                            checked
+                                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] shadow-2xs'
+                                              : 'bg-[var(--in)] border-[var(--bd)] hover:bg-[var(--hov)]'
+                                          }`}
+                                        >
+                                          <span
+                                            className={`w-7 h-7 rounded-[4px] grid place-items-center shrink-0 ${
+                                              checked
+                                                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                                                : 'bg-[var(--panel)] border border-[var(--bd)] text-[var(--mut)]'
+                                            }`}
+                                          >
+                                            <PageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                                          </span>
+
+                                          <div className="flex-1 min-w-0">
+                                            <div className="flex items-center justify-between gap-2">
+                                              <span className="text-[12px] font-bold text-[var(--ink)] truncate">
+                                                {page.label}
+                                              </span>
+                                              <div className="flex items-center gap-1.5 shrink-0">
+                                                {checked && (
+                                                  <button
+                                                    type="button"
+                                                    disabled={disabled}
+                                                    onClick={(ev) => {
+                                                      ev.stopPropagation();
+                                                      if (!disabled) togglePageMode(page.id);
+                                                    }}
+                                                    title={
+                                                      disabled
+                                                        ? 'Admin has full View & Audit access'
+                                                        : 'Click to switch between View Only and View & Audit'
+                                                    }
+                                                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold border transition-colors ${
+                                                      disabled ? 'cursor-default' : 'cursor-pointer'
+                                                    } ${
+                                                      pageMode === 'view'
+                                                        ? 'bg-amber-500/15 border-amber-500/35 text-amber-800 dark:text-amber-300'
+                                                        : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+                                                    }`}
+                                                  >
+                                                    {pageMode === 'view' ? 'View Only' : 'View & Audit'}
+                                                  </button>
+                                                )}
+                                                <span
+                                                  className={`w-4 h-4 rounded grid place-items-center shrink-0 border ${
+                                                    checked
+                                                      ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                                                      : 'bg-[var(--panel)] border-[var(--bd)]'
+                                                  }`}
+                                                >
+                                                  {checked && (
+                                                    <Check className="w-3 h-3" aria-hidden="true" />
+                                                  )}
+                                                </span>
+                                              </div>
+                                            </div>
+                                            <p className="text-[10.5px] text-[var(--mut)] mt-0.5 leading-snug">
+                                              {page.description}
+                                            </p>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
