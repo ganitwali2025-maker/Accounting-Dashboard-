@@ -615,16 +615,15 @@ export function getPageAccessMode(user: UserAccount, tab: NavTab): PageAccessMod
 }
 
 export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
-  if (tab === 'dashboard') return true;
+  if (tab === 'dashboard') {
+    return user.role === 'admin' || user.allowedTabs.includes('dashboard');
+  }
   if ((SETTINGS_TABS as readonly string[]).includes(tab)) {
     return user.role === 'admin';
   }
   if ((PAYTRACK_TABS as readonly string[]).includes(tab)) {
     if (!canAccessModule(user, 'paytrack')) return false;
     if (user.role === 'admin') return true;
-    if (tab === 'paytrack_dashboard') {
-      return user.allowedTabs.includes('paytrack_dashboard') || user.allowedTabs.includes('dashboard');
-    }
     return user.allowedTabs.includes(tab);
   }
   if ((GST_DESK_TABS as readonly string[]).includes(tab)) {
@@ -641,7 +640,8 @@ export function canAccessTab(user: UserAccount, tab: NavTab): boolean {
 }
 
 export function getDefaultTabForUser(user: UserAccount): NavTab {
-  return 'dashboard';
+  if (canAccessTab(user, 'dashboard')) return 'dashboard';
+  return ALL_PAGE_TABS.find((t) => canAccessTab(user, t)) ?? 'dashboard';
 }
 
 export function buildDefaultAdminUser(
