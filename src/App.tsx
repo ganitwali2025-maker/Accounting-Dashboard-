@@ -1915,6 +1915,7 @@ export default function App() {
         error={loginError}
         showDefaultAdminHint={showDefaultAdminHint}
         rememberedActiveUser={rememberedActiveUser}
+        onSwitchAccount={() => handleLogout()}
         onStartYourData={() => {
           if (!currentUser) return;
           setIsLoggingIn(true);

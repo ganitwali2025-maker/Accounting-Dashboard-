@@ -47,6 +47,7 @@ interface LoginScreenProps {
     designation: string;
   } | null;
   onStartYourData?: () => void;
+  onSwitchAccount?: () => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -63,6 +64,7 @@ export function LoginScreen({
   onToggleShowPassword,
   rememberedActiveUser,
   onStartYourData,
+  onSwitchAccount,
   onSubmit,
 }: LoginScreenProps) {
   const [forgotOpen, setForgotOpen] = useState(false);
@@ -375,46 +377,54 @@ export function LoginScreen({
               {language === 'English' ? 'Welcome Back' : 'स्वागत है'}
             </span>
 
-            <h2 className="mt-3 text-[26px] sm:text-[29px] font-extrabold text-[#0f172a] tracking-tight leading-tight">
-              {language === 'English' ? 'Sign In to Your Account' : 'अपने खाते में साइन इन करें'}
-            </h2>
-            <p className="mt-1.5 text-[13px] text-[#64748b]">
-              {language === 'English'
-                ? 'Enter your credentials to manage your accounting operations'
-                : 'अपने अकाउंटिंग डैशबोर्ड को मैनेज करने के लिए विवरण दर्ज करें'}
-            </p>
+            {rememberedActiveUser && onStartYourData ? (
+              <>
+                <h2 className="mt-3 text-[26px] sm:text-[29px] font-extrabold text-[#0f172a] tracking-tight leading-tight">
+                  {rememberedActiveUser.name}
+                </h2>
+                <p className="mt-1.5 text-[13px] font-semibold text-[#5b21b6]">
+                  ID: {rememberedActiveUser.userId} · {rememberedActiveUser.designation}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-3 text-[26px] sm:text-[29px] font-extrabold text-[#0f172a] tracking-tight leading-tight">
+                  {language === 'English' ? 'Sign In to Your Account' : 'अपने खाते में साइन इन करें'}
+                </h2>
+                <p className="mt-1.5 text-[13px] text-[#64748b]">
+                  {language === 'English'
+                    ? 'Enter your credentials to manage your accounting operations'
+                    : 'अपने अकाउंटिंग डैशबोर्ड को मैनेज करने के लिए विवरण दर्ज करें'}
+                </p>
+              </>
+            )}
           </div>
 
-          {rememberedActiveUser && onStartYourData && (
-            <div className="mt-5 rounded-xl bg-[#f5f3ff] border border-[#ddd6fe] p-4 text-left space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#5b21b6]">
-                    {language === 'English' ? 'Signed-in Account Ready' : 'लॉगिन अकाउंट तैयार है'}
-                  </div>
-                  <div className="text-[13.5px] font-extrabold text-[#1e1b4b] truncate">
-                    {rememberedActiveUser.name} ({rememberedActiveUser.userId})
-                  </div>
-                  <div className="text-[11px] font-medium text-[#64748b] truncate">
-                    {rememberedActiveUser.designation}
-                  </div>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-                  Logged In
-                </span>
-              </div>
+          {rememberedActiveUser && onStartYourData ? (
+            <div className="mt-7 space-y-3 text-center">
               <button
                 type="button"
                 onClick={onStartYourData}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#290e68] hover:bg-[#3b168f] text-white text-[13px] font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#3d1794] to-[#240a5c] hover:from-[#491cab] hover:to-[#2e0e75] text-white text-[14.5px] font-extrabold tracking-wide shadow-[0_14px_28px_-8px_rgba(36,10,92,0.55)] inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <span>{language === 'English' ? 'Start Your Data' : 'अपना डेटा शुरू करें'}</span>
                 <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>{language === 'English' ? 'Start Your Data' : 'अपना डेटा शुरू करें'}</span>
               </button>
-            </div>
-          )}
 
-          <form onSubmit={handleFormSubmit} className="mt-6 space-y-4 text-left">
+              {onSwitchAccount && (
+                <button
+                  type="button"
+                  onClick={onSwitchAccount}
+                  className="text-[12px] font-bold text-[#4c1d95] hover:text-[#290e68] underline underline-offset-4 cursor-pointer"
+                >
+                  {language === 'English'
+                    ? 'Sign in with a different User ID'
+                    : 'दूसरे यूज़र आईडी से लॉगिन करें'}
+                </button>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={handleFormSubmit} className="mt-6 space-y-4 text-left">
             {error && (
               <div
                 role="alert"
@@ -534,6 +544,7 @@ export function LoginScreen({
               <span>{language === 'English' ? 'LOGIN' : 'लॉगिन'}</span>
             </button>
           </form>
+          )}
 
           {/* Compact Trust & Feature Strip inside Card */}
           <div className="mt-6 pt-4 border-t border-[#f1effa] flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-[#475569]">
