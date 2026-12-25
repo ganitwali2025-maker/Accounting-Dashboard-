@@ -532,6 +532,27 @@ export async function loadRegisterRows<T = any>(
       const sheetRes = await readModuleFromSheets(tabName);
       if (sheetRes.success && Array.isArray(sheetRes.rows)) {
         const mapped = sheetRes.rows.map((r: any) => mapSheetRowToAppRecord(r.values || r, tabName)).filter(Boolean);
+        if (mapped.length === 0 && localRows.length > 0) {
+          // Remote Google Sheet tab is brand-new/empty: push existing local rows up to create tab & populate data
+          const mappedRows = localRows.map((r: any) => mapRowToSheetRow(r, tabName));
+          const pushRes = await syncModuleToSheets({
+            action: 'upsert',
+            sheet: tabName,
+            headers: getHeadersForTab(tabName),
+            rows: mappedRows,
+          });
+          const syncedLocal = pushRes.success
+            ? localRows.map((r: any) => ({ ...r, sheetSynced: true }))
+            : localRows;
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(syncedLocal));
+          } catch {}
+          return {
+            rows: syncedLocal as T[],
+            totalCount: syncedLocal.length,
+            locked: false,
+          };
+        }
         try {
           localStorage.setItem(storageKey, JSON.stringify(mapped));
         } catch {}
@@ -822,10 +843,53 @@ export async function autoRetrySyncAcrossRegisters(): Promise<{ totalSynced: num
   return { totalSynced };
 }
 
+/**
+ * Seed any empty remote GST Google Sheet tabs (GSTR-1, ITC-Purchase, RCM, GSTR-2B)
+ * from existing local records so all 4 tabs appear and populate automatically.
+ */
+export async function syncAllEmptyGstTabsFromLocal(): Promise<{ totalSynced: number }> {
+  const tabs: RegisterTabName[] = ['GSTR-1', 'ITC-Purchase', 'RCM', 'GSTR-2B'];
+  let totalSynced = 0;
+
+  for (const tab of tabs) {
+    const storageKey = getLocalStorageKey(tab);
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) continue;
+      const records = JSON.parse(raw);
+      if (!Array.isArray(records) || records.length === 0) continue;
+
+      const remote = await readModuleFromSheets(tab);
+      if (!remote.success || remote.rows.length > 0) continue;
+
+      const mappedRows = records.map((r: any) => mapRowToSheetRow(r, tab));
+      const pushRes = await syncModuleToSheets({
+        action: 'upsert',
+        sheet: tab,
+        headers: getHeadersForTab(tab),
+        rows: mappedRows,
+      });
+      if (pushRes.success) {
+        totalSynced += records.length;
+        const updated = records.map((r: any) => ({ ...r, sheetSynced: true }));
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('register-synced', { detail: { tab, count: records.length } }));
+        }
+      }
+    } catch {}
+  }
+
+  return { totalSynced };
+}
+
 let isListenerAttached = false;
 export function initAutoSyncRetryListener() {
   if (typeof window === 'undefined' || isListenerAttached) return;
   isListenerAttached = true;
+
+  // On startup, push any local GST register data to empty Google Sheet tabs
+  syncAllEmptyGstTabsFromLocal().catch(() => {});
 
   // Retry when browser comes online
   window.addEventListener('online', () => {

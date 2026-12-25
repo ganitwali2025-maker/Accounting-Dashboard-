@@ -1,4 +1,4 @@
-export const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-lHw-wHVBXrS0SsuJ0iBeB96Ve_Zd_CGx3KvUJZQ7lvO32QSrkREr1V7xC_E9eK3X/exec';
+export const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwkVN6p_YieRP30obpUrl-tem_M0p50WRhuDvU8v_IW3Y0VD43vNRdIKouJ_e-nGzT5dw/exec';
 export const APPS_SCRIPT_SECRET = 'MY_GST_SECRET_KEY_123';
 
 export interface SheetSyncPayload {

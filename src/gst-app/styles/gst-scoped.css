@@ -11877,7 +11877,7 @@ html[data-theme="rosewood"] .gst-section-scope {
   transition: background-color 0.14s ease;
 }
 
-.gst-section-scope table tbody tr:not(.reco-row-not-match):hover > td {
+.gst-section-scope table tbody tr:not(.reco-row-not-match):hover>td {
   background-color: var(--hov) !important;
 }
 

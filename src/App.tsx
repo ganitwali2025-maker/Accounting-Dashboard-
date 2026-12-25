@@ -1149,7 +1149,17 @@ export default function App() {
       }
       pullFromGoogleSheet()
         .then((res) => {
-          if (!active || res.records.length === 0) return;
+          if (!active) return;
+          if (res.records.length === 0) {
+            if (invoicesRef.current.length > 0) {
+              pushAllToGoogleSheet(invoicesRef.current)
+                .then(() => {
+                  if (active) markSheetClean();
+                })
+                .catch(() => {});
+            }
+            return;
+          }
           saveInvoicesCache(res.records);
           invoicesRef.current = res.records;
           setInvoices(res.records);
@@ -1801,7 +1811,14 @@ export default function App() {
           if (!ok || loadPendingSheetSync()) return;
           pullFromGoogleSheet()
             .then((res) => {
-              if (res.records.length === 0) return;
+              if (res.records.length === 0) {
+                if (invoicesRef.current.length > 0) {
+                  pushAllToGoogleSheet(invoicesRef.current)
+                    .then(() => markSheetClean())
+                    .catch(() => {});
+                }
+                return;
+              }
               saveInvoicesCache(res.records);
               invoicesRef.current = res.records;
               setInvoices(res.records);
