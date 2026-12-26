@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BellRing,
@@ -166,6 +166,12 @@ export function IdManagementView({
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmDeleteUser, setConfirmDeleteUser] = useState<UserAccount | null>(null);
+  const editorScrollRef = useRef<HTMLDivElement>(null);
+
+  function showFormError(msg: string) {
+    setFormError(msg);
+    editorScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function showNotice(tone: 'ok' | 'err', text: string) {
     setBanner({ tone, text });
@@ -303,7 +309,7 @@ export function IdManagementView({
         active: editor.active,
       });
       if ('error' in res) {
-        setFormError(res.error);
+        showFormError(res.error);
         return;
       }
       showNotice('ok', `User ID "${editor.userId.trim()}" created with page access.`);
@@ -323,7 +329,7 @@ export function IdManagementView({
       active: editor.active,
     });
     if ('error' in res) {
-      setFormError(res.error);
+      showFormError(res.error);
       return;
     }
     showNotice('ok', `Updated User ID "${editor.userId.trim()}" and page permissions.`);
@@ -708,6 +714,7 @@ export function IdManagementView({
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
           >
             <div
+              ref={editorScrollRef}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-2xl max-h-[92vh] overflow-y-auto sheet-scroll rounded-[4px] bg-[var(--panel)] border border-[var(--bd)] shadow-2xl animate-panel-in"
             >

@@ -1031,12 +1031,24 @@ export function LoanDeskView({
       dashScopedLoans.length > 0 ? (dashEcsDone.length / dashScopedLoans.length) * 100 : 0;
 
     const companyTrendSeries = companiesList.map((c) => {
-      const shortName = c.name
-        .replace('Passary Minerals ', '')
-        .replace(' Pvt Ltd', '')
-        .replace(' India Pvt Ltd', '')
-        .replace(' Application Serv.', '')
-        .replace(' LLP', '');
+      const upper = c.name.toUpperCase();
+      let shortName = c.name;
+      if (upper.includes('REFRASYNTH')) shortName = 'Refrasynth';
+      else if (upper.includes('MADHYA')) shortName = 'Madhya';
+      else if (upper.includes('PURAB')) shortName = 'Purab';
+      else if (upper.includes('PASSARY MINERALS PVT')) shortName = 'Passary';
+      else if (upper.includes('ENGINEERS')) shortName = 'Pasmin Eng';
+      else if (upper.includes('REALTY')) shortName = 'Pasmin Rlt';
+      else if (upper.includes('REFRATECH')) shortName = 'Refratech';
+      else {
+        shortName = c.name
+          .replace('Passary Minerals ', '')
+          .replace(' India Pvt Ltd', '')
+          .replace(' Pvt Ltd', '')
+          .replace(' Application Serv.', '')
+          .replace(' LLP', '')
+          .slice(0, 10);
+      }
       return {
         key: c.name,
         label: shortName,

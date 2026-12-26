@@ -201,7 +201,7 @@ export function SalesCollectionTrendCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap min-h-[28px]">
             <span className="text-[24px] leading-none font-extrabold text-[var(--ink)] tabular-nums">
               {formatINR(totalGross)}
             </span>
@@ -223,8 +223,10 @@ export function SalesCollectionTrendCard({
           </div>
 
           {displayItem && (
-            <div className="flex items-center gap-2.5 flex-wrap text-[12px] text-[var(--mut)] font-semibold">
-              <span className="text-[var(--ink2)] font-bold">{displayItem.fullLabel}</span>
+            <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap content-start min-h-[44px] text-[12px] text-[var(--mut)] font-semibold">
+              <span className="text-[var(--ink2)] font-bold truncate max-w-[200px]" title={displayItem.fullLabel}>
+                {displayItem.fullLabel}
+              </span>
               <span className="text-[11px] font-num">
                 {primarySeriesLabel}{' '}
                 <strong className="text-[var(--ink)]">

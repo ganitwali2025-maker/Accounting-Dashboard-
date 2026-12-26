@@ -909,10 +909,13 @@ export function createUserAccount(
   }
 
   const nowIso = new Date().toISOString().slice(0, 10);
+  const hasAnyPaytrack = allowedTabs.some((t) => (PAYTRACK_TABS as readonly string[]).includes(t));
+  const hasAnyGst = allowedTabs.some((t) => (GST_DESK_TABS as readonly string[]).includes(t));
+  const hasAnyLoan = allowedTabs.some((t) => (LOAN_DESK_TABS as readonly string[]).includes(t));
   const appAccess: AppAccessMap = {
-    paytrack: input.appAccess?.paytrack ?? true,
-    gstDesk: input.appAccess?.gstDesk ?? (input.role === 'admin'),
-    loanDesk: input.appAccess?.loanDesk ?? (input.role === 'admin'),
+    paytrack: input.appAccess?.paytrack ?? (input.role === 'admin' || hasAnyPaytrack),
+    gstDesk: input.appAccess?.gstDesk ?? (input.role === 'admin' || hasAnyGst),
+    loanDesk: input.appAccess?.loanDesk ?? (input.role === 'admin' || hasAnyLoan),
   };
   const created: UserAccount = {
     id: `usr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1000,10 +1003,20 @@ export function updateUserAccount(
     };
   }
 
+  const hasAnyPaytrackPatch =
+    patch.allowedTabs !== undefined &&
+    nextAllowed.some((t) => (PAYTRACK_TABS as readonly string[]).includes(t));
+  const hasAnyGstPatch =
+    patch.allowedTabs !== undefined &&
+    nextAllowed.some((t) => (GST_DESK_TABS as readonly string[]).includes(t));
+  const hasAnyLoanPatch =
+    patch.allowedTabs !== undefined &&
+    nextAllowed.some((t) => (LOAN_DESK_TABS as readonly string[]).includes(t));
+
   const nextAppAccess: AppAccessMap = {
-    paytrack: patch.appAccess?.paytrack ?? existing.appAccess.paytrack,
-    gstDesk: patch.appAccess?.gstDesk ?? existing.appAccess.gstDesk,
-    loanDesk: patch.appAccess?.loanDesk ?? existing.appAccess.loanDesk,
+    paytrack: patch.appAccess?.paytrack ?? (patch.allowedTabs !== undefined ? hasAnyPaytrackPatch : existing.appAccess.paytrack),
+    gstDesk: patch.appAccess?.gstDesk ?? (patch.allowedTabs !== undefined ? hasAnyGstPatch : existing.appAccess.gstDesk),
+    loanDesk: patch.appAccess?.loanDesk ?? (patch.allowedTabs !== undefined ? hasAnyLoanPatch : existing.appAccess.loanDesk),
   };
 
   // When a module is enabled for a user who had no pages from that module selected yet, grant its menu

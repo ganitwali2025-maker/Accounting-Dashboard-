@@ -118,6 +118,11 @@ import {
   type UserAccount,
 } from './utils/userAccess.ts';
 import {
+  deleteUserFromGoogleSheet,
+  pullUsersFromGoogleSheet,
+  pushUsersToGoogleSheet,
+} from './utils/userSheetSync.ts';
+import {
   computeDaysSinceInvoice,
   formatFYShort,
   formatInvoiceNo,
@@ -572,6 +577,8 @@ function SplitSidebarContent({
   showPayTrackDashboard,
   hasGstDesk,
   hasLoanDesk,
+  loanTopItems,
+  loanBottomItems,
   isAdmin,
   sections,
   openSectionId,
@@ -588,6 +595,8 @@ function SplitSidebarContent({
   showPayTrackDashboard: boolean;
   hasGstDesk: boolean;
   hasLoanDesk: boolean;
+  loanTopItems: NavItemMeta[];
+  loanBottomItems: NavItemMeta[];
   isAdmin: boolean;
   sections: NavSectionMeta[];
   openSectionId: NavSectionId | null;
@@ -817,13 +826,13 @@ function SplitSidebarContent({
               </div>
             )}
 
-            {/* LoanDesk Group (Only when LoanDesk access is ON) */}
-            {hasLoanDesk && (
+            {/* LoanDesk Group (Only when LoanDesk access is ON and at least 1 LoanDesk page is allowed) */}
+            {hasLoanDesk && (loanTopItems.length > 0 || loanSections.length > 0 || loanBottomItems.length > 0) && (
             <div className="pt-2.5 flex flex-col gap-1">
               <div className="px-3.5 pb-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f2c744]/90">
                 🏦 LoanDesk
               </div>
-              {LOANDESK_TOP_ITEMS.map(({ id, label, icon: ItemIcon }) => {
+              {loanTopItems.map(({ id, label, icon: ItemIcon }) => {
                 const active = activeTab === id && !hasOpenAccordion;
                 return (
                   <button
@@ -849,7 +858,7 @@ function SplitSidebarContent({
                 );
               })}
               {loanSections.map(renderSectionAccordion)}
-              {LOANDESK_BOTTOM_ITEMS.map(({ id, label, icon: ItemIcon }) => {
+              {loanBottomItems.map(({ id, label, icon: ItemIcon }) => {
                 const active = activeTab === id && !hasOpenAccordion;
                 return (
                   <button
@@ -1102,6 +1111,16 @@ export default function App() {
       ...section,
       items: section.items.filter((item) => canAccessTab(currentUser, item.id)),
     })).filter((section) => section.items.length > 0);
+  }, [currentUser]);
+
+  const visibleLoanTopItems = useMemo<NavItemMeta[]>(() => {
+    if (!currentUser) return [];
+    return LOANDESK_TOP_ITEMS.filter((item) => canAccessTab(currentUser, item.id));
+  }, [currentUser]);
+
+  const visibleLoanBottomItems = useMemo<NavItemMeta[]>(() => {
+    if (!currentUser) return [];
+    return LOANDESK_BOTTOM_ITEMS.filter((item) => canAccessTab(currentUser, item.id));
   }, [currentUser]);
 
   const effectiveTab = useMemo<NavTab>(() => {
@@ -1701,7 +1720,31 @@ export default function App() {
     setUsers(nextUsers);
     saveUsersStore(nextUsers);
     void syncBackendAccessPolicy(nextUsers);
+    void pushUsersToGoogleSheet(nextUsers).catch(() => {});
   }
+
+  // Sync User IDs from Google Sheet on startup so IDs created on one Chrome/PC work on every Chrome/PC
+  useEffect(() => {
+    let active = true;
+    pullUsersFromGoogleSheet()
+      .then((res) => {
+        if (!active || !res.ok) return;
+        if (res.users.length > 0) {
+          setUsers(res.users);
+          saveUsersStore(res.users);
+          void syncBackendAccessPolicy(res.users);
+        } else {
+          const localList = loadUsersStore();
+          if (localList.length > 0) {
+            void pushUsersToGoogleSheet(localList).catch(() => {});
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleCreateUser(
     input: CreateUserInput,
@@ -1728,6 +1771,7 @@ export default function App() {
     const res = deleteUserAccount(users, targetId, currentUser?.id);
     if ('error' in res) return { ok: false, error: res.error };
     persistUsers(res.users);
+    void deleteUserFromGoogleSheet(targetId).catch(() => {});
     return { ok: true };
   }
 
@@ -1992,6 +2036,8 @@ export default function App() {
           showPayTrackDashboard={showPayTrackDashboardNav}
           hasGstDesk={hasGstDeskAccess}
           hasLoanDesk={hasLoanDeskAccess}
+          loanTopItems={visibleLoanTopItems}
+          loanBottomItems={visibleLoanBottomItems}
           isAdmin={isAdminUser}
           sections={visibleSections}
           openSectionId={openSectionId}
@@ -2023,6 +2069,8 @@ export default function App() {
               showPayTrackDashboard={showPayTrackDashboardNav}
               hasGstDesk={hasGstDeskAccess}
               hasLoanDesk={hasLoanDeskAccess}
+              loanTopItems={visibleLoanTopItems}
+              loanBottomItems={visibleLoanBottomItems}
               isAdmin={isAdminUser}
               sections={visibleSections}
               openSectionId={openSectionId}
