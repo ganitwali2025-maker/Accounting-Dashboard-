@@ -11723,6 +11723,8 @@ html[data-theme="rosewood"] .gst-section-scope {
 .gst-section-scope .ov-donut-card,
 .gst-section-scope .ov-chart-card,
 .gst-section-scope .wf-card,
+.gst-section-scope .wf-panel-card,
+.gst-section-scope .wf-table-card,
 .gst-section-scope .wf-kpi,
 .gst-section-scope .wf-modal-box,
 .gst-section-scope .step-card,
@@ -11757,6 +11759,8 @@ html[data-theme="rosewood"] .gst-section-scope {
 
 .gst-section-scope .card:not(.wf-steps-banner):not(.itc-dark-hero):not(.liab-dark-hero):not(.step-card-green):not(.step-card-red):not(.step-card-darkred),
 .gst-section-scope .wf-card,
+.gst-section-scope .wf-panel-card,
+.gst-section-scope .wf-table-card,
 .gst-section-scope .wf-kpi,
 .gst-section-scope .gstr1-card,
 .gst-section-scope .gstr1-kpi-card,
@@ -11863,11 +11867,12 @@ html[data-theme="rosewood"] .gst-section-scope {
 
 .gst-section-scope .reco-table thead tr:first-child th {
   top: 0 !important;
+  height: 36px !important;
   z-index: 14 !important;
 }
 
 .gst-section-scope .reco-table thead tr.reco-subhead-tr th {
-  top: 37px !important;
+  top: 35px !important;
   z-index: 13 !important;
 }
 

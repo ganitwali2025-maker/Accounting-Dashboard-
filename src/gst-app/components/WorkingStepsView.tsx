@@ -270,16 +270,24 @@ export default function WorkingStepsView({
     }
   };
 
-  // Old ITC Data sync (only invoices claimed in the selected workingMonth)
+  // Old ITC Data sync (only invoices claimed in the selected workingMonth, or all when ALL)
+  const isAllMonths = !month || month.toUpperCase() === 'ALL';
+  const oldItcSyncMonth = useMemo(() => {
+    return isAllMonths ? parseWorkingMonth('Mar', fy) : workingMonth;
+  }, [isAllMonths, fy, workingMonth]);
+
   const oldItcData = useMemo(() => {
-    return syncOldItcPool(workingMonth);
-  }, [workingMonth, version]);
+    return syncOldItcPool(oldItcSyncMonth);
+  }, [oldItcSyncMonth, version]);
 
   const workingMonthOldItcCount = useMemo(() => {
+    if (isAllMonths) {
+      return oldItcData.matchedClaimItems.length;
+    }
     return oldItcData.matchedClaimItems.filter(
       (i) => (i.claimMonth || i.month2b) === workingMonth
     ).length;
-  }, [oldItcData.matchedClaimItems, workingMonth]);
+  }, [oldItcData.matchedClaimItems, workingMonth, isAllMonths]);
 
   const primarySteps = (steps || []).slice(0, 4);
 

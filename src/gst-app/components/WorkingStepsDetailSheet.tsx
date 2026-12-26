@@ -472,20 +472,22 @@ export default function WorkingStepsDetailSheet({
 
   return (
     <section className="detail-sheet-page" style={{ padding: '4px 0 24px 0' }}>
-      {/* 2. Total Card Box (with left colored border & 4 metrics) */}
-      <div className="po-kpi-grid po-kpi-grid-4">
-        <PoKpiCard tone="sage" title={config.metric1Label} value={totalInvoicesContext} />
-        <PoKpiCard tone="blue" title={config.metric2Label} value={categoryCount} />
-        <PoKpiCard tone="honey" title={config.metric3Label} value={`${matchPercentage}%`} />
-        <PoKpiCard tone="blue" title="Total Taxable Value" value={formatInr(summaryValues.taxable)} />
-      </div>
-
-      {/* 3. 5 Summary Metric Boxes */}
+      {/* Unified 5 Summary Metric Boxes (Single Row, No Duplicates) */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Taxable Value" value={formatInr(summaryValues.taxable)} />
-        <PoKpiCard tone="blue" title="IGST" value={formatInr(summaryValues.igst)} />
-        <PoKpiCard tone="honey" title="CGST" value={formatInr(summaryValues.cgst)} />
-        <PoKpiCard tone="rose" title="SGST" value={formatInr(summaryValues.sgst)} />
+        <PoKpiCard
+          tone="sage"
+          title={config.metric2Label}
+          value={categoryCount}
+          sub={`${categoryCount} of ${totalInvoicesContext} (${matchPercentage}%)`}
+        />
+        <PoKpiCard tone="blue" title="Taxable Value" value={formatInr(summaryValues.taxable)} />
+        <PoKpiCard tone="honey" title="IGST" value={formatInr(summaryValues.igst)} />
+        <PoKpiCard
+          tone="rose"
+          title="CGST + SGST"
+          value={formatInr(summaryValues.cgst + summaryValues.sgst)}
+          sub={`CGST ${formatInr(summaryValues.cgst)} · SGST ${formatInr(summaryValues.sgst)}`}
+        />
         <PoKpiCard tone="blue" title="Total Tax Amount" value={formatInr(summaryValues.totalTax)} />
       </div>
 

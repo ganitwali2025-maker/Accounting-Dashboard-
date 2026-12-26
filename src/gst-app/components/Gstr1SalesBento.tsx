@@ -57,6 +57,73 @@ export default function Gstr1SalesBento({
     });
   }, [invoices, selectedFy]);
 
+  const isFyFallback = displayInvoices.length === 0 && fyInvoices.length > 0;
+  const scopedInvoices = isFyFallback ? fyInvoices : displayInvoices;
+
+  const {
+    effTaxable,
+    effIgst,
+    effCgst,
+    effSgst,
+    effTax,
+    effDisplayTaxable,
+    effDisplayIgst,
+    effDisplayCgst,
+    effDisplaySgst,
+    effDisplayTax,
+  } = useMemo(() => {
+    if (!isFyFallback) {
+      return {
+        effTaxable: totalTaxable,
+        effIgst: totalIgst,
+        effCgst: totalCgst,
+        effSgst: totalSgst,
+        effTax: totalTax,
+        effDisplayTaxable: displayTaxable,
+        effDisplayIgst: displayIgst,
+        effDisplayCgst: displayCgst,
+        effDisplaySgst: displaySgst,
+        effDisplayTax: displayTax,
+      };
+    }
+    let t = 0;
+    let i = 0;
+    let c = 0;
+    let s = 0;
+    fyInvoices.forEach((inv) => {
+      t += inv.t || 0;
+      i += inv.i || 0;
+      c += inv.c || 0;
+      s += inv.s || 0;
+    });
+    const tx = i + c + s;
+    return {
+      effTaxable: t,
+      effIgst: i,
+      effCgst: c,
+      effSgst: s,
+      effTax: tx,
+      effDisplayTaxable: inr(t / 100),
+      effDisplayIgst: inr(i / 100),
+      effDisplayCgst: inr(c / 100),
+      effDisplaySgst: inr(s / 100),
+      effDisplayTax: inr(tx / 100),
+    };
+  }, [
+    isFyFallback,
+    fyInvoices,
+    totalTaxable,
+    totalIgst,
+    totalCgst,
+    totalSgst,
+    totalTax,
+    displayTaxable,
+    displayIgst,
+    displayCgst,
+    displaySgst,
+    displayTax,
+  ]);
+
   const monthSeries = useMemo(() => {
     const map = new Map<string, { taxable: number; tax: number; count: number }>();
     FY_MONTHS.forEach((m) => map.set(m, { taxable: 0, tax: 0, count: 0 }));
@@ -126,35 +193,35 @@ export default function Gstr1SalesBento({
     [monthSeries]
   );
 
-  // Metrics from currently filtered invoices
-  const billCount = displayInvoices.length;
+  // Metrics from currently filtered (or FY fallback) invoices
+  const billCount = scopedInvoices.length;
   const b2bCount = useMemo(
-    () => displayInvoices.filter((inv) => (inv.g || '').trim().length >= 10).length,
-    [displayInvoices]
+    () => scopedInvoices.filter((inv) => (inv.g || '').trim().length >= 10).length,
+    [scopedInvoices]
   );
   const b2cCount = Math.max(0, billCount - b2bCount);
   const b2bPct = billCount > 0 ? Math.round((b2bCount / billCount) * 100) : 0;
 
   const { maxBillRupees, minBillRupees } = useMemo(() => {
-    if (!displayInvoices.length) return { maxBillRupees: 0, minBillRupees: 0 };
+    if (!scopedInvoices.length) return { maxBillRupees: 0, minBillRupees: 0 };
     let maxV = 0;
     let minV = Infinity;
-    displayInvoices.forEach((inv) => {
+    scopedInvoices.forEach((inv) => {
       const val = (inv.t || 0) / 100;
       if (val > maxV) maxV = val;
       if (val < minV) minV = val;
     });
     return { maxBillRupees: maxV, minBillRupees: minV === Infinity ? 0 : minV };
-  }, [displayInvoices]);
+  }, [scopedInvoices]);
 
-  const avgInvoiceRupees = billCount > 0 ? totalTaxable / 100 / billCount : 0;
-  const avgTaxPerBill = billCount > 0 ? totalTax / 100 / billCount : 0;
-  const grandInvoiceValue = (totalTaxable + totalTax) / 100;
-  const effectiveGstRate = totalTaxable > 0 ? Number(((totalTax / totalTaxable) * 100).toFixed(1)) : 0;
+  const avgInvoiceRupees = billCount > 0 ? effTaxable / 100 / billCount : 0;
+  const avgTaxPerBill = billCount > 0 ? effTax / 100 / billCount : 0;
+  const grandInvoiceValue = (effTaxable + effTax) / 100;
+  const effectiveGstRate = effTaxable > 0 ? Number(((effTax / effTaxable) * 100).toFixed(1)) : 0;
 
-  const igstSharePct = totalTax > 0 ? Math.round((totalIgst / totalTax) * 100) : 0;
-  const cgstSharePct = totalTax > 0 ? Math.round((totalCgst / totalTax) * 100) : 0;
-  const sgstSharePct = totalTax > 0 ? Math.max(0, 100 - igstSharePct - cgstSharePct) : 0;
+  const igstSharePct = effTax > 0 ? Math.round((effIgst / effTax) * 100) : 0;
+  const cgstSharePct = effTax > 0 ? Math.round((effCgst / effTax) * 100) : 0;
+  const sgstSharePct = effTax > 0 ? Math.max(0, 100 - igstSharePct - cgstSharePct) : 0;
 
   // 16-segment radial semi-circle gauge
   const totalSegments = 16;
@@ -183,30 +250,30 @@ export default function Gstr1SalesBento({
   }, [monthSeries, activeBucketKey, peakMonth, selectedMonth]);
 
   // Bottom-right 4 horizontal mix bars
-  const mixMax = Math.max(totalIgst, totalCgst, totalSgst, totalTax * 0.25, 1);
+  const mixMax = Math.max(effIgst, effCgst, effSgst, effTax * 0.25, 1);
   const mixRows = [
     {
       id: 'igst',
       badge: 'I',
       label: `IGST (${igstSharePct}%)`,
-      valStr: displayIgst,
-      pct: Math.max(18, Math.min(96, Math.round((totalIgst / mixMax) * 86))),
+      valStr: effDisplayIgst,
+      pct: Math.max(18, Math.min(96, Math.round((effIgst / mixMax) * 86))),
       tone: 'purple'
     },
     {
       id: 'cgst',
       badge: 'C',
       label: `CGST (${cgstSharePct}%)`,
-      valStr: displayCgst,
-      pct: Math.max(18, Math.min(96, Math.round((totalCgst / mixMax) * 86))),
+      valStr: effDisplayCgst,
+      pct: Math.max(18, Math.min(96, Math.round((effCgst / mixMax) * 86))),
       tone: 'orange'
     },
     {
       id: 'sgst',
       badge: 'S',
       label: `SGST (${sgstSharePct}%)`,
-      valStr: displaySgst,
-      pct: Math.max(18, Math.min(96, Math.round((totalSgst / mixMax) * 86))),
+      valStr: effDisplaySgst,
+      pct: Math.max(18, Math.min(96, Math.round((effSgst / mixMax) * 86))),
       tone: 'blue'
     },
     {
@@ -242,12 +309,16 @@ export default function Gstr1SalesBento({
           </div>
 
           <div className="g1-b-hero">
-            <strong>{displayTaxable}</strong>
+            <strong>{effDisplayTaxable}</strong>
             <span className="g1-mint-pill">{b2bPct}% B2B</span>
           </div>
 
           <div className="g1-b-subrow">
-            <span>Outward taxable supplies ({selectedFy === 'ALL' ? 'All FY' : selectedFy})</span>
+            <span>
+              {isFyFallback
+                ? `${selectedMonth}: 0 bills · Showing ${selectedFy === 'ALL' ? 'All FY' : selectedFy} Total`
+                : `Outward taxable supplies (${selectedFy === 'ALL' ? 'All FY' : selectedFy})`}
+            </span>
             <span className="g1-online-tag">
               <i /> {billCount} Invoices
             </span>
@@ -306,13 +377,13 @@ export default function Gstr1SalesBento({
           </div>
 
           <div className="g1-b-hero">
-            <strong>{displayTax}</strong>
+            <strong>{effDisplayTax}</strong>
             <span className="g1-mint-pill">Sec 37</span>
           </div>
 
           <div className="g1-tax-split-row">
-            <span>IGST: <b>{displayIgst}</b></span>
-            <span>C+SGST: <b>{inr((totalCgst + totalSgst) / 100)}</b></span>
+            <span>IGST: <b>{effDisplayIgst}</b></span>
+            <span>C+SGST: <b>{inr((effCgst + effSgst) / 100)}</b></span>
           </div>
 
           <div className="g1-gauge-box">
@@ -383,6 +454,10 @@ export default function Gstr1SalesBento({
                 <div className="g1-rate-meta">
                   <span>B2B: <b>{b2bCount}</b></span>
                   <span>B2C: <b>{b2cCount}</b></span>
+                </div>
+                <div className="g1-rate-meta" style={{ marginTop: '6px' }}>
+                  <span>IGST: <b>{igstSharePct}%</b></span>
+                  <span>C+S: <b>{100 - igstSharePct}%</b></span>
                 </div>
               </div>
               <div className="g1-vert-bar-wrap">
@@ -456,11 +531,13 @@ export default function Gstr1SalesBento({
         <div className="card g1-bento-card">
           <div className="g1-b-head">
             <h3>Supply &amp; Tax Mix</h3>
-            <span className="g1-pill-label">{selectedMonth === 'ALL' ? 'FY Summary' : selectedMonth}</span>
+            <span className="g1-pill-label">
+              {isFyFallback ? 'FY Total' : selectedMonth === 'ALL' ? 'FY Summary' : selectedMonth}
+            </span>
           </div>
 
           <div className="g1-b-hero" style={{ marginBottom: '12px' }}>
-            <strong>{displayTax}</strong>
+            <strong>{effDisplayTax}</strong>
             <span className="g1-mint-pill">Output GST</span>
           </div>
 

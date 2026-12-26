@@ -383,7 +383,8 @@ export function GstAppHost({ activeTab }: GstAppHostProps) {
                   setView('steps');
                 }}
                 showToast={showToast}
-                workingMonth={workingMonth}
+                workingMonth={month.toUpperCase() === 'ALL' ? 'ALL' : workingMonth}
+                fyEndMonth={parseWorkingMonth('Mar', fy)}
               />
             )}
 

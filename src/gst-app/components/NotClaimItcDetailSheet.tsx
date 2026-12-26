@@ -519,20 +519,23 @@ export default function NotClaimItcDetailSheet({
 
   return (
     <section className="detail-sheet-page" style={{ padding: '4px 0 24px 0' }}>
-      {/* 1. 4 PO-Style Summary KPI Cards */}
-      <div className="po-kpi-grid po-kpi-grid-4">
-        <PoKpiCard tone="rose" valueTone="rose" title="Invoices At Risk" value={syncResult.notClaimCount} />
-        <PoKpiCard tone="sage" title="Taxable At Risk" value={`₹${formatInr(summaryValues.taxable)}`} />
-        <PoKpiCard tone="rose" valueTone="rose" title="Total ITC At Risk" value={`₹${formatInr(syncResult.notClaimTotalItc)}`} />
-        <PoKpiCard tone="blue" title="Suppliers At Risk" value={syncResult.supplierRiskSummary.length} />
-      </div>
-
-      {/* 3. 5 Summary Metric Boxes */}
+      {/* Unified 5 Summary Metric Boxes (Single Row, No Duplicates) */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Taxable Value" value={`₹${formatInr(summaryValues.taxable)}`} />
+        <PoKpiCard
+          tone="rose"
+          valueTone="rose"
+          title="Invoices At Risk"
+          value={syncResult.notClaimCount}
+          sub={`${syncResult.supplierRiskSummary.length} Suppliers at risk`}
+        />
+        <PoKpiCard tone="sage" title="Taxable At Risk" value={`₹${formatInr(summaryValues.taxable)}`} />
         <PoKpiCard tone="blue" title="IGST at Risk" value={`₹${formatInr(summaryValues.igst)}`} />
-        <PoKpiCard tone="honey" title="CGST at Risk" value={`₹${formatInr(summaryValues.cgst)}`} />
-        <PoKpiCard tone="rose" title="SGST at Risk" value={`₹${formatInr(summaryValues.sgst)}`} />
+        <PoKpiCard
+          tone="honey"
+          title="CGST + SGST at Risk"
+          value={`₹${formatInr(summaryValues.cgst + summaryValues.sgst)}`}
+          sub={`CGST ₹${formatInr(summaryValues.cgst)} · SGST ₹${formatInr(summaryValues.sgst)}`}
+        />
         <PoKpiCard tone="rose" valueTone="rose" title="Total ITC at Risk" value={`₹${formatInr(summaryValues.totalTax)}`} />
       </div>
 

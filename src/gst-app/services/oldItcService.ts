@@ -373,9 +373,15 @@ export function syncOldItcPool(workingMonth: string = 'Oct-2026', itcClaimLastDa
             existing.claimMonth &&
             getMonthChronologicalIndex(existing.claimMonth) <= getMonthChronologicalIndex(workingMonth);
 
+          const is2bAfterBook =
+            getMonthChronologicalIndex(perfect2b.month) > getMonthChronologicalIndex(bookMonth);
           item.status = 'Matched - Claim';
           item.month2b = perfect2b.month;
-          item.claimMonth = existingClaimValid ? existing!.claimMonth : workingMonth;
+          item.claimMonth = existingClaimValid
+            ? existing!.claimMonth
+            : is2bAfterBook
+              ? perfect2b.month
+              : workingMonth;
           item.itcMatchRatio = '6/6';
           item.reason = `6/6 Match – Reflected in 2B (${perfect2b.month})`;
           item.mismatchFields = [];

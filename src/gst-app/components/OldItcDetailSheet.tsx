@@ -10,6 +10,7 @@ interface OldItcDetailSheetProps {
   onBack: () => void;
   showToast: (msg: string) => void;
   workingMonth?: string;
+  fyEndMonth?: string;
 }
 
 function formatInr(val: number): string {
@@ -44,25 +45,31 @@ function renderAmountCell(val: number, isTotal = false) {
 export default function OldItcDetailSheet({
   onBack,
   showToast,
-  workingMonth = 'Oct-2026'
+  workingMonth = 'Oct-2026',
+  fyEndMonth = 'Mar-2027'
 }: OldItcDetailSheetProps) {
+  const isAllMonths = !workingMonth || workingMonth.toUpperCase() === 'ALL';
+  const syncTargetMonth = isAllMonths ? fyEndMonth : workingMonth;
   const [searchTerm, setSearchTerm] = useState('');
   const [poolVersion, setPoolVersion] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const [isLocked, setIsLocked] = useState<boolean>(() => isWorkingMonthLocked(workingMonth));
+  const [isLocked, setIsLocked] = useState<boolean>(() =>
+    isAllMonths ? false : isWorkingMonthLocked(workingMonth),
+  );
 
   useEffect(() => {
-    setIsLocked(isWorkingMonthLocked(workingMonth));
-    const handleLockEvt = () => setIsLocked(isWorkingMonthLocked(workingMonth));
+    setIsLocked(isAllMonths ? false : isWorkingMonthLocked(workingMonth));
+    const handleLockEvt = () =>
+      setIsLocked(isAllMonths ? false : isWorkingMonthLocked(workingMonth));
     window.addEventListener(GST_LOCK_CHANGED_EVENT, handleLockEvt);
     return () => window.removeEventListener(GST_LOCK_CHANGED_EVENT, handleLockEvt);
-  }, [workingMonth]);
+  }, [workingMonth, isAllMonths]);
 
   // Sync Old ITC pool
   const syncResult = useMemo(() => {
-    return syncOldItcPool(workingMonth);
-  }, [workingMonth, poolVersion]);
+    return syncOldItcPool(syncTargetMonth);
+  }, [syncTargetMonth, poolVersion]);
 
   // Listen to old-itc-updated events
   useEffect(() => {
@@ -71,14 +78,14 @@ export default function OldItcDetailSheet({
     return () => window.removeEventListener('old-itc-updated', handleUpdate);
   }, []);
 
-  // Step 1: Items scoped by active Working Month (before search)
+  // Step 1: Items scoped by active Working Month (or all months when ALL is selected)
   const monthScopedItems = useMemo<OldItcItem[]>(() => {
     const allMatched = syncResult.matchedClaimItems || [];
-    if (!workingMonth || workingMonth.toUpperCase() === 'ALL') {
+    if (isAllMonths) {
       return allMatched;
     }
     return allMatched.filter((i) => (i.claimMonth || i.month2b) === workingMonth);
-  }, [syncResult.matchedClaimItems, workingMonth]);
+  }, [syncResult.matchedClaimItems, workingMonth, isAllMonths]);
 
   // Step 2: Search within the dropdown-filtered items
   const filteredItems = useMemo<OldItcItem[]>(() => {
@@ -176,20 +183,22 @@ export default function OldItcDetailSheet({
 
   return (
     <section className="detail-sheet-page" style={{ padding: '4px 0 24px 0' }}>
-      {/* 1. 4 PO-Style Summary KPI Cards */}
-      <div className="po-kpi-grid po-kpi-grid-4">
-        <PoKpiCard tone="sage" title="Total Old ITC Invoices" value={totalInvoicesContext} />
-        <PoKpiCard tone="blue" title="Matched & Verified" value={categoryCount} />
-        <PoKpiCard tone="honey" title="Match Percentage" value={`${matchPercentage}%`} />
-        <PoKpiCard tone="blue" title="Total Taxable Value" value={`₹${formatInr(summaryValues.taxable)}`} />
-      </div>
-
-      {/* 2. 5 Summary Metric Boxes */}
+      {/* Unified 5 Summary Metric Boxes (Single Row, No Duplicates) */}
       <div className="po-kpi-grid po-kpi-grid-5">
-        <PoKpiCard tone="sage" title="Taxable Value" value={`₹${formatInr(summaryValues.taxable)}`} />
-        <PoKpiCard tone="blue" title="IGST" value={`₹${formatInr(summaryValues.igst)}`} />
-        <PoKpiCard tone="honey" title="CGST" value={`₹${formatInr(summaryValues.cgst)}`} />
-        <PoKpiCard tone="rose" title="SGST" value={`₹${formatInr(summaryValues.sgst)}`} />
+        <PoKpiCard
+          tone="sage"
+          title="Matched & Verified"
+          value={categoryCount}
+          sub={`${categoryCount} of ${totalInvoicesContext} (${matchPercentage}%)`}
+        />
+        <PoKpiCard tone="blue" title="Taxable Value" value={`₹${formatInr(summaryValues.taxable)}`} />
+        <PoKpiCard tone="honey" title="IGST" value={`₹${formatInr(summaryValues.igst)}`} />
+        <PoKpiCard
+          tone="rose"
+          title="CGST + SGST"
+          value={`₹${formatInr(summaryValues.cgst + summaryValues.sgst)}`}
+          sub={`CGST ₹${formatInr(summaryValues.cgst)} · SGST ₹${formatInr(summaryValues.sgst)}`}
+        />
         <PoKpiCard tone="blue" title="Total Tax Amount" value={`₹${formatInr(summaryValues.totalTax)}`} />
       </div>
 
